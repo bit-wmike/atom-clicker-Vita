@@ -49,3 +49,5 @@ make sim && build/host/sim <stunden> [klicks/s] [save.bin]   # Bot mit echter Sp
 - Fehlt (geschätzt): Sternenlicht-Upgrades (~1 Tag), Prisma/Chromatic-Linse + farbiges Licht (~2 Tage),
   Kosmos/Neutrinos (~2 Tage), Periodensystem, Tagesaufgaben, Designs. Online-Teile bewusst weggelassen.
 - Steuerung: □ Atom, ✕ kaufen, ○ Higgs, △ Reich, L/R Reiter, Select Kaufmenge/alle Upgrades, Start Menü.
+- Log-Regel (Wurzel-`../CLAUDE.md`): Log `atomclicker-log.txt` + `_prev`, `[status]` alle 2 min, `[perf]` alle 30 s,
+  `[hitch]`, Prestige/Erfolge/Reichwechsel; Menü: 30/60 FPS und Eckanzeige FPS/CPU/Akku (`show_stats`).

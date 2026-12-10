@@ -23,8 +23,8 @@ static AppConfig C;
 static Game G;
 static char sSavePath[600], sIniPath[600];
 
-typedef struct { int music, musicVol, sfxVol, fps30, seenIntro, buyMode; } Settings;
-static Settings S = { -1, 55, 75, 0, 0, 0 };
+typedef struct { int music, musicVol, sfxVol, fps30, seenIntro, buyMode, showStats; } Settings;
+static Settings S = { -1, 55, 75, 0, 0, 0, 0 };
 static AppStats sStats = { 0, 0, -1, 0 };
 int app_target_fps(void) { return S.fps30 ? 30 : 60; }
 void app_stats(const AppStats *st) { sStats = *st; }
@@ -112,8 +112,8 @@ static void settings_apply(void) {
 static void settings_save(void) {
   FILE *f = fopen(sIniPath, "w");
   if (!f) return;
-  fprintf(f, "music=%d\nmusic_volume=%d\nsfx_volume=%d\nfps30=%d\nseen_intro=%d\nbuy_mode=%d\n", S.music, S.musicVol,
-          S.sfxVol, S.fps30, S.seenIntro, S.buyMode);
+  fprintf(f, "music=%d\nmusic_volume=%d\nsfx_volume=%d\nfps30=%d\nseen_intro=%d\nbuy_mode=%d\nshow_stats=%d\n", S.music,
+          S.musicVol, S.sfxVol, S.fps30, S.seenIntro, S.buyMode, S.showStats);
   fclose(f);
 }
 static int clampi(int v, int a, int b) { return v < a ? a : v > b ? b : v; }
@@ -130,6 +130,7 @@ static void settings_load(void) {
     else if (!strcmp(k, "fps30")) S.fps30 = v != 0;
     else if (!strcmp(k, "seen_intro")) S.seenIntro = v != 0;
     else if (!strcmp(k, "buy_mode")) S.buyMode = clampi(v, 0, 3);
+    else if (!strcmp(k, "show_stats")) S.showStats = v != 0;
   }
   fclose(f);
 }
@@ -508,6 +509,8 @@ static void next_realm(void) {
     sRealm = (sRealm + 1) % REALM_COUNT;
     if (realm_visible(sRealm)) break;
   }
+  static const char *RL[REALM_COUNT] = { "atome", "photonen", "strahlung" };
+  logf_("[reich] %s", RL[sRealm]);
   if (sRealm == REALM_PHOTONS && tab_visible(T_PHOTON)) sTab = T_PHOTON;
   else if (sRealm == REALM_RADIATION && tab_visible(T_RAD)) sTab = T_RAD;
   else if (sRealm == REALM_ATOMS && (sTab == T_PHOTON || sTab == T_RAD)) sTab = T_GEN;
@@ -568,9 +571,10 @@ static void read_input(const Input *in, double dt) {
   sPrevHeld = held;
 }
 
-static const char *MENU_ITEMS[] = { "Weiterspielen", "Musik", "Musik-Lautstärke", "Effekt-Lautstärke", "Bildrate", "Statistik",
-                                    "Änderungen", "Credits", "Jetzt speichern", "Spielstand löschen" };
-#define MI_COUNT 10
+static const char *MENU_ITEMS[] = { "Weiterspielen", "Musik", "Musik-Lautstärke", "Effekt-Lautstärke", "Bildrate",
+                                    "Anzeige FPS/CPU/Akku", "Statistik", "Änderungen", "Credits", "Jetzt speichern",
+                                    "Spielstand löschen" };
+#define MI_COUNT 11
 static void menu_label(int i, char *b, size_t n) {
   switch (i) {
   case 1:
@@ -581,6 +585,7 @@ static void menu_label(int i, char *b, size_t n) {
   case 2: snprintf(b, n, "%d %%", S.musicVol); break;
   case 3: snprintf(b, n, "%d %%", S.sfxVol); break;
   case 4: snprintf(b, n, "%d FPS", S.fps30 ? 30 : 60); break;
+  case 5: snprintf(b, n, "%s", S.showStats ? "an" : "aus"); break;
   default: b[0] = 0;
   }
 }
@@ -590,14 +595,15 @@ static void menu_change(int i, int dir) {
   case 1: S.music = S.music + (dir ? dir : 1); if (S.music > 2) S.music = -2; if (S.music < -2) S.music = 2; break;
   case 2: S.musicVol = clampi(S.musicVol + (dir ? dir : 1) * 5, 0, 100); break;
   case 3: S.sfxVol = clampi(S.sfxVol + (dir ? dir : 1) * 5, 0, 100); break;
-  case 4: S.fps30 = !S.fps30; break;
-  case 5: if (!dir) { sOverlay = OV_STATS; sOvT = 0; } break;
-  case 6: if (!dir) { sOverlay = OV_CHANGELOG; sOvT = 0; ach_unlock(&G, ACH_CHANGELOG_MODAL_OPENER); } break;
-  case 7: if (!dir) { sOverlay = OV_CREDITS; sOvT = 0; sCreditFocus = 0; } break;
-  case 8: if (!dir) { app_save(); toast(C_GOOD, SPR_C_ATOM, "Gespeichert"); sOverlay = OV_NONE; } break;
-  case 9: if (!dir) { sOverlay = OV_RESET; sOvT = 0; sResetFocus = 1; ach_unlock(&G, ACH_RESET_MODAL_OPENER); } break;
+  case 4: S.fps30 = !S.fps30; logf_("[settings] bildrate %d FPS", app_target_fps()); break;
+  case 5: S.showStats = !S.showStats; break;
+  case 6: if (!dir) { sOverlay = OV_STATS; sOvT = 0; } break;
+  case 7: if (!dir) { sOverlay = OV_CHANGELOG; sOvT = 0; ach_unlock(&G, ACH_CHANGELOG_MODAL_OPENER); } break;
+  case 8: if (!dir) { sOverlay = OV_CREDITS; sOvT = 0; sCreditFocus = 0; } break;
+  case 9: if (!dir) { app_save(); toast(C_GOOD, SPR_C_ATOM, "Gespeichert"); sOverlay = OV_NONE; } break;
+  case 10: if (!dir) { sOverlay = OV_RESET; sOvT = 0; sResetFocus = 1; ach_unlock(&G, ACH_RESET_MODAL_OPENER); } break;
   }
-  if (i >= 1 && i <= 4) { settings_apply(); settings_save(); }
+  if (i >= 1 && i <= 5) { settings_apply(); settings_save(); }
   snd_click();
 }
 
@@ -1428,6 +1434,16 @@ static void draw_panel(void) {
 }
 
 /* ------------------------------------------------------------------ toasts and stats */
+static void draw_corner_stats(void) {
+  if (!S.showStats) return;
+  char b[80];
+  if (sStats.battery >= 0) snprintf(b, sizeof b, "%.0f FPS  CPU %.0f %%  Akku %d %%%s", sStats.fps, sStats.cpu, sStats.battery, sStats.charging ? "+" : "");
+  else snprintf(b, sizeof b, "%.0f FPS  CPU %.0f %%", sStats.fps, sStats.cpu);
+  float w = text_width(F_TINY, b) + 10;
+  d_rrect(SC_X + 4, SC_Y + 4, w, 17, 6, RGBA(0, 0, 0, 110));
+  d_text(F_TINY, SC_X + 9, SC_Y + 5, AL_LEFT, RGBA(220, 210, 255, 170), b);
+}
+
 static void draw_toasts(double dt) {
   float y = SC_Y + SC_H - 112;
   for (int i = 0; i < MAX_TOASTS; i++) {
@@ -1460,14 +1476,14 @@ static void box(float x, float y, float w, float h) {
 
 static void draw_menu(void) {
   dim();
-  float x = 270, y = 44, w = 420, h = 456;
+  float x = 270, y = 30, w = 420, h = 486;
   box(x, y, w, h);
   d_sprite(SPR_C_ATOM, x + 36, y + 32, 34, 34, (float)sTime * 0.3f, RGBA(255, 255, 255, 255));
   d_text(F_BIG, x + 62, y + 12, AL_LEFT, C_TEXT, "Atom Clicker");
   for (int i = 0; i < MI_COUNT; i++) {
-    float ry = y + 64 + i * 36;
+    float ry = y + 60 + i * 36;
     if (i == sMenuFocus) d_rrect(x + 16, ry - 2, w - 32, 32, 9, RGBA(110, 70, 190, 255));
-    d_text(F_BODY, x + 30, ry + 2, AL_LEFT, i == 9 ? C_BAD : C_TEXT, MENU_ITEMS[i]);
+    d_text(F_BODY, x + 30, ry + 2, AL_LEFT, i == MI_COUNT - 1 ? C_BAD : C_TEXT, MENU_ITEMS[i]);
     char b[40];
     menu_label(i, b, sizeof b);
     if (b[0]) d_text(F_BODY, x + w - 30, ry + 2, AL_RIGHT, C_ACC, b);
@@ -1680,7 +1696,8 @@ int app_init(const AppConfig *cfg) {
   G.fieldW = PF_W;
   G.fieldH = PF_H;
   if (!S.seenIntro && sOverlay == OV_NONE) { sOverlay = OV_INTRO; sOvT = 0; }
-  logf_("[settings] musik %d, lautstaerke %d/%d, %d FPS, kaufmenge %d", S.music, S.musicVol, S.sfxVol, app_target_fps(), S.buyMode);
+  logf_("[settings] musik %d, lautstaerke %d/%d, %d FPS, kaufmenge %d, eckanzeige %d", S.music, S.musicVol, S.sfxVol,
+        app_target_fps(), S.buyMode, S.showStats);
   log_status("start");
   return 0;
 }
@@ -1718,6 +1735,7 @@ void app_frame(const Input *in, double dt) {
   draw_header();
   scene_draw_fx();
   draw_toasts(dt);
+  draw_corner_stats();
   switch (sOverlay) {
   case OV_MENU: draw_menu(); break;
   case OV_STATS: draw_stats(); break;
