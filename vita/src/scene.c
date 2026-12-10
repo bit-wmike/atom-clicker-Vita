@@ -7,6 +7,7 @@
 #include "atlas.h"
 #include "draw.h"
 
+#define RGBAC(r, g, b, a) ((uint32_t)(a) << 24 | (uint32_t)(b) << 16 | (uint32_t)(g) << 8 | (uint32_t)(r))
 #define MAX_PART 420
 #define MAX_FLOAT 28
 #define NSTARS 110
@@ -90,14 +91,21 @@ void scene_update(double dt) {
 }
 
 /* ------------------------------------------------------------------ backgrounds */
-void scene_draw_bg(int realm, double t) {
-  uint32_t top = realm == REALM_PHOTONS ? RGBA(40, 12, 58, 255) : realm == REALM_RADIATION ? RGBA(10, 26, 30, 255) : RGBA(22, 12, 44, 255);
-  uint32_t bot = realm == REALM_PHOTONS ? RGBA(66, 20, 84, 255) : realm == REALM_RADIATION ? RGBA(18, 44, 40, 255) : RGBA(40, 18, 70, 255);
+void scene_draw_bg(int realm, double t, uint32_t accent) {
+  static const uint32_t TOP[REALM_COUNT] = { RGBAC(22, 12, 44, 255), RGBAC(40, 12, 58, 255), RGBAC(10, 26, 30, 255), RGBAC(6, 8, 26, 255), RGBAC(14, 20, 36, 255) };
+  static const uint32_t BOT[REALM_COUNT] = { RGBAC(40, 18, 70, 255), RGBAC(66, 20, 84, 255), RGBAC(18, 44, 40, 255), RGBAC(16, 14, 48, 255), RGBAC(26, 30, 56, 255) };
+  static const uint32_t NEB[REALM_COUNT] = { RGBAC(110, 90, 255, 38), RGBAC(200, 90, 255, 40), RGBAC(90, 255, 160, 30), RGBAC(80, 120, 255, 34), RGBAC(90, 200, 255, 26) };
+  uint32_t top = TOP[realm], bot = BOT[realm], neb = NEB[realm];
+  if (accent) { // a Quark-shop theme tints the realm
+    top = col_mix(top, accent, 0.10f);
+    bot = col_mix(bot, accent, 0.22f);
+    neb = col_alpha(accent, 0.20f);
+  }
   d_grad(SC_X, SC_Y, SC_W, SC_H, top, bot);
-  uint32_t neb = realm == REALM_PHOTONS ? RGBA(200, 90, 255, 40) : realm == REALM_RADIATION ? RGBA(90, 255, 160, 30) : RGBA(110, 90, 255, 38);
   d_glow(SC_X + SC_W * 0.25f, SC_Y + SC_H * 0.3f, 200, neb);
   d_glow(SC_X + SC_W * 0.8f, SC_Y + SC_H * 0.75f, 180, col_alpha(neb, 0.8f));
-  for (int i = 0; i < NSTARS; i++) {
+  int n = realm == REALM_COSMOS ? NSTARS : NSTARS * 2 / 3;
+  for (int i = 0; i < n; i++) {
     float a = 0.35f + 0.35f * sinf((float)t * 1.3f + sStars[i][3]);
     d_rect(sStars[i][0], sStars[i][1], sStars[i][2], sStars[i][2], RGBA(220, 210, 255, (int)(a * 255)));
   }
@@ -147,6 +155,153 @@ void scene_draw_photons(Game *g, double t, int sel) {
       float rr = sz * 0.62f + 4 + 2 * sinf((float)t * 8);
       d_arc(x, y, rr, rr, 0, 6.2832f, 2.5f, RGBA(255, 255, 255, 220), 40);
     }
+  }
+}
+
+/* ------------------------------------------------------------------ the Prism's colored photons */
+static const uint32_t CHROMA_COL[3] = { RGBAC(90, 150, 255, 255), RGBAC(110, 240, 130, 255), RGBAC(255, 100, 90, 255) };
+void scene_draw_chroma(Game *g, double t, int sel) {
+  for (int i = 0; i < g->nchroma; i++) {
+    const Chroma *c = &g->chroma[i];
+    float x = PF_X + c->x * PF_W / (g->fieldW > 0 ? g->fieldW : PF_W), y = PF_Y + c->y * PF_H / (g->fieldH > 0 ? g->fieldH : PF_H);
+    float lf = (float)(c->life / c->maxLife), fade = lf < 0.08f ? lf / 0.08f : lf > 0.85f ? (1 - lf) / 0.15f : 1;
+    if (fade < 0) fade = 0;
+    uint32_t col = CHROMA_COL[c->color % 3];
+    float sz = c->size * (1 + 0.06f * sinf((float)t * 5 + i)), hpf = (float)(c->hp / c->maxHp);
+    if (c->flash > 0) col = col_mix(col, RGBA(255, 255, 255, 255), c->flash / 0.08f);
+    d_glow(x, y, sz * 1.1f, col_alpha(col, 0.45f * fade));
+    // a faceted gem: hexagon with a bright core
+    float px[6], py[6];
+    for (int k = 0; k < 6; k++) {
+      float a = (float)t * (c->color == 1 ? 1.6f : 0.6f) + k * 1.0472f;
+      px[k] = x + cosf(a) * sz * 0.42f;
+      py[k] = y + sinf(a) * sz * 0.42f;
+    }
+    d_poly(px, py, 6, col_alpha(col, 0.85f * fade));
+    d_disc(x, y, sz * 0.2f, RGBA(255, 255, 255, (int)(230 * fade)), col_alpha(col, 0.6f * fade));
+    if (hpf < 0.999f) d_arc(x, y, sz * 0.55f, sz * 0.55f, -1.5708f, -1.5708f + hpf * 6.2832f, 2.5f, RGBA(255, 255, 255, (int)(200 * fade)), 32);
+    if (i == sel) {
+      float rr = sz * 0.66f + 4 + 2 * sinf((float)t * 8);
+      d_arc(x, y, rr, rr, 0, 6.2832f, 2.5f, RGBA(255, 255, 255, 230), 40);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ the Cosmos: a sky of discovered objects */
+#define SKY_CX (SC_X + SC_W / 2)
+#define SKY_CY (SC_Y + 280.0f)
+static int root_index(int o) {
+  int k = 0;
+  for (int i = 0; i < o; i++) k += OBJS[i].orbits < 0;
+  return k;
+}
+static int moon_index(int o) {
+  int k = 0;
+  for (int i = 0; i < o; i++) k += OBJS[i].orbits == OBJS[o].orbits;
+  return k;
+}
+static float obj_radius(int o) {
+  float m = OBJS[o].hasMag ? OBJS[o].magnitude : 8;
+  float r = 15 - m * 0.9f;
+  if (!strcmp(OBJS[o].id, "sun")) r = 24;
+  return r < 5 ? 5 : r > 22 ? 22 : r;
+}
+int scene_cosmos_pos(Game *g, int o, double t, float *x, float *y, float *r) {
+  *r = 0;
+  if (OBJS[o].orbits >= 0) {
+    float px, py, pr;
+    scene_cosmos_pos(g, OBJS[o].orbits, t, &px, &py, &pr);
+    int k = moon_index(o);
+    float rad = pr + 10 + k * 7, a = (float)t * (0.5f / (1 + k)) + o * 1.7f;
+    *x = px + cosf(a) * rad;
+    *y = py + sinf(a) * rad * 0.55f;
+  } else {
+    int k = root_index(o);
+    float a = k * 2.39996f + 0.4f, rad = 30 + 170 * sqrtf(k / 22.0f);
+    *x = SKY_CX + cosf(a) * rad;
+    *y = SKY_CY + sinf(a) * rad * 0.8f;
+  }
+  if (!cosmos_visible(g, o)) return 0;
+  *r = obj_radius(o);
+  return 1;
+}
+void scene_draw_cosmos(Game *g, double t, int sel, float focus) {
+  // faint orbits of the moons
+  for (int o = 0; o < NOBJ; o++) {
+    if (OBJS[o].orbits < 0 || !cosmos_visible(g, o)) continue;
+    float px, py, pr, x, y, r;
+    scene_cosmos_pos(g, OBJS[o].orbits, t, &px, &py, &pr);
+    scene_cosmos_pos(g, o, t, &x, &y, &r);
+    float rad = sqrtf((x - px) * (x - px) + (y - py) * (y - py) / 0.3025f);
+    d_arc(px, py, rad, rad * 0.55f, 0, 6.2832f, 1, RGBA(160, 180, 255, 40), 48);
+  }
+  for (int o = 0; o < NOBJ; o++) {
+    float x, y, r;
+    if (!scene_cosmos_pos(g, o, t, &x, &y, &r)) continue;
+    uint32_t c = OBJS[o].color;
+    float tw = 0.85f + 0.15f * sinf((float)t * 2.3f + o);
+    d_glow(x, y, r * 2.6f, col_alpha(c, 0.35f * tw));
+    d_disc(x, y, r, col_mix(c, RGBA(255, 255, 255, 255), 0.55f), c);
+    if (!strcmp(OBJS[o].id, "sun")) d_sprite(SPR_P_STAR_08, x, y, r * 4, r * 4, (float)t * 0.1f, RGBA(255, 230, 160, 120));
+    if (g->s.studies[o] > 0) d_arc(x, y, r + 3, r + 3, 0, 6.2832f, 1.2f, RGBA(255, 240, 200, 70), 24);
+    if (o == sel) {
+      float rr = r + 7 + 2 * sinf((float)t * 6);
+      d_arc(x, y, rr, rr, 0, 6.2832f, 2, RGBA(255, 255, 255, 220), 36);
+    }
+  }
+  // the signal of the object being observed: flickers, steadies with the focus
+  int o = g->s.observing;
+  if (o >= 0) {
+    float x, y, r;
+    scene_cosmos_pos(g, o, t, &x, &y, &r);
+    float fl = 0.5f + 0.5f * sinf((float)t * 9 + 3 * sinf((float)t * 2.7f));
+    float a = 0.35f + 0.65f * (focus > fl ? focus : fl);
+    d_glow(x, y, 34, RGBA(255, 255, 255, (int)(110 * a)));
+    d_sprite(SPR_P_STAR_06, x, y, 36, 36, (float)t, RGBA(255, 255, 255, (int)(255 * a)));
+    float rr = 30 - 10 * focus;
+    d_arc(x, y, rr, rr, 0, 6.2832f, 2, RGBA(140, 220, 255, 220), 40);
+    d_arc(x, y, rr + 8, rr + 8, -1.5708f, -1.5708f + focus * 6.2832f, 3, RGBA(255, 230, 140, 240), 48);
+  }
+  // a guest star (nova): a bright flare for a few seconds
+  if (g->guestShownAt >= 0) {
+    double age = g->now - g->guestShownAt;
+    float x = SC_X + 30 + g->guestX * (SC_W - 60), y = SC_Y + 100 + g->guestY * (SC_H - 200);
+    float in = age < 0.5 ? (float)(age / 0.5) : 1, left = (float)(1 - age / 9.0);
+    if (left < 0) left = 0;
+    d_glow(x, y, 60 * in, RGBA(255, 250, 220, (int)(150 * left)));
+    d_sprite(SPR_P_FLARE_01, x, y, 90 * in, 90 * in, (float)t * 0.3f, RGBA(255, 255, 255, (int)(255 * (left < 0.2f ? left / 0.2f : 1))));
+  }
+}
+
+/* ------------------------------------------------------------------ the Periodic Table */
+#define CELL 23.0f
+void scene_table_cell(int z, float *x, float *y, float *w) {
+  const ElemDef *e = &ELEMS[z - 1];
+  float row = e->row >= 10 ? e->row - 2.5f : e->row - 1;
+  *x = SC_X + (SC_W - 18 * CELL) / 2 + (e->col - 1) * CELL;
+  *y = SC_Y + 100 + row * CELL;
+  *w = CELL - 2;
+}
+void scene_draw_table(Game *g, double t, int selZ) {
+  for (int z = 1; z <= NELEM; z++) {
+    float x, y, w;
+    scene_table_cell(z, &x, &y, &w);
+    const ElemDef *e = &ELEMS[z - 1];
+    uint32_t fc = FAMILIES[e->family].color;
+    int id = g->s.identified[z - 1], forged = table_forged(g, z);
+    uint32_t bg = id ? col_mix(fc, RGBA(20, 20, 40, 255), 0.35f) : forged ? RGBA(46, 40, 70, 255) : RGBA(24, 26, 44, 255);
+    d_rrect(x, y, w, w, 3, bg);
+    if (forged && !id) d_rrect_line(x, y, w, w, 3, 1.5f, col_alpha(fc, 0.6f + 0.4f * sinf((float)t * 4 + z)));
+    d_text(F_TINY, x + w / 2, y + 3, AL_CENTER, id ? RGBA(255, 255, 255, 255) : forged ? RGBA(220, 210, 255, 230) : RGBA(90, 96, 130, 255), e->sym);
+    if (z == selZ) d_rrect_line(x - 2, y - 2, w + 4, w + 4, 4, 2, RGBA(255, 230, 140, 255));
+  }
+  // the neutrino crossing the table
+  if (g->neutrinoShownAt >= 0) {
+    float f = (float)((g->now - g->neutrinoShownAt) / 12.0);
+    float x = SC_X - 20 + f * (SC_W + 40), y = SC_Y + 100 + g->neutrinoY * 230;
+    for (int k = 1; k < 8; k++) d_disc(x - k * 9, y, 5 - k * 0.5f, RGBA(180, 255, 240, 200 - k * 24), RGBA(80, 200, 255, 0));
+    d_glow(x, y, 22, RGBA(150, 255, 230, 160));
+    d_disc(x, y, 6, RGBA(255, 255, 255, 255), RGBA(120, 255, 220, 200));
   }
 }
 

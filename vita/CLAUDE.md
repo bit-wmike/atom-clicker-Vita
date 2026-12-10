@@ -16,9 +16,10 @@
   gestubbt) → `data/gamedata.json` → `tools/gen_tables.py` (deutsche Namen/Beschreibungen, Bedingungen,
   Effekt-Codes). Nach Datenänderungen im Original beide Schritte ausführen.
 - `src/app.c` – Reiter, Overlays, Eingabe (Tasten + Touch über Trefferflächen `hit()`), Toasts, Speichern
-  (`save.bin` = rohes `Save`-Struct, Magic `ATCL`, Version 1; neue Felder vor `reserve` anhängen und Reserve
+  (`save.bin` = rohes `Save`-Struct, Magic `ATCL`, Version 2; neue Felder vor `reserve` anhängen und Reserve
   verkleinern), `settings.ini`, Offline-Fortschritt (auch nach Standby: dt > 5 s).
-- `src/scene.c` – linke Szene: glühendes Atom, Photonenfeld, Reaktor, Higgs-Boson, Partikel.
+- `src/scene.c` – linke Szene: glühendes Atom, Photonenfeld (+ farbige Photonen), Reaktor, Kosmos-Himmel, Periodensystem,
+  Higgs-Boson, Partikel.
 - `src/draw.c`, `font.c`, `audio.c` – aus Prismenwerk (Drawlist → vita2d bzw. Software-Rasterizer).
 - `platform/host/main_host.c` (headless, Screenshots), `platform/vita/main_vita.c` (vita2d, Audio-Thread, Log),
   `platform/vita/vpk.mk` (TITLE_ID `ATCL00001`).
@@ -41,6 +42,28 @@ make sim && build/host/sim <stunden> [klicks/s] [save.bin]   # Bot mit echter Sp
   den Host mit `CLOCK=$((1800000000+16*3600))` starten (Bot-Uhr beginnt bei 1,8e9).
 - Der Host-Rasterizer zeigt feine Diagonalen an Dreieckskanten (Füllregel) – nur auf dem Host.
 
+## Spätspiel (seit 0.2.0)
+- `src/late.c` – Kosmos (CosmosManager), Prisma (ChromaticManager/ChromaticField), Periodensystem (PeriodicManager.tick
+  mit Uhren je Quelle), Tagesaufgaben (offline, Tag = lokale Uhr über `AppConfig.tzoffset`; Vita: sceRtc), Themen/Banner.
+  Hooks in `game.c`: `late_effects` (Effektquellen), `late_derive`, `late_tick`, `late_offline`, `late_ionize_flash`,
+  `daily_count`; Blaues Kühlmittel in `rad_max_cpm`.
+- `src/extdata.c/.h` – **generiert**: `bun --preload ./tests/preload.ts vita/tools/dump_ext.ts` (Wurzel, nach `bun install`)
+  → `data/ext.json` → `tools/gen_ext.py` (deutsche Texte in `tools/de_ext.py`). `gen_tables.py` liest ext.json für die
+  neuen Erfolge und erzeugt `ACH_V1` (Index-Abbildung alter Spielstände).
+- Spielstand Version 2 (Kapazitäten `CUR_CAP`, `ACH_CAP` … in `game.h`); `save_load()` übernimmt Version 1 (`SaveV1`).
+- Original-Simulation: `bun --preload ./tests/preload.ts vita/tools/orig_sim.ts balanced <stunden>` (Meilensteine des
+  Originals). Der Original-Bot „Balanced“ prestigt höchstens 2× pro Stunde und tankt max. 20 Elektronen je Tick –
+  deshalb ist unser Bot (durchgehend, aggressiv) 2–3× schneller. `ORIGBOT=1 build/host/sim …` ahmt Tank-/Stabregel nach.
+- Erkenntnis: Die Wand bei der 2. Ionisierung (Reaktorgrenze 11.000 < 12.000 ZpM) löst nicht Sternenlicht, sondern das
+  Prisma-Upgrade **Blaues Kühlmittel** (+10 % Grenze je Stufe, Blaues Licht ab Spektrum 5).
+
+## Stand 0.2.0
+- Bot 600 h (6 Klicks/s): 1. Ionisieren 12 h 08, 2. 14 h 24, alle 12 Instrumente 23 h 19, 33 Entdeckungen 23 h 49,
+  1. Element 17 h 17, 10/45/100/118 Elemente 24 h/94 h/266 h/431 h, alle 401 Prisma-Stufen, 435/435 Upgrades,
+  312/344 Erfolge (es fehlen nur Grind-/Klick-Erfolge wie 1500 je Generator, Links, Stufe 1000), 59 Ionisierungen
+  (danach erreicht der Reaktor die Ionisierungslinie nicht mehr – wie im Original gedeckelt).
+- Fehlt: Online-Teile (Konto, Bestenliste, Cloud). Collider/Gemeinschaftskraft lokal.
+
 ## Stand 0.1.0
 - Bot (6 Klicks/s, Regeln wie der Benchmark-Bot des Originals: Prestige bei 5× letztem Gewinn oder Stillstand):
   1. Protonisieren 33 min, Photonenreich 1 h 09, 1. Elektronisieren + Strahlungsreich 3 h 25, 1. Ionisieren 14 h 51, nach 48 h alle
@@ -48,6 +71,7 @@ make sim && build/host/sim <stunden> [klicks/s] [save.bin]   # Bot mit echter Sp
   Sternenlicht, die Belohnung des Ionisierens, fehlt noch – im Original beschleunigt es genau diese Phase).
 - Fehlt (geschätzt): Sternenlicht-Upgrades (~1 Tag), Prisma/Chromatic-Linse + farbiges Licht (~2 Tage),
   Kosmos/Neutrinos (~2 Tage), Periodensystem, Tagesaufgaben, Designs. Online-Teile bewusst weggelassen.
-- Steuerung: □ Atom, ✕ kaufen, ○ Higgs, △ Reich, L/R Reiter, Select Kaufmenge/alle Upgrades, Start Menü.
+- Steuerung: □ Atom (bzw. Photon/Himmelsobjekt/Signal/Neutrino je Reich), ✕ kaufen, ○ Higgs, △ Reich, L/R Reiter,
+  Select Kaufmenge/alle Upgrades, Start Menü.
 - Log-Regel (Wurzel-`../CLAUDE.md`): Log `atomclicker-log.txt` + `_prev`, `[status]` alle 2 min, `[perf]` alle 30 s,
   `[hitch]`, Prestige/Erfolge/Reichwechsel; Menü: 30/60 FPS und Eckanzeige FPS/CPU/Akku (`show_stats`).

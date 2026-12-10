@@ -1,7 +1,7 @@
 # Atom Clicker (PS Vita port) - build: make TARGET=host | make TARGET=vita vpk | make sim
 TARGET ?= host
 VERSION := $(shell cat VERSION)
-SRC := src/app.c src/game.c src/gamedata.c src/num.c src/scene.c src/draw.c src/font.c src/audio.c src/stb_vorbis_impl.c
+SRC := src/app.c src/game.c src/late.c src/extdata.c src/gamedata.c src/num.c src/scene.c src/draw.c src/font.c src/audio.c src/stb_vorbis_impl.c
 CFLAGS_COMMON := -O2 -std=gnu11 -Wall -Wno-unused-function -Wno-format-truncation -DVERSION_STR=\"$(VERSION)\"
 
 ifeq ($(TARGET),host)
@@ -13,9 +13,9 @@ all: $(BUILD)/atomclicker_host
 $(BUILD)/atomclicker_host: $(OBJ)
 	$(CC) -o $@ $^ -lm
 sim: $(BUILD)/sim
-$(BUILD)/sim: tools/sim.c src/game.c src/gamedata.c src/num.c src/game.h src/gamedata.h
+$(BUILD)/sim: tools/sim.c src/game.c src/late.c src/extdata.c src/gamedata.c src/num.c src/game.h src/gamedata.h src/extdata.h
 	@mkdir -p $(dir $@)
-	$(CC) -O2 -Wall -o $@ tools/sim.c src/game.c src/gamedata.c src/num.c -lm
+	$(CC) -O2 -Wall -o $@ tools/sim.c src/game.c src/late.c src/extdata.c src/gamedata.c src/num.c -lm
 else
 BUILD ?= build/vita
 CC := arm-vita-eabi-gcc
@@ -39,7 +39,9 @@ src/gamedata.c src/gamedata.h: data/gamedata.json tools/gen_tables.py
 # sprite atlas from the original's SVG icons and the Kenney particles (generated, not committed)
 assets/atlas.raw src/atlas.h: tools/make_atlas.py
 	python3 tools/make_atlas.py .. assets/atlas.raw src/atlas.h
-$(OBJ): src/atlas.h src/gamedata.h
+src/extdata.c src/extdata.h: data/ext.json tools/gen_ext.py tools/de_ext.py
+	python3 tools/gen_ext.py data/ext.json src/extdata.c src/extdata.h
+$(OBJ): src/atlas.h src/gamedata.h src/extdata.h src/game.h
 
 # LiveArea art (committed; regenerate with: make art)
 art:

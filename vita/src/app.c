@@ -45,9 +45,14 @@ void app_stats(const AppStats *st) { sStats = *st; }
 static const uint32_t CUR_COL[CUR_COUNT] = {
   RGBAC(74, 144, 226, 255), RGBAC(255, 215, 0, 255), RGBAC(69, 217, 69, 255),
   RGBAC(170, 120, 230, 255), RGBAC(255, 224, 110, 255), RGBAC(251, 191, 36, 255),
+  RGBAC(255, 244, 200, 255), RGBAC(100, 160, 255, 255), RGBAC(110, 235, 130, 255), RGBAC(255, 110, 100, 255),
+  RGBAC(240, 240, 255, 255), RGBAC(190, 255, 120, 255),
 };
-static const char *const CUR_NAME[CUR_COUNT] = { "Atome", "Protonen", "Elektronen", "Photonen", "Angeregte Photonen", "Higgs-Bosonen" };
-static const int CUR_SPR[CUR_COUNT] = { SPR_C_ATOM, SPR_C_PROTON, SPR_C_ELECTRON, SPR_C_PHOTON, SPR_C_EXCITED_PHOTON, SPR_C_HIGGS_BOSON };
+static const char *const CUR_NAME[CUR_COUNT] = { "Atome", "Protonen", "Elektronen", "Photonen", "Angeregte Photonen", "Higgs-Bosonen",
+                                                 "Sternenlicht", "Blaues Licht", "Grünes Licht", "Rotes Licht", "Weißes Licht", "Zerfälle" };
+static const int CUR_SPR[CUR_COUNT] = { SPR_C_ATOM, SPR_C_PROTON, SPR_C_ELECTRON, SPR_C_PHOTON, SPR_C_EXCITED_PHOTON, SPR_C_HIGGS_BOSON,
+                                        SPR_I_STARLIGHT, SPR_C_BLUE_LIGHT, SPR_C_GREEN_LIGHT, SPR_C_RED_LIGHT, SPR_C_WHITE_LIGHT, SPR_C_DECAY_EVENTS };
+static const int COL_CURS[3] = { CUR_BLUE, CUR_GREEN, CUR_RED };
 static const int GEN_SPR[NGEN] = { SPR_G_MOLECULE, SPR_G_CRYSTAL, SPR_G_NANOSTRUCTURE, SPR_G_MICROORGANISM, SPR_G_ROCK,
                                    SPR_G_PLANET, SPR_G_STAR, SPR_G_NEUTRONSTAR, SPR_G_BLACKHOLE };
 
@@ -157,17 +162,20 @@ static int load_save(void) {
     snprintf(tmp, sizeof tmp, "%s.tmp", sSavePath);
     if (rename(tmp, sSavePath) != 0 || !(f = fopen(sSavePath, "rb"))) return 0;
   }
-  static Save s;
-  int ok = fread(&s, sizeof s, 1, f) == 1 && !memcmp(s.magic, SAVE_MAGIC, 4) && s.version == SAVE_VERSION;
+  static char buf[sizeof(Save) + 4096];
+  long len = (long)fread(buf, 1, sizeof buf, f);
   fclose(f);
+  static Save s;
+  int ok = save_load(&s, buf, len);
   if (!ok) {
     char bad[620];
     snprintf(bad, sizeof bad, "%s.bad", sSavePath);
     remove(bad);
     rename(sSavePath, bad);
-    logf_("spielstand unlesbar, als save.bin.bad behalten");
+    logf_("spielstand unlesbar (%ld bytes), als save.bin.bad behalten", len);
     return 0;
   }
+  if (ok == 2) logf_("spielstand von 0.1.x uebernommen (version 1 -> %d)", SAVE_VERSION);
   double w = wall();
   game_new(&G, w);
   G.s = s;
@@ -182,11 +190,13 @@ static int sOverlay, sMenuFocus, sCreditFocus, sResetFocus;
 static double sOvT;
 static OfflineSummary sOff;
 
-enum { T_GEN, T_UPG, T_SKILL, T_PHOTON, T_RAD, T_PRESTIGE, T_BOOST, T_AUTO, T_ACH, T_QUARK, TABS };
-static const char *const TAB_NAME[TABS] = { "Generatoren", "Upgrades", "Fertigkeiten", "Photonen-Upgrades", "Reaktor",
-                                            "Prestige", "Boosts", "Automatik", "Erfolge", "Quark-Laden" };
-static const int TAB_SPR[TABS] = { SPR_G_MOLECULE, SPR_I_OVERDRIVE, SPR_P_MAGIC_03, SPR_C_PHOTON, SPR_C_DECAY_EVENTS,
-                                   SPR_I_PROTONISE, SPR_C_RED_LIGHT, SPR_I_ATOM, SPR_P_STAR_08, SPR_I_QUARK };
+enum { T_GEN, T_UPG, T_SKILL, T_PHOTON, T_PRISM, T_RAD, T_COSMOS, T_TABLE, T_PRESTIGE, T_BOOST, T_AUTO, T_QUEST, T_ACH, T_QUARK, TABS };
+static const char *const TAB_NAME[TABS] = { "Generatoren", "Upgrades", "Fertigkeiten", "Photonen-Upgrades", "Prisma", "Reaktor",
+                                            "Kosmos", "Periodensystem", "Prestige", "Boosts", "Automatik", "Tagesaufgaben",
+                                            "Erfolge", "Quark-Laden" };
+static const int TAB_SPR[TABS] = { SPR_G_MOLECULE, SPR_I_OVERDRIVE, SPR_P_MAGIC_03, SPR_C_PHOTON, SPR_I_WHITELIGHT, SPR_C_DECAY_EVENTS,
+                                   SPR_I_STARLIGHT, SPR_P_WINDOW_04, SPR_I_PROTONISE, SPR_C_RED_LIGHT, SPR_I_ATOM, SPR_P_STAR_05,
+                                   SPR_P_STAR_08, SPR_I_QUARK };
 static int sTab, sFocus[TABS];
 static float sScroll[TABS];
 static int sRealm;
@@ -204,10 +214,27 @@ static int tab_visible(int t) {
   case T_BOOST: return boost_tab_has();
   case T_AUTO: return auto_tab_has();
   case T_QUARK: return s->quarks > 0 || G.d.achCount > 0;
+  case T_PRISM: return G.d.prismOpen;
+  case T_COSMOS: return G.d.cosmosOpen;
+  case T_TABLE: return G.d.tableOpen;
+  case T_QUEST: return s->nquests > 0;
   default: return 1;
   }
 }
-static int realm_visible(int r) { return r == REALM_ATOMS || (r == REALM_PHOTONS && G.s.realmPhotons) || (r == REALM_RADIATION && G.s.realmRadiation); }
+static int realm_visible(int r) {
+  switch (r) {
+  case REALM_ATOMS: return 1;
+  case REALM_PHOTONS: return G.s.realmPhotons;
+  case REALM_RADIATION: return G.s.realmRadiation;
+  case REALM_COSMOS: return G.d.cosmosOpen;
+  case REALM_TABLE: return G.d.tableOpen;
+  }
+  return 0;
+}
+static uint32_t theme_accent(int realm) {
+  if (realm > REALM_RADIATION || G.s.themeSel[realm] < 0) return 0;
+  return THEMES[G.s.themeSel[realm]].accent;
+}
 
 /* ------------------------------------------------------------------ hit areas (touch) */
 #define MAX_HITS 400
@@ -217,7 +244,8 @@ static int sNHits, sNHitsDraw;
 enum {
   H_TAB = 100, H_ATOM = 200, H_HIGGS, H_MENU_BTN, H_BUYMODE, H_BUYALL, H_SPLIT, H_REALM = 210, H_ROW = 1000, H_ROWL = 2000,
   H_ROWR = 3000, H_PHOTON = 4000, H_SKILL = 5000, H_ACH = 6000, H_MENU = 7000, H_YES = 7100, H_NO, H_BG, H_OK,
-  H_CREDIT = 7200, H_HIDDEN = 7300, H_PANEL = 7400,
+  H_CREDIT = 7200, H_HIDDEN = 7300, H_PANEL = 7400, H_CHROMA = 7500, H_SKY = 7600, H_SIGNAL = 7700, H_GUEST, H_NEUTRINO,
+  H_CELL = 7800,
 };
 static void hit(int id, float x, float y, float w, float h) {
   if (sNHitsDraw < MAX_HITS) sHitsDraw[sNHitsDraw++] = (Hit){ id, x, y, w, h };
@@ -234,9 +262,10 @@ static int hit_at(float x, float y) {
 enum {
   R_GEN, R_UPG, R_GATED, R_PHOTON, R_ROD, R_INJECT, R_RAD, R_PRESTIGE, R_BOOST, R_SPLIT, R_OD, R_COLLIDER,
   R_TOG_CLICK, R_TOG_PHCLICK, R_TOG_UPG, R_TOG_OFFLINE, R_TOG_BUY, R_QUARK, R_INFO,
+  R_OBSERVE, R_APERTURE, R_INSTR, R_STUDY, R_LIGHT, R_PRISM, R_TUNING, R_FORGEBUY, R_SITE, R_ELEM, R_QUEST, R_THEME, R_BANNER,
 };
 typedef struct { int kind, arg; } Row;
-#define MAX_ROWS 128
+#define MAX_ROWS 160
 static Row sRows[MAX_ROWS];
 static int sNRows;
 static int sInject = 1; // 0: 10 %, 1: 50 %, 2: all electrons
@@ -312,9 +341,34 @@ static void build_rows(int t) {
     break;
   case T_QUARK:
     for (int q = 0; q < NQUARK; q++) add_row(R_QUARK, q);
+    for (int k = 0; k < NTHEME; k++) if (realm_visible(THEMES[k].realm) || s->themeOwned[k]) add_row(R_THEME, k);
+    for (int k = 0; k < NBANNER; k++) add_row(R_BANNER, k);
+    break;
+  case T_COSMOS:
+    add_row(R_OBSERVE, 0);
+    if (!G.d.apertureMaxed) add_row(R_APERTURE, 0);
+    if (G.d.nextInstr >= 0) add_row(R_INSTR, G.d.nextInstr);
+    for (int o = 0; o < NOBJ; o++) if (cosmos_visible(&G, o)) add_row(R_STUDY, o);
+    break;
+  case T_PRISM:
+    add_row(R_LIGHT, 0);
+    for (int p = 0; p < NPRISM; p++) {
+      if (PRISMS[p].table && !G.d.tableOpen) continue;
+      add_row(R_PRISM, p);
+    }
+    break;
+  case T_TABLE:
+    if (s->prism[PR_PRISM_TUNING]) add_row(R_TUNING, 0);
+    for (int z = 1; z <= NELEM; z++) if (table_forged(&G, z) && !s->identified[z - 1]) add_row(R_ELEM, z);
+    for (int k = 0; k < NSITE; k++) if (table_site_open(&G, k)) add_row(R_SITE, k);
+    if (s->forges < 5) add_row(R_FORGEBUY, 0);
+    break;
+  case T_QUEST:
+    for (int k = 0; k < s->nquests; k++) add_row(R_QUEST, k);
     break;
   }
 }
+
 
 static float row_h(int kind) {
   switch (kind) {
@@ -322,6 +376,8 @@ static float row_h(int kind) {
   case R_UPG: case R_GATED: case R_PHOTON: case R_RAD: case R_QUARK: return 58;
   case R_PRESTIGE: return 128;
   case R_ROD: case R_INJECT: return 50;
+  case R_OBSERVE: case R_INSTR: case R_PRISM: case R_SITE: case R_ELEM: case R_THEME: case R_BANNER: case R_QUEST: case R_LIGHT: return 62;
+  case R_APERTURE: case R_STUDY: return 54;
   default: return 46;
   }
 }
@@ -414,13 +470,102 @@ static void do_prestige(int layer) {
   static const char *N[3] = { "Protonisiert", "Elektronisiert", "Ionisiert" };
   if (layer < 2) toast(CUR_COL[layer == 0 ? CUR_PROTONS : CUR_ELECTRONS], layer == 0 ? SPR_C_PROTON : SPR_C_ELECTRON, "%s: +%s %s", N[layer],
                        fn(gain), layer == 0 ? "Protonen" : "Elektronen");
+  else if (G.lastFlash > 0) toast(CUR_COL[CUR_STARLIGHT], SPR_I_STARLIGHT, "Ionisiert! Lichtblitz: +%s Sternenlicht", fn(G.lastFlash));
   else toast(C_ACC, SPR_I_IONIZE, "Ionisiert! Der Reaktor beginnt von vorn.");
-  logf_("[prestige] %s, gewinn %s, nun P %s E %s, ionisiert %d", N[layer], fn(gain), fn(G.s.cur[CUR_PROTONS].amount),
-        fn(G.s.cur[CUR_ELECTRONS].amount), G.s.ionizesAll);
+  logf_("[prestige] %s, gewinn %s, nun P %s E %s, ionisiert %d%s%s", N[layer], fn(gain), fn(G.s.cur[CUR_PROTONS].amount),
+        fn(G.s.cur[CUR_ELECTRONS].amount), G.s.ionizesAll, layer == 2 ? ", lichtblitz " : "", layer == 2 ? fn(G.lastFlash) : "");
   scene_burst(ATOM_CX, ATOM_CY, layer == 0 ? CUR_COL[1] : layer == 1 ? CUR_COL[2] : C_ACC, 60, 420);
   chord(392.0f);
   snd_big();
   app_save();
+}
+
+/* ------------------------------------------------------------------ late game actions */
+static float sObsFocus;   // focus on the signal of the observed object (0..1), the Cosmos mini game
+static int sSkySel = 0;   // object the [s] button taps in the sky
+static int sSelZ = 1;     // element shown in the Table scene
+static void act_observe_hit(void) {
+  if (G.s.observing < 0) return;
+  sObsFocus += 0.17f;
+  float x, y, r;
+  scene_cosmos_pos(&G, G.s.observing, sTime, &x, &y, &r);
+  scene_burst(x, y, RGBA(160, 220, 255, 255), 6, 160);
+  audio_tone(880 + 440 * sObsFocus, 0.08f, 0.08f, 0, 0);
+  if (sObsFocus >= 1) {
+    int o = G.s.observing;
+    if (cosmos_discover(&G)) {
+      sObsFocus = 0;
+      scene_burst(x, y, OBJS[o].color, 50, 340);
+      chord(523.25f);
+      snd_big();
+    }
+  }
+}
+static void act_sky(int o) {
+  if (o < 0 || o >= NOBJ) return;
+  double before = G.s.cur[CUR_STARLIGHT].amount;
+  if (!cosmos_click(&G, o)) return;
+  float x, y, r;
+  scene_cosmos_pos(&G, o, sTime, &x, &y, &r);
+  scene_burst(x, y, OBJS[o].color, 5, 160);
+  char b[48];
+  snprintf(b, sizeof b, "+%s", fn(G.s.cur[CUR_STARLIGHT].amount - before));
+  scene_float(x, y - r - 8, CUR_COL[CUR_STARLIGHT], b);
+  audio_tone(PENTA[(int)(game_rand(&G) * 7) % 7], 0.10f, 0.07f, 0, (x - 222) / 300);
+}
+static void act_guest(void) {
+  if (G.guestShownAt < 0) return;
+  float x = SC_X + 30 + G.guestX * (SC_W - 60), y = SC_Y + 100 + G.guestY * (SC_H - 200);
+  if (!cosmos_catch_guest(&G)) return;
+  scene_burst(x, y, RGBA(255, 250, 220, 255), 40, 360);
+  chord(783.99f);
+  toast(CUR_COL[CUR_STARLIGHT], SPR_I_STARLIGHT, "Gaststern: %s (+%s Sternenlicht)", GUEST_NAMES[G.guestIdx], fn(G.lastGuestPay));
+  logf_("[kosmos] gaststern %s, +%s sternenlicht (%d)", GUEST_NAMES[G.guestIdx], fn(G.lastGuestPay), G.s.guestStars);
+}
+static void act_neutrino(void) {
+  if (G.neutrinoShownAt < 0) return;
+  float f = (float)((G.now - G.neutrinoShownAt) / 12.0), x = SC_X - 20 + f * (SC_W + 40), y = SC_Y + 100 + G.neutrinoY * 230;
+  if (!table_catch_neutrino(&G)) return;
+  scene_burst(x, y, RGBA(150, 255, 230, 255), 30, 300);
+  chord(698.46f);
+  toast(RGBA(150, 255, 230, 255), SPR_P_CIRCLE_05, "Neutrino! Das Periodensystem springt 10 min voraus");
+  logf_("[tabelle] neutrino gefangen (%d)", G.s.neutrinos);
+}
+static int chroma_sx_ok(int i, float *x, float *y) {
+  if (i < 0 || i >= G.nchroma) return 0;
+  *x = PF_X + G.chroma[i].x * PF_W / G.fieldW;
+  *y = PF_Y + G.chroma[i].y * PF_H / G.fieldH;
+  return 1;
+}
+static const uint32_t CHROMA_UI[3] = { RGBAC(110, 160, 255, 255), RGBAC(120, 240, 140, 255), RGBAC(255, 120, 110, 255) };
+static void act_chroma(int i) {
+  float x, y;
+  if (!chroma_sx_ok(i, &x, &y)) return;
+  int col = G.chroma[i].color;
+  int r = chroma_hit(&G, i, 0);
+  if (!r) return;
+  scene_burst(x, y, CHROMA_UI[col], r == 2 ? 22 : 4, r == 2 ? 300 : 120);
+  if (r == 2) {
+    char b[48];
+    snprintf(b, sizeof b, "+%s", fn(G.lastChromaLight));
+    scene_float(x, y - 24, CHROMA_UI[col], b);
+    audio_tone(PENTA[(col * 2 + 3) % 7] * 2, 0.16f, 0.10f, 0, (x - 222) / 300);
+  } else audio_tone(PENTA[(int)(game_rand(&G) * 7) % 7] * 1.5f, 0.05f, 0.06f, 0, (x - 222) / 300);
+}
+static int chroma_target(void) { // controller target: the colored photon that breaks soonest
+  int best = -1;
+  double bh = 1e300;
+  for (int i = 0; i < G.nchroma; i++) if (G.chroma[i].hp < bh) { bh = G.chroma[i].hp; best = i; }
+  return best;
+}
+static void act_identify(int z) {
+  if (table_identify(&G, z)) {
+    float x, y, w;
+    scene_table_cell(z, &x, &y, &w);
+    scene_burst(x + w / 2, y + w / 2, FAMILIES[ELEMS[z - 1].family].color, 30, 260);
+    chord(587.33f);
+    snd_big();
+  } else snd_no();
 }
 
 // row activation: dir 0 = cross / tap, -1/+1 = left/right
@@ -493,6 +638,82 @@ static int row_act(const Row *r, int dir) {
   case R_TOG_UPG: if (dir) return 0; s->autoUpgrade = !s->autoUpgrade; snd_click(); return 1;
   case R_TOG_OFFLINE: if (dir) return 0; s->offlineEnabled = !s->offlineEnabled; snd_click(); return 1;
   case R_TOG_BUY: if (dir) return 0; s->autoBuy[r->arg] = !s->autoBuy[r->arg]; snd_click(); return 1;
+  case R_OBSERVE:
+    if (dir) return 0;
+    if (s->observing >= 0) { if (sRealm != REALM_COSMOS) { sRealm = REALM_COSMOS; chord(659.26f); } act_observe_hit(); return 1; }
+    if (cosmos_start_observe(&G)) {
+      sObsFocus = 0;
+      sRealm = REALM_COSMOS;
+      snd_buy();
+      toast(C_ACC, SPR_I_STARLIGHT, "Signal gefunden – im Kosmos mit [s] oder Antippen fokussieren");
+      return 1;
+    }
+    snd_no();
+    return 0;
+  case R_APERTURE:
+    if (dir) return 0;
+    if (cosmos_buy_aperture(&G)) { snd_buy(); return 1; }
+    snd_no();
+    return 0;
+  case R_INSTR:
+    if (dir) return 0;
+    if (cosmos_buy_instrument(&G)) { snd_big(); toast(CUR_COL[CUR_STARLIGHT], SPR_I_STARLIGHT, "Bau begonnen: %s", INSTRS[r->arg].name); return 1; }
+    snd_no();
+    return 0;
+  case R_STUDY:
+    sSkySel = r->arg;
+    if (dir) return 0;
+    if (cosmos_study(&G, r->arg)) { snd_buy(); return 1; }
+    snd_no();
+    return 0;
+  case R_LIGHT:
+    if (dir < 0) return 0;
+    if (prism_recombine(&G, dir > 0 ? 1e300 : 1) > 0) { snd_buy(); scene_burst(ATOM_CX, PF_Y + PF_H / 2, RGBA(255, 255, 255, 255), 14, 220); return 1; }
+    snd_no();
+    return 0;
+  case R_PRISM:
+    if (dir) return 0;
+    if (prism_buy(&G, r->arg)) { snd_buy(); return 1; }
+    snd_no();
+    return 0;
+  case R_TUNING:
+    if (!dir) return 0;
+    table_set_tuning(&G, s->tuning + dir * 5);
+    snd_click();
+    return 1;
+  case R_FORGEBUY:
+    if (dir) return 0;
+    if (table_buy_forge(&G)) { snd_big(); toast(C_GOOD, SPR_P_WINDOW_04, "Neue Schmiede (%d)", s->forges); return 1; }
+    snd_no();
+    return 0;
+  case R_SITE:
+    if (dir > 0) { if (table_study(&G, r->arg)) { snd_buy(); return 1; } snd_no(); return 0; }
+    if (dir < 0) return 0;
+    if (s->active[r->arg]) { table_release(&G, r->arg); snd_click(); return 1; }
+    if (table_assign(&G, r->arg)) { snd_buy(); return 1; }
+    snd_no();
+    return 0;
+  case R_ELEM:
+    sSelZ = r->arg;
+    if (dir) return 0;
+    act_identify(r->arg);
+    return 1;
+  case R_THEME: {
+    if (dir) return 0;
+    int t = r->arg, realm = THEMES[t].realm;
+    if (!s->themeOwned[t]) { if (theme_buy(&G, t)) { snd_big(); return 1; } snd_no(); return 0; }
+    s->themeSel[realm] = s->themeSel[realm] == t ? -1 : (int8_t)t;
+    snd_click();
+    return 1;
+  }
+  case R_BANNER: {
+    if (dir) return 0;
+    int b = r->arg;
+    if (!s->bannerOwned[b]) { if (banner_buy(&G, b)) { snd_big(); return 1; } snd_no(); return 0; }
+    s->bannerSel = s->bannerSel == b ? -1 : (int8_t)b;
+    snd_click();
+    return 1;
+  }
   }
   return 0;
 }
@@ -509,11 +730,13 @@ static void next_realm(void) {
     sRealm = (sRealm + 1) % REALM_COUNT;
     if (realm_visible(sRealm)) break;
   }
-  static const char *RL[REALM_COUNT] = { "atome", "photonen", "strahlung" };
+  static const char *RL[REALM_COUNT] = { "atome", "photonen", "strahlung", "kosmos", "periodensystem" };
   logf_("[reich] %s", RL[sRealm]);
-  if (sRealm == REALM_PHOTONS && tab_visible(T_PHOTON)) sTab = T_PHOTON;
+  if (sRealm == REALM_PHOTONS && tab_visible(T_PHOTON)) sTab = sTab == T_PRISM ? T_PRISM : T_PHOTON;
   else if (sRealm == REALM_RADIATION && tab_visible(T_RAD)) sTab = T_RAD;
-  else if (sRealm == REALM_ATOMS && (sTab == T_PHOTON || sTab == T_RAD)) sTab = T_GEN;
+  else if (sRealm == REALM_COSMOS) sTab = T_COSMOS;
+  else if (sRealm == REALM_TABLE) sTab = T_TABLE;
+  else if (sRealm == REALM_ATOMS && (sTab == T_PHOTON || sTab == T_RAD || sTab == T_PRISM || sTab == T_COSMOS || sTab == T_TABLE)) sTab = T_GEN;
   chord(659.26f);
 }
 
@@ -698,8 +921,15 @@ static void handle_buttons(double dt) {
   if (p & B_CIRCLE) act_higgs();
   if (p & B_SQUARE) {
     if (sRealm == REALM_ATOMS) act_click_atom();
-    else if (sRealm == REALM_PHOTONS) act_photon(photon_target());
-    else act_click_atom(); // the reactor view keeps the atom button working
+    else if (sRealm == REALM_PHOTONS) { int c = chroma_target(); if (c >= 0) act_chroma(c); else act_photon(photon_target()); }
+    else if (sRealm == REALM_COSMOS) {
+      if (G.guestShownAt >= 0) act_guest();
+      else if (G.s.observing >= 0) act_observe_hit();
+      else act_sky(sSkySel);
+    } else if (sRealm == REALM_TABLE) {
+      if (G.neutrinoShownAt >= 0) act_neutrino();
+      else if (table_forged(&G, sSelZ) && !G.s.identified[sSelZ - 1]) act_identify(sSelZ);
+    } else act_click_atom(); // the reactor view keeps the atom button working
   }
   int t = sTab;
   if (t == T_SKILL) {
@@ -715,8 +945,8 @@ static void handle_buttons(double dt) {
     int f = sFocus[T_ACH];
     if (r & B_LEFT) f--;
     if (r & B_RIGHT) f++;
-    if (r & B_UP) f -= 17;
-    if (r & B_DOWN) f += 17;
+    if (r & B_UP) f -= 22;
+    if (r & B_DOWN) f += 22;
     sFocus[T_ACH] = clampi(f, 0, NACH - 1);
     return;
   }
@@ -809,6 +1039,18 @@ static void handle_touch(const Input *in, double dt) {
       if (sTouchId == H_HIGGS) { act_higgs(); sTouchId = -1; return; }
       if (sTouchId >= H_PHOTON && sTouchId < H_PHOTON + MAX_CIRCLES) { act_photon(sTouchId - H_PHOTON); sTouchId = -1; return; }
       if (sTouchId == H_ATOM) { act_click_atom(); sTouchId = -1; return; }
+      if (sTouchId >= H_CHROMA && sTouchId < H_CHROMA + MAX_CHROMA) { act_chroma(sTouchId - H_CHROMA); sTouchId = -1; return; }
+      if (sTouchId == H_SIGNAL) { act_observe_hit(); sTouchId = -1; return; }
+      if (sTouchId == H_GUEST) { act_guest(); sTouchId = -1; return; }
+      if (sTouchId == H_NEUTRINO) { act_neutrino(); sTouchId = -1; return; }
+      if (sTouchId >= H_SKY && sTouchId < H_SKY + NOBJ) { sSkySel = sTouchId - H_SKY; act_sky(sSkySel); sTouchId = -1; return; }
+      if (sTouchId >= H_CELL && sTouchId < H_CELL + NELEM + 1) {
+        int z = sTouchId - H_CELL;
+        if (z == sSelZ && table_forged(&G, z) && !G.s.identified[z - 1]) act_identify(z);
+        else { sSelZ = z; audio_tone(990, 0.04f, 0.05f, 0, 0); }
+        sTouchId = -1;
+        return;
+      }
     }
     return;
   }
@@ -836,7 +1078,8 @@ static void handle_touch(const Input *in, double dt) {
           sFocus[sTab] = sTouchId - H_ROW;
           sHoldPrestige = sTouchHoldT;
           if (sTouchHoldT >= 1.2f) { do_prestige(row.arg); sTouchId = -1; sHoldPrestige = 0; }
-        } else if (sTouchHoldT > 0.5f && (row.kind == R_GEN || row.kind == R_UPG || row.kind == R_PHOTON || row.kind == R_RAD)) {
+        } else if (sTouchHoldT > 0.5f && (row.kind == R_GEN || row.kind == R_UPG || row.kind == R_PHOTON || row.kind == R_RAD ||
+                                          row.kind == R_PRISM || row.kind == R_STUDY || row.kind == R_LIGHT)) {
           sTouchHoldT -= 0.09f;
           row_act(&row, 0);
           sTouchDrag = 2; // no extra purchase on release
@@ -974,8 +1217,44 @@ static uint32_t upg_tint(const UpgDef *u) {
 }
 
 /* ------------------------------------------------------------------ header */
+// the banner patterns of the Quark shop, drawn procedurally across the header strip
+static void draw_banner_pattern(int pat, uint32_t col) {
+  uint32_t c = col_alpha(col_mix(col, RGBA(255, 255, 255, 255), 0.3f), 0.22f);
+  float t = (float)sTime;
+  switch (pat) {
+  case PAT_RAYS: for (int k = 0; k < 24; k++) d_tri(480, 60, k * 42.0f, 0, k * 42.0f + 20, 0, c); break;
+  case PAT_CELLS: for (int k = 0; k < 40; k++) d_arc(k * 26.0f + 13, (k & 1) ? 18 : 34, 11, 11, 0, 6.2832f, 1.2f, c, 6); break;
+  case PAT_WAVES: for (int k = 0; k < 3; k++) for (int i = 0; i < 48; i++) d_line(i * 20.0f, 25 + k * 10 - 12 + 6 * sinf(i * 0.6f + t + k), i * 20.0f + 20, 25 + k * 10 - 12 + 6 * sinf((i + 1) * 0.6f + t + k), 1.2f, c); break;
+  case PAT_CONSTELLATION:
+    for (int i = 0; i < 18; i++) {
+      float x0 = i * 55.0f + 10, y0 = 10 + (i * 37 % 30), x1 = (i + 1) * 55.0f + 10, y1 = 10 + ((i + 1) * 37 % 30);
+      d_line(x0, y0, x1, y1, 1, c);
+      d_disc(x0, y0, 2.5f, col_alpha(c, 3), col_alpha(c, 1));
+    }
+    break;
+  case PAT_CHEVRONS: for (int k = 0; k < 40; k++) { d_line(k * 26.0f, 10, k * 26.0f + 13, 25, 1.5f, c); d_line(k * 26.0f + 13, 25, k * 26.0f, 40, 1.5f, c); } break;
+  case PAT_HAZARD: for (int k = 0; k < 40; k++) d_quad(k * 30.0f, 50, k * 30.0f + 14, 50, k * 30.0f + 44, 0, k * 30.0f + 30, 0, c); break;
+  case PAT_LATTICE: for (int k = 0; k < 40; k++) { d_line(k * 26.0f, 0, k * 26.0f + 50, 50, 1, c); d_line(k * 26.0f + 50, 0, k * 26.0f, 50, 1, c); } break;
+  case PAT_RINGS: for (int k = 1; k < 9; k++) d_arc(480, 25, k * 40.0f, k * 22.0f, 0, 6.2832f, 1.2f, c, 48); break;
+  case PAT_AURORA: for (int k = 0; k < 3; k++) d_glow(160 + k * 320 + 40 * sinf(t * 0.3f + k), 20, 120, c); break;
+  case PAT_STRIPES: for (int k = 0; k < 6; k++) d_rect(0, k * 9.0f + 2, SCREEN_W, 3, c); break;
+  case PAT_ORBITALS: for (int k = 0; k < 3; k++) d_arc(480, 25, 300, 18, k * 1.0472f, k * 1.0472f + 6.2832f, 1.2f, c, 64); break;
+  case PAT_NUCLEUS: for (int k = 0; k < 14; k++) d_disc(480 + 18 * cosf(k * 2.4f) * (k % 3), 25 + 12 * sinf(k * 2.4f) * (k % 3), 6, col_alpha(c, 2.5f), col_alpha(c, 0.5f)); break;
+  case PAT_CLOUD: for (int k = 0; k < 30; k++) d_glow(k * 33.0f + 15, 25 + 12 * sinf(k * 1.7f), 26, c); break;
+  case PAT_BEAM: d_rect(0, 22, SCREEN_W, 6, c); d_glow(fmodf(t * 200, SCREEN_W), 25, 40, col_alpha(c, 2)); break;
+  case PAT_FACETS: for (int k = 0; k < 24; k++) d_tri(k * 40.0f, 0, k * 40.0f + 40, 0, k * 40.0f + 20, 50, (k & 1) ? c : col_alpha(c, 0.4f)); break;
+  case PAT_WEAVE: for (int k = 0; k < 48; k++) d_rect(k * 20.0f, (k & 1) ? 10 : 28, 14, 10, c); break;
+  case PAT_SPLIT: d_tri(0, 0, SCREEN_W, 0, 0, 50, c); break;
+  case PAT_GALAXY: for (int k = 0; k < 60; k++) { float a = k * 0.35f + t * 0.05f, r = k * 7.0f; d_disc(480 + cosf(a) * r, 25 + sinf(a) * r * 0.12f, 1.8f, col_alpha(c, 4), col_alpha(c, 1)); } break;
+  }
+}
 static void draw_header(void) {
-  d_grad(0, 0, SCREEN_W, 50, RGBA(34, 18, 62, 255), RGBA(26, 14, 48, 255));
+  if (G.s.bannerSel >= 0) { // Quark-shop banner: a three-colour gradient with its pattern
+    const BannerDef *bd = &BANNERS[G.s.bannerSel];
+    d_grad(0, 0, SCREEN_W / 2, 50, col_mix(bd->g[0], RGBA(20, 10, 40, 255), 0.55f), col_mix(bd->g[1], RGBA(20, 10, 40, 255), 0.6f));
+    d_grad(SCREEN_W / 2, 0, SCREEN_W / 2, 50, col_mix(bd->g[1], RGBA(20, 10, 40, 255), 0.6f), col_mix(bd->g[2], RGBA(20, 10, 40, 255), 0.55f));
+    draw_banner_pattern(bd->pattern, bd->g[1]);
+  } else d_grad(0, 0, SCREEN_W, 50, RGBA(34, 18, 62, 255), RGBA(26, 14, 48, 255));
   d_line(0, 50, SCREEN_W, 50, 1, C_LINE);
   float x = 12;
   if (G.d.level > 0 || has_feature(&G, FT_LEVELS)) {
@@ -986,11 +1265,14 @@ static void draw_header(void) {
     bar(x, 34, 120, 8, f, RGBA(120, 235, 150, 255));
     x += 150;
   }
-  for (int c = CUR_PROTONS; c < CUR_COUNT; c++) {
+  int shown = 0;
+  for (int c = CUR_PROTONS; c <= CUR_STARLIGHT; c++) shown += G.s.cur[c].earnedAll > 0 || G.s.cur[c].amount > 0;
+  float maxw = shown > 5 ? 74 : 110;
+  for (int c = CUR_PROTONS; c <= CUR_STARLIGHT; c++) {
     if (G.s.cur[c].earnedAll <= 0 && G.s.cur[c].amount <= 0) continue;
     d_sprite(CUR_SPR[c], x + 13, 25, 26, 26, 0, RGBA(255, 255, 255, 255));
-    float w = d_fit(F_NUMM, x + 30, 10, AL_LEFT, CUR_COL[c], fn(G.s.cur[c].amount), 110);
-    x += 30 + w + 22;
+    float w = d_fit(F_NUMM, x + 30, 10, AL_LEFT, CUR_COL[c], fn(G.s.cur[c].amount), maxw);
+    x += 30 + w + (shown > 5 ? 12 : 22);
   }
   if (G.s.quarks > 0 || G.d.achCount > 0) {
     d_sprite(SPR_I_QUARK, x + 13, 25, 24, 24, 0, RGBA(230, 200, 255, 255));
@@ -1013,7 +1295,7 @@ static void draw_header(void) {
 
 /* ------------------------------------------------------------------ scene (left) */
 static void draw_scene(void) {
-  scene_draw_bg(sRealm, sTime);
+  scene_draw_bg(sRealm, sTime, theme_accent(sRealm));
   char b[96];
   if (sRealm == REALM_ATOMS) {
     scene_draw_atom(&G, sTime);
@@ -1029,18 +1311,122 @@ static void draw_scene(void) {
     }
     if (G.s.clicksAll < 300) rich(F_SMALL, ATOM_CX, SC_Y + SC_H - 62, AL_CENTER, C_FAINT, "[s] oder antippen: Atom klicken", 1);
   } else if (sRealm == REALM_PHOTONS) {
-    int sel = photon_target();
+    int csel = chroma_target(), sel = csel >= 0 ? -1 : photon_target();
     scene_draw_photons(&G, sTime, sel);
     for (int i = 0; i < G.ncircles; i++) {
       float x = circle_sx(&G.circles[i]), y = circle_sy(&G.circles[i]), r = G.circles[i].size * 0.6f + 6;
       hit(H_PHOTON + i, x - r, y - r, 2 * r, 2 * r);
     }
+    scene_draw_chroma(&G, sTime, csel);
+    for (int i = 0; i < G.nchroma; i++) {
+      float x, y, r = G.chroma[i].size * 0.5f + 8;
+      if (r < 24) r = 24;
+      chroma_sx_ok(i, &x, &y);
+      hit(H_CHROMA + i, x - r, y - r, 2 * r, 2 * r);
+    }
+    if (G.d.prismOpen) { // light of the Prism
+      float lx = SC_X + 30;
+      for (int c = 0; c < 3; c++) {
+        d_sprite(CUR_SPR[COL_CURS[c]], lx + 9, SC_Y + 92, 16, 16, 0, RGBA(255, 255, 255, 255));
+        lx += 22 + d_text(F_TINY, lx + 20, SC_Y + 84, AL_LEFT, CHROMA_UI[c], fn(G.s.cur[COL_CURS[c]].amount));
+        lx += 10;
+      }
+      d_sprite(SPR_C_WHITE_LIGHT, lx + 9, SC_Y + 92, 16, 16, 0, RGBA(255, 255, 255, 255));
+      d_text(F_TINY, lx + 20, SC_Y + 84, AL_LEFT, C_TEXT, fn(G.s.cur[CUR_WHITE].amount));
+    }
     d_sprite(SPR_C_PHOTON, SC_X + 60, SC_Y + 36, 30, 30, 0, RGBA(255, 255, 255, 255));
     d_fit(F_NUMM, SC_X + 80, SC_Y + 20, AL_LEFT, CUR_COL[CUR_PHOTONS], fn(G.s.cur[CUR_PHOTONS].amount), 130);
     d_sprite(SPR_C_EXCITED_PHOTON, SC_X + 250, SC_Y + 36, 30, 30, 0, RGBA(255, 255, 255, 255));
     d_fit(F_NUMM, SC_X + 270, SC_Y + 20, AL_LEFT, CUR_COL[CUR_EXCITED], fn(G.s.cur[CUR_EXCITED].amount), 130);
-    d_text(F_SMALL, ATOM_CX, SC_Y + 62, AL_CENTER, C_DIM, "Photonenreich: Photonen einsammeln, bevor sie verblassen");
+    if (!G.d.prismOpen) d_text(F_SMALL, ATOM_CX, SC_Y + 62, AL_CENTER, C_DIM, "Photonenreich: Photonen einsammeln, bevor sie verblassen");
+    else d_text(F_SMALL, ATOM_CX, SC_Y + 62, AL_CENTER, C_DIM, "Farbige Photonen zerbrechen: sie geben Licht fürs Prisma");
     rich(F_SMALL, ATOM_CX, SC_Y + SC_H - 62, AL_CENTER, C_FAINT, "[s] markiertes Photon  ·  antippen", 1);
+  } else if (sRealm == REALM_COSMOS) {
+    if (G.s.observing < 0) sObsFocus = 0;
+    else sObsFocus = fmaxf(0, sObsFocus - 0.06f * (float)(1.0 / 60));
+    scene_draw_cosmos(&G, sTime, G.s.observing >= 0 ? -1 : sSkySel, sObsFocus);
+    for (int o = 0; o < NOBJ; o++) {
+      float x, y, r;
+      if (!scene_cosmos_pos(&G, o, sTime, &x, &y, &r) || !OBJS[o].clickable) continue;
+      float rr = r + 8 < 18 ? 18 : r + 8;
+      hit(H_SKY + o, x - rr, y - rr, 2 * rr, 2 * rr);
+    }
+    if (G.s.observing >= 0) {
+      float x, y, r;
+      scene_cosmos_pos(&G, G.s.observing, sTime, &x, &y, &r);
+      hit(H_SIGNAL, x - 40, y - 40, 80, 80);
+    }
+    if (G.guestShownAt >= 0) {
+      float x = SC_X + 30 + G.guestX * (SC_W - 60), y = SC_Y + 100 + G.guestY * (SC_H - 200);
+      hit(H_GUEST, x - 50, y - 50, 100, 100);
+      rich(F_SMALL, x, y + 36, AL_CENTER, C_TEXT, "[s] Gaststern!", 1);
+    }
+    d_sprite(SPR_I_STARLIGHT, SC_X + 40, SC_Y + 34, 30, 30, 0, RGBA(255, 255, 255, 255));
+    d_fit(F_NUMM, SC_X + 60, SC_Y + 18, AL_LEFT, CUR_COL[CUR_STARLIGHT], fn(G.s.cur[CUR_STARLIGHT].amount), 200);
+    snprintf(b, sizeof b, "+%s/s  ·  %d entdeckt", fn(G.d.starlightPS), G.d.discoveredN);
+    d_text(F_SMALL, SC_X + SC_W - 16, SC_Y + 24, AL_RIGHT, C_DIM, b);
+    if (G.s.observing >= 0) {
+      snprintf(b, sizeof b, "Signal von %s: %d %% fokussiert", OBJS[G.s.observing].name, (int)(sObsFocus * 100));
+      d_text(F_SMALL, ATOM_CX, SC_Y + 62, AL_CENTER, RGBA(160, 220, 255, 255), b);
+    } else {
+      const ObjDef *o = &OBJS[sSkySel];
+      snprintf(b, sizeof b, "%s: %s", o->name, o->fact);
+      d_fit(F_SMALL, ATOM_CX, SC_Y + 62, AL_CENTER, C_DIM, b, SC_W - 24);
+    }
+    rich(F_SMALL, ATOM_CX, SC_Y + SC_H - 62, AL_CENTER, C_FAINT,
+         G.s.observing >= 0 ? "[s] oder antippen: Signal fokussieren" : "[s] markiertes Objekt antippen: Sternenlicht", 1);
+  } else if (sRealm == REALM_TABLE) {
+    if (sSelZ < 1 || sSelZ > NELEM) sSelZ = 1;
+    scene_draw_table(&G, sTime, sSelZ);
+    for (int z = 1; z <= NELEM; z++) {
+      float x, y, w;
+      scene_table_cell(z, &x, &y, &w);
+      hit(H_CELL + z, x, y, w + 2, w + 2);
+    }
+    if (G.neutrinoShownAt >= 0) {
+      float f = (float)((G.now - G.neutrinoShownAt) / 12.0), x = SC_X - 20 + f * (SC_W + 40), y = SC_Y + 100 + G.neutrinoY * 230;
+      hit(H_NEUTRINO, x - 40, y - 30, 80, 60);
+    }
+    snprintf(b, sizeof b, "%d / %d Elemente bestimmt", G.d.identifiedN, NELEM);
+    d_text(F_HEAD, ATOM_CX, SC_Y + 14, AL_CENTER, C_TEXT, b);
+    snprintf(b, sizeof b, "Zerfälle %s (+%s/s)  ·  Schmieden %d", fn(G.s.cur[CUR_DECAY].amount), fn(G.d.decayPS), G.s.forges);
+    d_text(F_SMALL, ATOM_CX, SC_Y + 52, AL_CENTER, C_DIM, b);
+    // info card of the chosen element
+    const ElemDef *e = &ELEMS[sSelZ - 1];
+    int id = G.s.identified[sSelZ - 1], forged = table_forged(&G, sSelZ);
+    float y = SC_Y + 302;
+    card(SC_X + 12, y, SC_W - 24, 104, C_CARD);
+    d_rrect(SC_X + 22, y + 10, 46, 46, 6, id ? col_mix(FAMILIES[e->family].color, RGBA(20, 20, 40, 255), 0.3f) : RGBA(40, 40, 70, 255));
+    snprintf(b, sizeof b, "%d", sSelZ);
+    d_text(F_TINY, SC_X + 26, y + 11, AL_LEFT, C_DIM, b);
+    d_text(F_HEAD, SC_X + 45, y + 20, AL_CENTER, C_TEXT, e->sym);
+    snprintf(b, sizeof b, "%s  ·  %s", e->name, FAMILIES[e->family].name);
+    d_fit(F_BODY, SC_X + 78, y + 8, AL_LEFT, C_TEXT, b, SC_W - 110);
+    if (id) {
+      snprintf(b, sizeof b, "bestimmt  ·  +%d %% %s", FAMILIES[e->family].step, STATS_DE[e->stat]);
+      d_fit(F_SMALL, SC_X + 78, y + 34, AL_LEFT, C_GOOD, b, SC_W - 110);
+      d_wrap(F_TINY, SC_X + 24, y + 62, SC_W - 48, C_DIM, e->discovery, 3);
+    } else if (forged) {
+      double light[3], decay;
+      table_cost(&G, sSelZ, 1, light, &decay);
+      float lx = SC_X + 78;
+      for (int c = 0; c < 3; c++) {
+        if (light[c] <= 0) continue;
+        d_sprite(CUR_SPR[COL_CURS[c]], lx + 8, y + 44, 16, 16, 0, RGBA(255, 255, 255, 255));
+        lx += 20 + d_text(F_SMALL, lx + 18, y + 34, AL_LEFT, G.s.cur[COL_CURS[c]].amount >= light[c] ? C_GOOD : C_BAD, fn(light[c])) + 8;
+      }
+      if (decay > 0) {
+        d_sprite(SPR_C_DECAY_EVENTS, lx + 8, y + 44, 16, 16, 0, RGBA(255, 255, 255, 255));
+        d_text(F_SMALL, lx + 18, y + 34, AL_LEFT, G.s.cur[CUR_DECAY].amount >= decay ? C_GOOD : C_BAD, fn(decay));
+      }
+      rich(F_SMALL, SC_X + 24, y + 70, AL_LEFT, C_DIM, "geschmiedet: [s] oder nochmals antippen bestimmt es", 1);
+    } else {
+      snprintf(b, sizeof b, "entsteht in: %s", SITES[e->site].name);
+      d_fit(F_SMALL, SC_X + 78, y + 34, AL_LEFT, C_FAINT, b, SC_W - 110);
+      d_wrap(F_TINY, SC_X + 24, y + 62, SC_W - 48, C_FAINT, SITES[e->site].blurb, 3);
+    }
+    if (G.neutrinoShownAt >= 0) rich(F_SMALL, ATOM_CX, SC_Y + SC_H - 62, AL_CENTER, RGBA(150, 255, 230, 255), "[s] Neutrino fangen!", 1);
+    else rich(F_SMALL, ATOM_CX, SC_Y + SC_H - 62, AL_CENTER, C_FAINT, "Element antippen: Details", 1);
   } else {
     scene_draw_reactor(&G, sTime);
     snprintf(b, sizeof b, "×%s Produktion", fn(G.d.radMult));
@@ -1060,8 +1446,8 @@ static void draw_scene(void) {
   int n = 0;
   for (int k = 0; k < REALM_COUNT; k++) n += realm_visible(k);
   if (n > 1) {
-    static const char *RN[REALM_COUNT] = { "Atome", "Photonen", "Strahlung" };
-    float w = 118, x0 = ATOM_CX - (n * w + (n - 1) * 6) / 2 + 14, y = SC_Y + SC_H - 36;
+    static const char *RN[REALM_COUNT] = { "Atome", "Photonen", "Strahlung", "Kosmos", "Elemente" };
+    float w = n > 3 ? (SC_W - 50) / n - 6 : 118, x0 = ATOM_CX - (n * w + (n - 1) * 6) / 2 + 14, y = SC_Y + SC_H - 36;
     d_button('t', x0 - 18, y + 14, 11);
     for (int k = 0, i = 0; k < REALM_COUNT; k++) {
       if (!realm_visible(k)) continue;
@@ -1273,6 +1659,239 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
     d_disc(on ? x + w - 28 : x + w - 60, y + 23, 10, RGBA(255, 255, 255, 255), RGBA(220, 220, 240, 255));
     break;
   }
+  case R_OBSERVE: {
+    int nx = G.d.nextDiscovery;
+    d_sprite(SPR_I_STARLIGHT, x + 25, y + h / 2, 32, 32, (float)sTime * 0.2f, RGBA(255, 255, 255, 255));
+    if (s->observing >= 0) {
+      snprintf(b, sizeof b, "Beobachtung: %s", OBJS[s->observing].name);
+      d_text(F_BODY, x + 50, y + 4, AL_LEFT, RGBA(160, 220, 255, 255), b);
+      bar(x + 50, y + 34, w - 200, 8, sObsFocus, RGBA(255, 230, 140, 255));
+      rich(F_TINY, x + w - 12, y + 28, AL_RIGHT, C_DIM, "[x]/[s] fokussieren", 1);
+    } else if (nx < 0) {
+      d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, "Kein Signal in Reichweite");
+      d_wrap(F_TINY, x + 50, y + 30, w - 66, C_DIM, G.d.nextInstr >= 0 ? "Alles Sichtbare ist entdeckt: das nächste Instrument öffnet eine neue Epoche." : "Der ganze Himmel ist entdeckt.", 2);
+    } else if (!G.d.canObserve) {
+      snprintf(b, sizeof b, "Signal zu schwach (Helligkeit %.1f)", OBJS[nx].magnitude);
+      d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_FAINT, b);
+      snprintf(b, sizeof b, "Grenzgröße %.1f – die Blende muss weiter werden.", G.d.limit);
+      d_wrap(F_TINY, x + 50, y + 30, w - 66, C_DIM, b, 2);
+    } else {
+      double c = cosmos_observe_cost(&G);
+      d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, "Neues Signal beobachten");
+      d_wrap(F_TINY, x + 50, y + 30, w - 200, C_DIM, "Kostet eine Minute Atomproduktion, dann das Signal im Kosmos fokussieren.", 2);
+      cost_text(x + w - 12, y + 4, AL_RIGHT, CUR_ATOMS, c, s->cur[CUR_ATOMS].amount >= c);
+    }
+    break;
+  }
+  case R_APERTURE: {
+    const InstrDef *in = &INSTRS[G.d.instrument];
+    d_sprite(SPR_P_CIRCLE_02, x + 25, y + h / 2, 30, 30, 0, RGBA(200, 220, 255, 255));
+    snprintf(b, sizeof b, "Blende erweitern (Stufe %d)", s->aperture);
+    d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, b);
+    if (s->wideningLeft > 0) snprintf(b, sizeof b, "wird erweitert … %s", ftime(s->wideningLeft));
+    else snprintf(b, sizeof b, "Grenzgröße %.1f von %.1f (%s)", G.d.limit, in->reach, in->name);
+    d_text(F_TINY, x + 50, y + 28, AL_LEFT, C_DIM, b);
+    cost_text(x + w - 12, y + 4, AL_RIGHT, CUR_STARLIGHT, G.d.apertureCost, s->cur[CUR_STARLIGHT].amount >= G.d.apertureCost);
+    break;
+  }
+  case R_INSTR: {
+    const InstrDef *in = &INSTRS[r->arg];
+    d_sprite(SPR_P_FLARE_01, x + 25, y + h / 2, 34, 34, 0, CUR_COL[CUR_STARLIGHT]);
+    snprintf(b, sizeof b, "%s (%s)", in->name, in->year);
+    d_fit(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, b, w - 200);
+    if (s->research == r->arg) {
+      snprintf(b, sizeof b, "wird gebaut … %s", ftime(s->researchLeft));
+      d_text(F_TINY, x + 50, y + 28, AL_LEFT, C_GOOD, b);
+      bar(x + 50, y + 46, w - 70, 6, (float)(1 - s->researchLeft / fmax(1, in->researchS)), CUR_COL[CUR_STARLIGHT]);
+    } else {
+      d_wrap(F_TINY, x + 50, y + 28, w - 66, C_DIM, G.d.apertureMaxed ? in->desc : "Erst die Blende ganz erweitern.", 2);
+      cost_text(x + w - 12, y + 4, AL_RIGHT, CUR_STARLIGHT, in->cost, G.d.apertureMaxed && s->cur[CUR_STARLIGHT].amount >= in->cost);
+    }
+    break;
+  }
+  case R_STUDY: {
+    int o = r->arg, l = s->studies[o];
+    double c = cosmos_study_cost(o, l);
+    d_disc(x + 25, y + h / 2, 12, col_mix(OBJS[o].color, RGBA(255, 255, 255, 255), 0.5f), OBJS[o].color);
+    snprintf(b, sizeof b, "%s  ·  Stufe %d", OBJS[o].name, l);
+    d_fit(F_BODY, x + 50, y + 2, AL_LEFT, o == sSkySel ? C_GOLD : C_TEXT, b, w - 200);
+    snprintf(b, sizeof b, "+%s/s  ·  ×%s %s", fn(cosmos_starlight_of(&G, o)), fn(1 + OBJS[o].boostAmount * (l + 1)), OBJS[o].boostLabel);
+    d_fit(F_TINY, x + 50, y + 28, AL_LEFT, C_DIM, b, w - 66);
+    if (s->studying == o) {
+      snprintf(b, sizeof b, "Studie … %s", ftime(s->studyLeft));
+      d_text(F_SMALL, x + w - 12, y + 4, AL_RIGHT, C_GOOD, b);
+    } else cost_text(x + w - 12, y + 2, AL_RIGHT, CUR_STARLIGHT, c, s->studying < 0 && s->cur[CUR_STARLIGHT].amount >= c);
+    break;
+  }
+  case R_LIGHT: {
+    d_sprite(SPR_I_WHITELIGHT, x + 25, y + h / 2, 32, 32, 0, RGBA(255, 255, 255, 255));
+    d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, "Licht vereinen: 10 jeder Farbe → 1 Weiß");
+    float lx = x + 50;
+    for (int c = 0; c < 3; c++) {
+      d_sprite(CUR_SPR[COL_CURS[c]], lx + 8, y + 40, 16, 16, 0, RGBA(255, 255, 255, 255));
+      snprintf(b, sizeof b, "%s (Sp. %d)", fn(s->cur[COL_CURS[c]].amount), spectrum_level(&G, c));
+      lx += 22 + d_text(F_TINY, lx + 18, y + 32, AL_LEFT, CHROMA_UI[c], b);
+    }
+    d_sprite(SPR_C_WHITE_LIGHT, lx + 8, y + 40, 16, 16, 0, RGBA(255, 255, 255, 255));
+    d_text(F_TINY, lx + 18, y + 32, AL_LEFT, C_TEXT, fn(s->cur[CUR_WHITE].amount));
+    rich(F_TINY, x + w - 12, y + 6, AL_RIGHT, C_FAINT, "[x] 1  ▶ alle", 1);
+    break;
+  }
+  case R_PRISM: {
+    const PrismDef *d = &PRISMS[r->arg];
+    int l = s->prism[r->arg], maxed = l >= d->maxLevel, unl = prism_unlocked(&G, r->arg);
+    double c = prism_cost(r->arg, l);
+    int spr = d->curMask & 8 ? SPR_C_WHITE_LIGHT : d->curMask == 1 ? SPR_C_BLUE_LIGHT : d->curMask == 2 ? SPR_C_GREEN_LIGHT : d->curMask == 4 ? SPR_C_RED_LIGHT : SPR_I_WHITELIGHT;
+    d_sprite(spr, x + 25, y + h / 2, 30, 30, 0, unl || l ? RGBA(255, 255, 255, 255) : RGBA(110, 100, 140, 255));
+    d_fit(F_BODY, x + 50, y + 4, AL_LEFT, unl || l ? C_TEXT : C_FAINT, d->name, w - 260);
+    snprintf(b, sizeof b, "%d/%d", l, d->maxLevel);
+    d_text(F_SMALL, x + w - 150, y + 6, AL_RIGHT, C_ACC, b);
+    if (!unl && !l) {
+      static const char *CN[3] = { "Blau", "Grün", "Rot" };
+      if (d->table && !G.d.tableOpen) snprintf(b, sizeof b, "Braucht das Periodensystem");
+      else snprintf(b, sizeof b, "Ab Spektrum %d (%s)", d->unlockSpectrum, d->unlockColor < 3 ? CN[d->unlockColor] : "?");
+      d_text(F_TINY, x + 50, y + 30, AL_LEFT, C_FAINT, b);
+      d_text(F_SMALL, x + w - 12, y + 6, AL_RIGHT, C_FAINT, "gesperrt");
+      break;
+    }
+    d_wrap(F_TINY, x + 50, y + 28, w - 66, C_DIM, d->desc[maxed ? d->maxLevel - 1 : l], 2);
+    if (maxed) d_text(F_SMALL, x + w - 12, y + 6, AL_RIGHT, C_GOOD, "max");
+    else {
+      float cx = x + w - 12;
+      for (int k = 3; k >= 0; k--) {
+        if (!((d->curMask >> k) & 1)) continue;
+        int cur = k == 3 ? CUR_WHITE : COL_CURS[k];
+        snprintf(b, sizeof b, "%s", fn(c));
+        float tw = text_width(F_SMALL, b);
+        d_text(F_SMALL, cx, y + 6, AL_RIGHT, s->cur[cur].amount >= c ? C_GOOD : C_BAD, b);
+        d_sprite(CUR_SPR[cur], cx - tw - 10, y + 15, 16, 16, 0, RGBA(255, 255, 255, 255));
+        cx -= tw + 26;
+      }
+    }
+    break;
+  }
+  case R_TUNING: {
+    int t = s->tuning;
+    d_sprite(SPR_P_TRACE_06, x + 25, y + h / 2, 30, 30, 0, RGBA(255, 255, 255, 255));
+    snprintf(b, sizeof b, "Prisma-Abstimmung: %d nm", t);
+    d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, b);
+    float bx = x + 50, bw = w - 140;
+    for (int k = 0; k < 50; k++) {
+      float nm = 375 + k * 10;
+      uint32_t c = nm < 450 ? RGBA(130, 90, 255, 255) : nm < 500 ? RGBA(80, 140, 255, 255) : nm < 570 ? RGBA(90, 230, 110, 255) : nm < 600 ? RGBA(240, 230, 80, 255) : nm < 640 ? RGBA(255, 160, 60, 255) : RGBA(255, 70, 60, 255);
+      d_rect(bx + k * bw / 50, y + 32, bw / 50 + 0.5f, 10, c);
+    }
+    float wx = bx + (t - 25 - 375) * bw / 500;
+    d_rrect_line(wx, y + 29, 50 * bw / 500, 16, 3, 2, RGBA(255, 255, 255, 255));
+    d_text(F_BODY, x + w - 60, y + 16, AL_CENTER, C_ACC, "◀ ▶");
+    hit(H_ROWL + idx, x + w - 100, y, 40, h);
+    hit(H_ROWR + idx, x + w - 50, y, 50, h);
+    break;
+  }
+  case R_FORGEBUY: {
+    d_sprite(SPR_P_WINDOW_04, x + 25, y + h / 2, 30, 30, 0, RGBA(255, 220, 160, 255));
+    static const int MS[4] = { 5, 15, 35, 70 };
+    snprintf(b, sizeof b, "Weitere Schmiede (%d/5)", s->forges);
+    d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, b);
+    int ok = table_next_forge_unlocked(&G);
+    snprintf(b, sizeof b, ok ? "Eine Quelle mehr arbeitet gleichzeitig." : "ab %d bestimmten Elementen", MS[s->forges - 1 < 4 ? s->forges - 1 : 3]);
+    d_text(F_TINY, x + 50, y + 28, AL_LEFT, ok ? C_DIM : C_FAINT, b);
+    if (ok) cost_text(x + w - 12, y + 4, AL_RIGHT, CUR_STARLIGHT, G.d.forgeCost, s->cur[CUR_STARLIGHT].amount >= G.d.forgeCost);
+    break;
+  }
+  case R_SITE: {
+    int k = r->arg, z, miss, obj;
+    int st = table_status(&G, k, &z, &miss, &obj);
+    const SiteDef *sd = &SITES[k];
+    d_disc(x + 25, y + h / 2, 13, col_mix(sd->color, RGBA(255, 255, 255, 255), 0.4f), sd->color);
+    if (s->active[k]) d_arc(x + 25, y + h / 2, 17, 17, 0, 6.2832f, 2, C_GOOD, 28);
+    snprintf(b, sizeof b, "%s  ·  Stufe %d", sd->name, s->sites[k].level);
+    d_fit(F_BODY, x + 50, y + 2, AL_LEFT, C_TEXT, b, w - 200);
+    double rate = table_rate(&G, k);
+    switch (st) {
+    case TS_DONE: snprintf(b, sizeof b, "alle Elemente dieser Quelle geschmiedet"); break;
+    case TS_FORGING:
+      snprintf(b, sizeof b, "schmiedet %s: %s", ELEMS[z - 1].sym, rate > 0 ? ftime((ELEMS[z - 1].need - s->sites[k].progress) / rate) : "∞");
+      bar(x + 50, y + 48, w - 200, 5, (float)(s->sites[k].progress / ELEMS[z - 1].need), sd->color);
+      break;
+    case TS_FULL: snprintf(b, sizeof b, "wartet: erst die geschmiedeten Elemente bestimmen"); break;
+    case TS_WAITING: case TS_IDLE:
+      if (miss) snprintf(b, sizeof b, "%s braucht zuerst %s", ELEMS[z - 1].sym, ELEMS[miss - 1].sym);
+      else if (obj >= 0) snprintf(b, sizeof b, "%s braucht die Entdeckung %s", ELEMS[z - 1].sym, OBJS[obj].name);
+      else snprintf(b, sizeof b, "bereit für %s (ohne Schmiede)", ELEMS[z - 1].sym);
+      break;
+    default: b[0] = 0;
+    }
+    d_fit(F_TINY, x + 50, y + 28, AL_LEFT, st == TS_FORGING ? C_GOOD : C_DIM, b, w - 200);
+    double sc = table_study_cost(s->sites[k].level);
+    d_text(F_TINY, x + w - 12, y + 30, AL_RIGHT, C_FAINT, s->active[k] ? "[x] Schmiede lösen" : "[x] Schmiede zuweisen");
+    snprintf(b, sizeof b, "▶ %s", fn(sc));
+    float tw = text_width(F_SMALL, b);
+    d_text(F_SMALL, x + w - 12, y + 4, AL_RIGHT, s->cur[CUR_STARLIGHT].amount >= sc ? C_GOOD : C_BAD, b);
+    d_sprite(SPR_I_STARLIGHT, x + w - 22 - tw, y + 13, 16, 16, 0, RGBA(255, 255, 255, 255));
+    hit(H_ROWR + idx, x + w - 120, y, 120, 26);
+    break;
+  }
+  case R_ELEM: {
+    int z = r->arg;
+    const ElemDef *e = &ELEMS[z - 1];
+    d_rrect(x + 8, y + 10, 36, 36, 5, col_mix(FAMILIES[e->family].color, RGBA(20, 20, 40, 255), 0.4f));
+    d_text(F_BODY, x + 26, y + 13, AL_CENTER, C_TEXT, e->sym);
+    snprintf(b, sizeof b, "%s bestimmen", e->name);
+    d_fit(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, b, w - 66);
+    double light[3], decay;
+    table_cost(&G, z, 1, light, &decay);
+    float lx = x + 50;
+    for (int c = 0; c < 3; c++) {
+      if (light[c] <= 0) continue;
+      d_sprite(CUR_SPR[COL_CURS[c]], lx + 8, y + 40, 16, 16, 0, RGBA(255, 255, 255, 255));
+      lx += 22 + d_text(F_SMALL, lx + 18, y + 31, AL_LEFT, s->cur[COL_CURS[c]].amount >= light[c] ? C_GOOD : C_BAD, fn(light[c]));
+    }
+    if (decay > 0) {
+      d_sprite(SPR_C_DECAY_EVENTS, lx + 8, y + 40, 16, 16, 0, RGBA(255, 255, 255, 255));
+      lx += 22 + d_text(F_SMALL, lx + 18, y + 31, AL_LEFT, s->cur[CUR_DECAY].amount >= decay ? C_GOOD : C_BAD, fn(decay));
+    }
+    snprintf(b, sizeof b, "+%d %% %s", FAMILIES[e->family].step, STATS_DE[e->stat] ? STATS_DE[e->stat] : "");
+    d_text(F_TINY, x + w - 12, y + 34, AL_RIGHT, C_DIM, b);
+    break;
+  }
+  case R_QUEST: {
+    int k = r->arg, q = s->questIds[k], done = s->questDone[k];
+    double pr = quest_progress(&G, k), tg = s->questTargets[k];
+    d_sprite(SPR_P_STAR_05, x + 25, y + h / 2, 30, 30, 0, done ? C_GOOD : RGBA(255, 230, 160, 255));
+    char tgs[40];
+    snprintf(tgs, sizeof tgs, "%s", tg < 1e6 ? fint(tg) : fn(tg));
+    snprintf(b, sizeof b, QUESTS[q].desc, tgs);
+    d_fit(F_BODY, x + 50, y + 4, AL_LEFT, done ? C_GOOD : C_TEXT, b, w - 150);
+    bar(x + 50, y + 36, w - 170, 8, (float)(tg > 0 ? pr / tg : 1), done ? C_GOOD : C_ACC);
+    snprintf(b, sizeof b, "%s / %s", tg < 1e6 ? fint(floor(pr < tg ? pr : tg)) : fn(pr < tg ? pr : tg), tgs);
+    d_text(F_TINY, x + w - 12, y + 32, AL_RIGHT, C_DIM, b);
+    d_text(F_SMALL, x + w - 12, y + 6, AL_RIGHT, done ? C_GOOD : RGBA(230, 200, 255, 255), done ? "erledigt" : "+1 Quark");
+    break;
+  }
+  case R_THEME: case R_BANNER: {
+    int k = r->arg, own, sel, cost;
+    const char *name, *desc;
+    if (r->kind == R_THEME) {
+      const ThemeDef *t = &THEMES[k];
+      own = s->themeOwned[k]; sel = s->themeSel[t->realm] == k; cost = t->cost; name = t->name; desc = t->desc;
+      d_disc(x + 25, y + h / 2, 15, t->accent2, t->accent);
+    } else {
+      const BannerDef *bd = &BANNERS[k];
+      own = s->bannerOwned[k]; sel = s->bannerSel == k; cost = bd->cost; name = bd->name; desc = bd->desc;
+      d_grad(x + 8, y + 14, 34, 12, bd->g[0], bd->g[1]);
+      d_grad(x + 8, y + 26, 34, 12, bd->g[1], bd->g[2]);
+    }
+    snprintf(b, sizeof b, "%s: %s", r->kind == R_THEME ? "Farbthema" : "Banner", name);
+    d_fit(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, b, w - 200);
+    d_wrap(F_TINY, x + 50, y + 30, w - 180, C_DIM, desc, 2);
+    if (own) d_text(F_SMALL, x + w - 12, y + 6, AL_RIGHT, sel ? C_GOOD : C_DIM, sel ? "aktiv" : "[x] verwenden");
+    else {
+      snprintf(b, sizeof b, "%d Quarks", cost);
+      d_text(F_NUM, x + w - 12, y + 4, AL_RIGHT, s->quarks >= cost ? C_GOOD : C_BAD, b);
+    }
+    break;
+  }
   case R_QUARK: {
     const QuarkDef *q = &QUARKS[r->arg];
     int own = s->quark[r->arg];
@@ -1358,17 +1977,18 @@ static void draw_skills(void) {
 }
 
 static void draw_achievements(void) {
-  float x0 = PX + 10, y0 = CT + 30, cw = 28, ch = 22;
+  const int COLS = 22;
+  float x0 = PX + 10, y0 = CT + 30, cw = 22, ch = 17;
   int f = sFocus[T_ACH];
   for (int a = 0; a < NACH; a++) {
-    float x = x0 + (a % 17) * cw, y = y0 + (a / 17) * ch;
+    float x = x0 + (a % COLS) * cw, y = y0 + (a / COLS) * ch;
     int own = G.s.ach[a];
     d_rrect(x, y, cw - 3, ch - 3, 5, own ? RGBA(150, 110, 240, 255) : RGBA(40, 26, 70, 255));
-    if (own) d_sprite(SPR_P_STAR_06, x + (cw - 3) / 2, y + (ch - 3) / 2, 18, 18, 0, RGBA(255, 240, 200, 220));
+    if (own) d_sprite(SPR_P_STAR_06, x + (cw - 3) / 2, y + (ch - 3) / 2, 14, 14, 0, RGBA(255, 240, 200, 220));
     if (a == f) d_rrect_line(x - 2, y - 2, cw + 1, ch + 1, 6, 2, C_GOLD);
     hit(H_ACH + a, x, y, cw, ch);
   }
-  float y = y0 + 13 * ch + 6;
+  float y = y0 + ((NACH + COLS - 1) / COLS) * ch + 6;
   card(PX + 6, y, PW - 18, CB - y, C_CARD2);
   d_text(F_HEAD, PX + 20, y + 6, AL_LEFT, G.s.ach[f] ? C_GOLD : C_TEXT, ACHS[f].name);
   d_wrap(F_SMALL, PX + 20, y + 36, PW - 50, C_DIM, ACHS[f].desc, 2);
@@ -1383,13 +2003,13 @@ static void draw_panel(void) {
   // tab icons
   int n = 0;
   for (int t = 0; t < TABS; t++) n += tab_visible(t);
-  float w = 46, x = PX + (PW - n * w) / 2, y = 56;
+  float w = n > 10 ? (PW - 40) / n : 46, x = PX + (PW - n * w) / 2, y = 56;
   d_text(F_SMALL, x - 20, y + 9, AL_CENTER, C_FAINT, "L");
   for (int t = 0; t < TABS; t++) {
     if (!tab_visible(t)) continue;
     int on = t == sTab;
     d_rrect(x + 2, y, w - 4, 38, 10, on ? RGBA(110, 70, 190, 255) : RGBA(38, 22, 66, 255));
-    d_sprite(TAB_SPR[t], x + w / 2, y + 19, 26, 26, 0, on ? RGBA(255, 255, 255, 255) : RGBA(190, 170, 230, 200));
+    d_sprite(TAB_SPR[t], x + w / 2, y + 19, w > 40 ? 26 : 22, w > 40 ? 26 : 22, 0, on ? RGBA(255, 255, 255, 255) : RGBA(190, 170, 230, 200));
     hit(H_TAB + t, x, y - 6, w, 50);
     x += w;
   }
@@ -1415,6 +2035,20 @@ static void draw_panel(void) {
   } else if (sTab == T_QUARK) {
     snprintf(b, sizeof b, "%s Quarks", fint(G.s.quarks));
     d_text(F_NUM, PX + PW - 18, CT + 2, AL_RIGHT, RGBA(230, 200, 255, 255), b);
+  } else if (sTab == T_COSMOS) {
+    snprintf(b, sizeof b, "%s (+%s/s)", fn(G.s.cur[CUR_STARLIGHT].amount), fn(G.d.starlightPS));
+    float tw = d_text(F_NUM, PX + PW - 18, CT + 2, AL_RIGHT, CUR_COL[CUR_STARLIGHT], b);
+    d_sprite(SPR_I_STARLIGHT, PX + PW - 30 - tw, CT + 13, 20, 20, 0, RGBA(255, 255, 255, 255));
+  } else if (sTab == T_TABLE) {
+    snprintf(b, sizeof b, "%d/%d  ·  Zerfälle %s", G.d.identifiedN, NELEM, fn(G.s.cur[CUR_DECAY].amount));
+    d_text(F_SMALL, PX + PW - 18, CT + 2, AL_RIGHT, C_DIM, b);
+  } else if (sTab == T_PRISM) {
+    snprintf(b, sizeof b, "Spektrum %d / %d / %d", spectrum_level(&G, 0), spectrum_level(&G, 1), spectrum_level(&G, 2));
+    d_text(F_SMALL, PX + PW - 18, CT + 2, AL_RIGHT, C_DIM, b);
+  } else if (sTab == T_QUEST) {
+    int dk = G.s.dayKey;
+    snprintf(b, sizeof b, "%02d.%02d.%04d (Ortszeit)", dk % 100, dk / 100 % 100, dk / 10000);
+    d_text(F_SMALL, PX + PW - 18, CT + 2, AL_RIGHT, C_DIM, b);
   } else if (sTab == T_SKILL) {
     int own = 0;
     for (int k = 0; k < NSKILL; k++) own += G.s.skill[k];
@@ -1428,6 +2062,9 @@ static void draw_panel(void) {
   d_rect(PX - 8, CB + 6, SCREEN_W - PX + 8, SCREEN_H - CB - 6, RGBA(26, 14, 48, 255));
   const char *h = sTab == T_PRESTIGE ? "[x] halten: ausführen   [s] Atom   [o] Higgs   START Menü"
                   : sTab == T_BOOST || sTab == T_RAD ? "[x] wählen   ◀▶ ändern   [s] Atom   [o] Higgs   START Menü"
+                  : sTab == T_TABLE ? "[x] bestimmen / Schmiede   ▶ Quelle studieren   [s] Neutrino   START Menü"
+                  : sTab == T_COSMOS ? "[x] kaufen / beobachten   [s] Himmel antippen   [t] Reich   START Menü"
+                  : sTab == T_QUEST ? "Aufgaben erfüllen sich von selbst   [s] klicken   START Menü"
                   : sTab == T_ACH ? "Steuerkreuz: Erfolg wählen   [s] Atom   [o] Higgs   START Menü"
                                   : "[x] kaufen (halten = mehrfach)   [s] Atom   [o] Higgs   START Menü";
   rich(F_TINY, PX + PW / 2 - 6, CB + 14, AL_CENTER, C_FAINT, h, 1);
@@ -1497,7 +2134,7 @@ static void draw_menu(void) {
 static void stat_line(float x, float *y, const char *k, const char *v) {
   d_text(F_SMALL, x, *y, AL_LEFT, C_DIM, k);
   d_text(F_SMALL, x + 300, *y, AL_LEFT, C_TEXT, v);
-  *y += 24;
+  *y += 19;
 }
 static void draw_stats(void) {
   dim();
@@ -1523,6 +2160,15 @@ static void draw_stats(void) {
   stat_line(x, &y, "Spielzeit", ftime(s->inGameTime));
   stat_line(x, &y, "Seit dem ersten Start", ftime(wall() - s->startDate));
   stat_line(x, &y, "Dieser Lauf", ftime(G.now - s->runStartedAt));
+  if (G.d.cosmosOpen) {
+    stat_line(x, &y, "Sternenlicht insgesamt", fn(s->cur[CUR_STARLIGHT].earnedAll));
+    snprintf(b, sizeof b, "%d / %d, %d Studien", G.d.discoveredN, G.d.instrument + 1, G.d.studyLevels);
+    stat_line(x, &y, "Entdeckungen / Instrumente", b);
+    snprintf(b, sizeof b, "%d / %d / %d", spectrum_level(&G, 0), spectrum_level(&G, 1), spectrum_level(&G, 2));
+    stat_line(x, &y, "Spektrum Blau / Grün / Rot", b);
+    snprintf(b, sizeof b, "%d / %d", G.d.identifiedN, NELEM);
+    stat_line(x, &y, "Elemente bestimmt", b);
+  }
   rich(F_SMALL, 480, 470, AL_CENTER, C_FAINT, "[o] zurück", 1);
 }
 
@@ -1531,19 +2177,23 @@ static void draw_changelog(void) {
   box(150, 40, 660, 464);
   d_text(F_BIG, 480, 52, AL_CENTER, C_TEXT, "Änderungen");
   static const char *L[] = {
+    "Vita 0.2.0 – das Spätspiel",
+    "• Sternenlicht und Kosmos: 35 Himmelsobjekte, 12 Instrumente, Blende,",
+    "  Studien, Beobachten als Fokus-Spiel, Gaststerne, Lichtblitz beim Ionisieren.",
+    "• Prisma: farbige Photonen, Licht (Blau/Grün/Rot/Weiß), 24 Upgrades.",
+    "• Periodensystem: 118 Elemente, 9 Quellen, Schmieden, Neutrinos.",
+    "• Tagesaufgaben (lokale Uhr), Farbthemen und Banner, 344 Erfolge.",
     "Vita 0.1.0 – erste Version der PS-Vita-Fassung",
     "• Spiellogik in C nachgebaut: 9 Generatoren, 435 Upgrades, 28 Fertigkeiten,",
     "  Photonenreich (25 Upgrades), Strahlungsreich mit Reaktor (9 Upgrades),",
     "  Protonisieren, Elektronisieren, Ionisieren, Higgs-Bosonen, Overdrive,",
     "  Boosts, Collider, Automatik, Offline-Fortschritt, 221 Erfolge, Quark-Laden.",
-    "• Ohne Internet: Bestenliste, Konto, Cloud-Speicher und Tagesaufgaben fehlen.",
+    "• Ohne Internet: Bestenliste, Konto und Cloud-Speicher fehlen.",
     "  Collider und „Gemeinschaftskraft“ rechnen lokal.",
-    "• Noch nicht enthalten: Sternenlicht, Prisma/Licht, Kosmos, Periodensystem.",
-    "",
     "Die vollständige Änderungsliste des Originals steht im Quelltext",
     "(static/Changelog.md, englisch).",
   };
-  for (int i = 0; i < (int)(sizeof L / sizeof L[0]); i++) d_text(F_SMALL, 184, 110 + i * 27, AL_LEFT, i ? C_DIM : C_TEXT, L[i]);
+  for (int i = 0; i < (int)(sizeof L / sizeof L[0]); i++) d_text(F_SMALL, 184, 100 + i * 23, AL_LEFT, !strncmp(L[i], "Vita", 4) ? C_TEXT : C_DIM, L[i]);
   rich(F_SMALL, 480, 470, AL_CENTER, C_FAINT, "[o] zurück", 1);
 }
 
@@ -1602,13 +2252,20 @@ static void draw_offline(void) {
     d_text(F_SMALL, 480, y, AL_CENTER, C_FAINT, b);
     y += 28;
   }
+  int n = 0;
+  for (int c = 0; c < CUR_COUNT; c++) n += sOff.gained[c] >= 0.5;
+  int two = n > 5, k = 0;
+  float y0 = y;
   for (int c = 0; c < CUR_COUNT; c++) {
     if (sOff.gained[c] < 0.5) continue;
-    d_sprite(CUR_SPR[c], 360, y + 13, 24, 24, 0, RGBA(255, 255, 255, 255));
+    float cx = two ? 250 + (k % 2) * 250 : 360, cy = two ? y0 + (k / 2) * 26 : y;
+    d_sprite(CUR_SPR[c], cx, cy + 12, two ? 20 : 24, two ? 20 : 24, 0, RGBA(255, 255, 255, 255));
     snprintf(b, sizeof b, "+%s %s", fn(sOff.gained[c]), CUR_NAME[c]);
-    d_text(F_BODY, 380, y, AL_LEFT, CUR_COL[c], b);
-    y += 30;
+    d_fit(two ? F_SMALL : F_BODY, cx + 20, cy, AL_LEFT, CUR_COL[c], b, two ? 220 : 340);
+    if (!two) y += 30;
+    k++;
   }
+  if (two) y = y0 + ((k + 1) / 2) * 26;
   if (sOff.levels > 0) { snprintf(b, sizeof b, "+%d Stufen", sOff.levels); d_text(F_SMALL, 480, y, AL_CENTER, C_GOOD, b); y += 26; }
   if (sOff.upgradesBought + sOff.gensBought > 0) {
     snprintf(b, sizeof b, "Automatik: %d Upgrades, %d Generatoren", sOff.upgradesBought, sOff.gensBought);
@@ -1626,7 +2283,7 @@ static void draw_intro(void) {
     "[s] oder Atom antippen: Atome erzeugen",
     "[x] kaufen  ·  Steuerkreuz wählen  ·  L/R Reiter",
     "[o] Higgs-Boson fangen (Bonus für kurze Zeit)",
-    "[t] Reich wechseln (Photonen, Strahlung)",
+    "[t] Reich wechseln (Photonen, Strahlung, Kosmos …)",
     "SELECT Kaufmenge / alle Upgrades  ·  START Menü",
     "Alles geht auch per Touch.",
   };
@@ -1645,17 +2302,49 @@ static void handle_events(void) {
   if (e[EV_LEVEL]) { toast(RGBA(150, 255, 170, 255), SPR_I_OVERDRIVE, "Stufe %d erreicht", G.d.level); audio_tone(1046.5f, 0.2f, 0.10f, 0, 0); }
   if (e[EV_HIGGS_SPAWN]) audio_tone(1567.98f, 0.3f, 0.10f, 0, 0);
   if (e[EV_AUTOUPGRADE] && G.lastAutoUpgrades > 0) toast(C_ACC, SPR_I_OVERDRIVE, "Auto-Upgrade: %d gekauft", G.lastAutoUpgrades);
+  if (e[EV_DISCOVER]) {
+    const ObjDef *o = &OBJS[G.lastDiscover];
+    toast(o->color, SPR_I_STARLIGHT, "Entdeckt: %s (%s, %s)", o->name, o->discoverer, o->year);
+    logf_("[kosmos] entdeckt %s (%d), sternenlicht %s/s", o->id, G.d.discoveredN, fn(G.d.starlightPS));
+    sSkySel = G.lastDiscover;
+  }
+  if (e[EV_INSTRUMENT]) {
+    int i = G.d.instrument;
+    for (int k = 0; k < NINSTR; k++) if (INSTRS[k].tool && G.s.instruments[k]) i = k;
+    toast(CUR_COL[CUR_STARLIGHT], SPR_P_FLARE_01, "Fertig gebaut: %s", INSTRS[i].name);
+    logf_("[kosmos] instrument %s fertig", INSTRS[i].id);
+    chord(440.0f);
+  }
+  if (e[EV_FORGED]) {
+    toast(FAMILIES[ELEMS[G.lastForged - 1].family].color, SPR_P_WINDOW_04, "Geschmiedet: %s – bereit zum Bestimmen", ELEMS[G.lastForged - 1].name);
+    logf_("[tabelle] geschmiedet %s", ELEMS[G.lastForged - 1].sym);
+    sSelZ = G.lastForged;
+  }
+  if (e[EV_IDENTIFIED]) {
+    logf_("[tabelle] bestimmt (%d/%d)", G.d.identifiedN, NELEM);
+    toast(C_GOOD, SPR_P_WINDOW_04, "Element bestimmt (%d/%d)", G.d.identifiedN, NELEM);
+  }
+  if (e[EV_QUEST]) {
+    toast(RGBA(230, 200, 255, 255), SPR_P_STAR_05, "Tagesaufgabe erledigt: +1 Quark");
+    logf_("[aufgabe] erledigt %s", QUESTS[G.s.questIds[G.lastQuest]].id);
+    chord(587.33f);
+  }
+  if (e[EV_GUEST] == 0 && G.guestShownAt >= 0 && G.now - G.guestShownAt < 0.05) audio_tone(1760, 0.4f, 0.08f, 0, 0);
   memset(G.events, 0, sizeof G.events);
 }
 
 /* ------------------------------------------------------------------ init and frame */
 static void log_status(const char *why) {
   logf_("[status:%s] atome %s (%s/s), P %s, E %s, ph %s, ex %s, higgs %s, quarks %s, stufe %d, gens %d, erfolge %d, "
-        "prot %d, elek %d, ion %d, reaktor masse %s cpm %.0f, spielzeit %s",
+        "prot %d, elek %d, ion %d, reaktor masse %s cpm %.0f/%.0f, sternenlicht %s (%s/s), entdeckt %d, instrument %d, "
+        "licht b/g/r/w %s/%s/%s/%s, spektrum %d/%d/%d, elemente %d, zerfaelle %s, spielzeit %s",
         why, fn(G.s.cur[CUR_ATOMS].amount), fn(G.d.aps), fn(G.s.cur[CUR_PROTONS].amount), fn(G.s.cur[CUR_ELECTRONS].amount),
         fn(G.s.cur[CUR_PHOTONS].amount), fn(G.s.cur[CUR_EXCITED].amount), fn(G.s.cur[CUR_HIGGS].amount), fint(G.s.quarks),
         G.d.level, G.d.genTotal, G.d.achCount, G.s.protonisesAll, G.s.electronizesAll, G.s.ionizesAll, fn(G.s.radMass),
-        G.d.radCpm, ftime(G.s.inGameTime));
+        G.d.radCpm, G.d.radMaxCpm, fn(G.s.cur[CUR_STARLIGHT].amount), fn(G.d.starlightPS), G.d.discoveredN, G.d.instrument,
+        fn(G.s.cur[CUR_BLUE].amount), fn(G.s.cur[CUR_GREEN].amount), fn(G.s.cur[CUR_RED].amount), fn(G.s.cur[CUR_WHITE].amount),
+        spectrum_level(&G, 0), spectrum_level(&G, 1), spectrum_level(&G, 2), G.d.identifiedN, fn(G.s.cur[CUR_DECAY].amount),
+        ftime(G.s.inGameTime));
 }
 
 static void apply_offline(double away) {
@@ -1718,6 +2407,9 @@ void app_frame(const Input *in, double dt) {
   read_input(in, dt);
   handle_buttons(dt);
   handle_touch(in, dt);
+  G.inCosmos = sRealm == REALM_COSMOS && sOverlay == OV_NONE;
+  G.inTable = sRealm == REALM_TABLE && sOverlay == OV_NONE;
+  if (C.tzoffset) G.tzOffset = C.tzoffset();
   game_update(&G, dt); // the game keeps running behind the menus, like the web version
   if (!realm_visible(sRealm)) sRealm = REALM_ATOMS;
   if (!tab_visible(sTab)) sTab = T_GEN;

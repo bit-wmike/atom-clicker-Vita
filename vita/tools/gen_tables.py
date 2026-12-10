@@ -5,7 +5,10 @@ Numbers (costs, multipliers, levels) come straight from the dump; German names a
 written here; conditions and live ("dyn") effect amounts, which are functions in the original, get rule
 codes by id that src/game.c evaluates.
 Usage: gen_tables.py <gamedata.json> <out.c> <out.h>"""
-import json, math, re, sys
+import json, math, os, re, sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from de_ext import OBJ_DE, INSTR_DE  # noqa
 
 src, out_c, out_h = sys.argv[1:4]
 D = json.load(open(src))
@@ -27,13 +30,16 @@ GEN_DESC_DE = {
 EN_GEN = {g["id"]: g["name"] for g in D["generators"]}
 
 CUR = {"Atoms": "CUR_ATOMS", "Protons": "CUR_PROTONS", "Electrons": "CUR_ELECTRONS", "Photons": "CUR_PHOTONS",
-       "Excited Photons": "CUR_EXCITED", "Higgs Boson": "CUR_HIGGS"}
+       "Excited Photons": "CUR_EXCITED", "Higgs Boson": "CUR_HIGGS", "Starlight": "CUR_STARLIGHT", "Blue Light": "CUR_BLUE",
+       "Green Light": "CUR_GREEN", "Red Light": "CUR_RED", "White Light": "CUR_WHITE", "Decay Events": "CUR_DECAY"}
+EXT = json.load(open(os.path.join(os.path.dirname(src), "ext.json")))
 STATS = ["auto_buy", "auto_click", "auto_speed", "auto_upgrade", "click", "click_aps", "electron_gain",
          "excited_photon_chance", "excited_photon_double", "excited_photon_duration", "excited_photon_from_max",
          "excited_photon_stability", "generator", "global", "photon_auto_click", "photon_double_chance", "photon_duration",
          "photon_size", "photon_spawn_interval", "photon_stability", "photon_value", "power_up_duration",
          "power_up_interval", "power_up_multiplier", "proton_gain", "stability_boost", "stability_capacity",
-         "stability_speed", "start_atoms", "xp_gain", "chromatic_damage"]
+         "stability_speed", "start_atoms", "xp_gain", "chromatic_damage", "red_light_gain", "green_light_gain",
+         "blue_light_gain"]
 CATS = ["Generators", "Click", "Production", "Utility", "Stability Field", "Electrons", "Automation"]
 CAT_DE = ["Generatoren", "Klick", "Produktion", "Nützliches", "Stabilitätsfeld", "Elektronen", "Automatik"]
 ICONS = ["none", "molecule", "crystal", "nanostructure", "microorganism", "rock", "planet", "star", "neutronStar",
@@ -235,7 +241,7 @@ def upg_cond(u, ids):
     if fam == "proton_auto_click":
         return "UC_SKILL", 0, "SK_autoClicker"
     if fam == "proton_chromatic_lens":
-        return "UC_NEVER", 0, 0  # Prism not in this port
+        return "UC_IONIZES", 0, 3
     if i == "proton_stellar_core":
         return "UC_STAR5", 0, 0
     if fam.startswith("stability_"):
@@ -359,6 +365,7 @@ RAD_DE = {
     "neutron_reflector": ("Neutronenreflektor", lambda l: "Jedes Elektron gibt %d %% mehr Brennstoff" % (25 * l)),
 }
 QUARK_DE = {
+    "convenience_third_daily_quest": ("Dritte Tagesaufgabe", "Eine dritte Tagesaufgabe pro Tag"),
     "boost_click_power": ("Schwerer Klick", "Verdoppelt die Klickkraft"),
     "boost_global_production": ("Produktionsschub", "+10 % gesamte Produktion"),
     "boost_xp_gain": ("Erfahrungsschub", "+25 % Erfahrung"),
@@ -377,7 +384,8 @@ def ach_rows():
     gname = {EN_GEN[g]: g for g in GENS}
     for grp in D["achievementGroups"]:
         name = grp["name"]
-        if name in SKIP_GROUPS or name.endswith(" Clicks"):
+        if name in LATE_CUR or name in LATE_GROUPS or name.endswith(" Clicks"):
+            late_rows(name, grp, rows)
             continue
         for a in grp["achievements"]:
             i = a["id"]
@@ -457,6 +465,52 @@ def ach_rows():
     return rows
 
 
+LATE_CUR = {"Red Light": ("CUR_RED", "Rotes Licht"), "Green Light": ("CUR_GREEN", "Grünes Licht"),
+            "Blue Light": ("CUR_BLUE", "Blaues Licht"), "White Light": ("CUR_WHITE", "Weißes Licht"),
+            "Starlight": ("CUR_STARLIGHT", "Sternenlicht")}
+LATE_GROUPS = {"Spectrum", "Discoveries", "Instruments", "Studies", "Guest Stars", "Neutrinos"}
+
+
+def late_rows(name, grp, rows):
+    objs = [o["id"] for o in EXT["objects"]]
+    for k, a in enumerate(grp["achievements"]):
+        i = a["id"]
+        n = float(re.findall(r"\d+$", i)[0]) if re.search(r"\d+$", i) else 0
+        if name in LATE_CUR:
+            c, label = LATE_CUR[name]
+            rows.append((i, "%s %s" % (de_num(n), label), "Sammle %s %s" % (de_num(n), label), "AC_EARNED", c, n, 0))
+        elif name == "Spectrum":
+            rows.append((i, "Spektrum %d" % n, "Erreiche Spektrum %d in allen drei Farben" % n, "AC_SPECTRUM", 0, n, 0))
+        elif name == "Discoveries":
+            total = len([o for o in EXT["objects"] if not o["given"]])
+            if n == total:
+                rows.append((i, "Ganzer Himmel", "Entdecke jedes Objekt im Kosmos", "AC_DISCOVERIES", 0, n, 0))
+            else:
+                rows.append((i, "%d Entdeckung%s" % (n, "" if n == 1 else "en"), "Entdecke %d Objekt%s im Kosmos" % (n, "" if n == 1 else "e"),
+                             "AC_DISCOVERIES", 0, n, 0))
+        elif name == "Instruments":
+            iid = i[len("cosmos_instrument_"):]
+            idx = [x["id"] for x in EXT["instruments"]].index(iid)
+            nm = INSTR_DE[iid][0]
+            rows.append((i, nm, "Baue: %s" % nm, "AC_INSTRUMENT", idx, 0, 0))
+        elif name == "Studies":
+            rows.append((i, "%d Studienstufen" % n, "Erreiche %d Studienstufen im Kosmos" % n, "AC_STUDIES", 0, n, 0))
+        elif name == "Guest Stars":
+            nm = ["Gaststern", "Nova-Jäger", "Hüter der Gaststerne"][k]
+            rows.append((i, nm, "Fange %d Gastst%s im Kosmos" % (n, "ern" if n == 1 else "erne"), "AC_GUEST_STARS", 0, n, 0))
+        elif name == "Neutrinos":
+            nm = ["Geisterteilchen", "Neutrino-Detektor", "Kamiokande"][k]
+            ds = "Fange ein Neutrino im Periodensystem" if n == 1 else "Fange %d Neutrinos im Periodensystem" % n
+            rows.append((i, nm, ds, "AC_NEUTRINOS", 0, n, 0))
+        elif name.endswith(" Clicks"):
+            oid = i[len("cosmos_clicks_"):].rsplit("_", 1)[0]
+            on = OBJ_DE[oid][0]
+            nm = ["Blick auf %s", "Gebannt von %s", "Verloren in %s"][k] % on
+            rows.append((i, nm, "Klicke %s %s-mal im Kosmos an" % (on, de_num(n)), "AC_SKY_CLICKS", objs.index(oid), n, 0))
+        else:
+            raise SystemExit("unhandled late achievement " + i)
+
+
 APS = [10, 1e3, 1e7, 1e11, 1e15, 1e19, 1e25, 1e30, 1e40, 1e50, 1e60, 1e75, 1e90]
 GROUP_DE = {}
 
@@ -474,18 +528,20 @@ def main():
     H.append("// generated by tools/gen_tables.py from data/gamedata.json - do not edit\n#pragma once\n#include <stdint.h>\n")
     H.append("enum { GEN_NONE, %s, GEN_END };\n#define NGEN 9\n" % ", ".join("G_" + g.upper() for g in GENS))
     H.append("enum { %s, ST_COUNT };\n" % ", ".join("ST_" + s.upper() for s in STATS))
-    H.append("enum { CUR_ATOMS, CUR_PROTONS, CUR_ELECTRONS, CUR_PHOTONS, CUR_EXCITED, CUR_HIGGS, CUR_COUNT };\n")
+    H.append("enum { CUR_ATOMS, CUR_PROTONS, CUR_ELECTRONS, CUR_PHOTONS, CUR_EXCITED, CUR_HIGGS, CUR_STARLIGHT, CUR_BLUE, CUR_GREEN, "
+             "CUR_RED, CUR_WHITE, CUR_DECAY, CUR_COUNT };\n")
     H.append("enum { EK_ADD, EK_MUL, EK_SUM };\n")
     H.append("enum { DY_NONE, DY_PER_ACHIEVEMENTS, DY_PER_LEVEL, DY_GEN_LEVEL_MASTERY, DY_CLICK_MASTERY, DY_LEVEL_MASTERY, "
              "DY_PROTONISES_RUN, DY_PROTONISE_MASTER, DY_COMMUNITY, DY_PRESTIGE_BONUS, DY_QUANTUM, DY_ACCELERATOR, DY_SYNERGY, "
              "DY_COLLIDER, DY_PHOTON_LEVELS, DY_STAB_SHARE, DY_OVERDRIVE };\n")
     H.append("enum { %s, FT_COUNT };\n" % ", ".join("FT_" + f.upper() for f in sorted(FEATURES)))
     H.append("enum { UC_NONE, UC_NEVER, UC_GEN_BOOST, UC_GEN_COUNT100, UC_GEN_UNLOCKED, UC_FEATURE, UC_SOUP, UC_HIGGS_EARNED, "
-             "UC_OWNS, UC_SKILL, UC_STAR5, UC_DEEP_RETENTION };\n")
+             "UC_OWNS, UC_SKILL, UC_STAR5, UC_DEEP_RETENTION, UC_IONIZES };\n")
     H.append("enum { PC_NONE, %s };\n" % ", ".join(sorted(set(PH_COND.values()))))
     H.append("enum { AC_GEN_COUNT, AC_TOTAL_GENS, AC_GEN_LEVELS, AC_APS, AC_CLICKS, AC_LEVEL, AC_PROTONISES, AC_ELECTRONIZES, "
              "AC_IONIZES, AC_EARNED, AC_FIRST_BOOST, AC_MAX_BOOST, AC_PHOTON_LEVELS, AC_RAD_MASS, AC_RAD_POWER, AC_RAD_CPM, "
-             "AC_RAD_UPGRADES, AC_FLAG, AC_SKILL_MASTER, AC_PLAYTIME, AC_SINCE_START, AC_MINIMALIST };\n")
+             "AC_RAD_UPGRADES, AC_FLAG, AC_SKILL_MASTER, AC_PLAYTIME, AC_SINCE_START, AC_MINIMALIST, AC_SPECTRUM, AC_DISCOVERIES, "
+             "AC_INSTRUMENT, AC_STUDIES, AC_SKY_CLICKS, AC_GUEST_STARS, AC_NEUTRINOS };\n")
     H.append("enum { %s, IC_COUNT };\n" % ", ".join("IC_" + i.upper() for i in ICONS))
     H.append("typedef struct { uint8_t kind, stat, target, dyn; double amount; } Eff;\n")
     H.append("typedef struct { const char *name, *desc; double cost, rate; } GenDef;\n")
@@ -509,7 +565,7 @@ def main():
     H.append("extern const GenDef GENS[NGEN];\nextern const UpgDef UPGS[NUPG];\nextern const FamDef FAMS[NFAM];\n"
              "extern const SkillDef SKILLS[NSKILL];\nextern const PhotonDef PHOTONS[NPHOTON];\nextern const Eff PHOTON_EFFS[];\n"
              "extern const RadDef RADS[NRAD];\nextern const AchDef ACHS[NACH];\nextern const QuarkDef QUARKS[NQUARK];\n"
-             "extern const PowerUpDef POWERUPS[NPOWERUP];\nextern const char *const CAT_NAMES[7];\n")
+             "extern const short ACH_V1[221];\nextern const PowerUpDef POWERUPS[NPOWERUP];\nextern const char *const CAT_NAMES[7];\n")
 
     C = ['// generated by tools/gen_tables.py from data/gamedata.json - do not edit\n#include "gamedata.h"\n#include <stddef.h>\n']
     C.append("const char *const CAT_NAMES[7] = { %s };\n" % ", ".join(cstr(c) for c in CAT_DE))
@@ -589,6 +645,10 @@ def main():
     for (i, nm, ds, code, arg, n, _) in rows:
         C.append("  { %s, %s, %s, %s, %s, %r },\n" % (cstr(i), cstr(nm), cstr(ds), code, arg, float(n)))
     C.append("};\n")
+    late = set(x["id"] for g in D["achievementGroups"] if g["name"] in LATE_CUR or g["name"] in LATE_GROUPS or g["name"].endswith(" Clicks")
+               for x in g["achievements"])
+    v1 = [k for k, r in enumerate(rows) if r[0] not in late]
+    C.append("const short ACH_V1[%d] = { %s };\n" % (len(v1), ", ".join(map(str, v1))))
     C.append("const QuarkDef QUARKS[NQUARK] = {\n")
     qs = {q["id"]: q for q in D["quarkShop"]}
     for qid, (nm, ds) in QUARK_DE.items():

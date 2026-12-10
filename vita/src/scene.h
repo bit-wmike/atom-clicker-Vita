@@ -3,7 +3,7 @@
 #include <stdint.h>
 #include "game.h"
 
-enum { REALM_ATOMS, REALM_PHOTONS, REALM_RADIATION, REALM_COUNT };
+enum { REALM_ATOMS, REALM_PHOTONS, REALM_RADIATION, REALM_COSMOS, REALM_TABLE, REALM_COUNT };
 
 // scene rectangle (screen pixels)
 #define SC_X 0.0f
@@ -22,7 +22,14 @@ void scene_burst(float x, float y, uint32_t c, int n, float speed);  // particle
 void scene_float(float x, float y, uint32_t c, const char *text);      // rising number
 float scene_atom_pulse(void);
 void scene_atom_hit(void);                                             // bounce the atom
-void scene_draw_bg(int realm, double t);
+void scene_draw_bg(int realm, double t, uint32_t accent); // accent: theme colour (0 = the realm's own)
+void scene_draw_chroma(Game *g, double t, int sel);                    // the Prism's colored photons in the Photon field
+// the Cosmos: sky objects (screen position and radius of object o, 0 when not in the sky), signal of the observation
+int scene_cosmos_pos(Game *g, int o, double t, float *x, float *y, float *r);
+void scene_draw_cosmos(Game *g, double t, int sel, float focus);
+// the Periodic Table: element cell (z 1..118) on screen, the grid and the forges
+void scene_table_cell(int z, float *x, float *y, float *w);
+void scene_draw_table(Game *g, double t, int selZ);
 void scene_draw_atom(Game *g, double t);
 void scene_draw_photons(Game *g, double t, int sel);
 void scene_draw_reactor(Game *g, double t);

@@ -1,4 +1,5 @@
 // PS Vita front end: vita2d (GPU triangles from the app's draw list), input, audio thread, log.
+#include <math.h>
 #include <psp2/apputil.h>
 #include <psp2/audioout.h>
 #include <psp2/ctrl.h>
@@ -8,6 +9,7 @@
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
 #include <psp2/power.h>
+#include <psp2/rtc.h>
 #include <psp2/touch.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -40,6 +42,20 @@ static double now_s(void) {
   return tv.tv_sec + tv.tv_usec / 1e6;
 }
 static double wallclock(void) { return (double)time(NULL); }
+// local time minus UTC (system time zone and summer time), checked once a minute
+static double tzoffset(void) {
+  static double off, at = -1e9;
+  double now = wallclock();
+  if (now - at < 60) return off;
+  at = now;
+  SceDateTime utc, loc;
+  SceRtcTick tu, tl;
+  if (sceRtcGetCurrentClock(&utc, 0) < 0 || sceRtcGetCurrentClockLocalTime(&loc) < 0) return off;
+  if (sceRtcGetTick(&utc, &tu) < 0 || sceRtcGetTick(&loc, &tl) < 0) return off;
+  off = ((double)(int64_t)(tl.tick - tu.tick)) / 1e6;
+  off = floor(off / 900 + 0.5) * 900; // whole quarter hours
+  return off;
+}
 
 static void log_line(const char *s) {
   if (!sLog) return;
@@ -180,7 +196,7 @@ int main(void) {
   vita2d_set_vblank_wait(1);
 
   audio_init(DATA_DIR, au_lock, au_unlock);
-  AppConfig cfg = { DATA_DIR, SAVE_DIR, wallclock, log_line };
+  AppConfig cfg = { DATA_DIR, SAVE_DIR, wallclock, log_line, tzoffset };
   if (app_init(&cfg)) {
     logf_("app_init failed");
     vita2d_pgf *pgf = vita2d_load_default_pgf();

@@ -19,6 +19,7 @@ typedef struct {
   const char *saveDir;   // save.bin, settings.ini
   double (*wallclock)(void); // unix time in seconds (offline progress)
   void (*log)(const char *line);
+  double (*tzoffset)(void);  // local time minus UTC in seconds (daily quests follow the local day), may be NULL
 } AppConfig;
 
 // front end statistics for the small corner display (fps, main-thread load in % of the frame budget,

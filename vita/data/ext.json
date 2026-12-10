@@ -1,0 +1,8197 @@
+{
+ "instruments": [
+  {
+   "id": "eye",
+   "name": "Naked eye",
+   "cost": 0,
+   "era": "naked_eye",
+   "limit": -5,
+   "reach": 0.5,
+   "researchMs": 0,
+   "tool": false,
+   "year": "Antiquity",
+   "description": "The planets wander among the fixed stars."
+  },
+  {
+   "id": "refractor",
+   "name": "Galileo's refractor",
+   "cost": 2600000,
+   "era": "refractor",
+   "limit": -1.5,
+   "reach": 9,
+   "researchMs": 300000,
+   "tool": false,
+   "year": "1609",
+   "description": "Moons around Jupiter, rings around Saturn."
+  },
+  {
+   "id": "reflector",
+   "name": "Herschel's reflector",
+   "cost": 9800000000,
+   "era": "reflector",
+   "limit": -1.5,
+   "reach": 10,
+   "researchMs": 480000,
+   "tool": false,
+   "year": "1781",
+   "description": "A mirror wide enough to tell a planet from a star."
+  },
+  {
+   "id": "prediction",
+   "name": "Le Verrier's prediction",
+   "cost": 62000000000,
+   "era": "prediction",
+   "limit": -1.5,
+   "reach": 13.5,
+   "researchMs": 600000,
+   "tool": false,
+   "year": "1846",
+   "description": "Uranus strays from its path, something unseen pulls on it."
+  },
+  {
+   "id": "spectroscope",
+   "name": "Spectroscope",
+   "cost": 150000000000,
+   "era": "spectroscopy",
+   "limit": -1.5,
+   "reach": 13.5,
+   "researchMs": 660000,
+   "tool": true,
+   "year": "1859",
+   "description": "Kirchhoff and Bunsen's prism splits starlight into a rainbow crossed by dark lines, the fingerprints of the elements that made it."
+  },
+  {
+   "id": "great_refractor",
+   "name": "Great Equatorial refractor",
+   "cost": 180000000000,
+   "era": "great_refractor",
+   "limit": -1.5,
+   "reach": 14,
+   "researchMs": 720000,
+   "tool": false,
+   "year": "1877",
+   "description": "The Naval Observatory's 26-inch lens, the largest in the world, sharp enough to pull tiny moons out of the glare of Mars."
+  },
+  {
+   "id": "balloon",
+   "name": "Hess's balloon",
+   "cost": 660000000000,
+   "era": "balloon",
+   "limit": -1.5,
+   "reach": 14.3,
+   "researchMs": 780000,
+   "tool": false,
+   "year": "1912",
+   "description": "Electroscopes carried 5 km up in a hydrogen balloon, losing their charge faster the higher they fly."
+  },
+  {
+   "id": "blink_comparator",
+   "name": "Lowell's blink comparator",
+   "cost": 3100000000000,
+   "era": "photography",
+   "limit": -1.5,
+   "reach": 16,
+   "researchMs": 900000,
+   "tool": false,
+   "year": "1930",
+   "description": "Two photographs of the same stars, flipped back and forth until one dot jumps."
+  },
+  {
+   "id": "horn_antenna",
+   "name": "Holmdel Horn Antenna",
+   "cost": 5600000000000,
+   "era": "radio",
+   "limit": -1.5,
+   "reach": 16.5,
+   "researchMs": 1020000,
+   "tool": false,
+   "year": "1965",
+   "description": "A 15 m horn built to talk to satellites, so quiet that any hiss left in it had to come from the sky."
+  },
+  {
+   "id": "airborne_observatory",
+   "name": "Kuiper Airborne Observatory",
+   "cost": 10000000000000,
+   "era": "occultation",
+   "limit": -1.5,
+   "reach": 17,
+   "researchMs": 1200000,
+   "tool": false,
+   "year": "1977",
+   "description": "A telescope flying above the clouds, timing a star as Uranus slides in front of it."
+  },
+  {
+   "id": "sky_survey",
+   "name": "Palomar's Samuel Oschin Telescope",
+   "cost": 16000000000000,
+   "era": "survey",
+   "limit": -1.5,
+   "reach": 21.5,
+   "researchMs": 1500000,
+   "tool": false,
+   "year": "2001",
+   "description": "A wide camera sweeps the sky past Neptune night after night, hunting for anything that crawls between three photographs."
+  },
+  {
+   "id": "ligo",
+   "name": "LIGO and Virgo",
+   "cost": 110000000000000,
+   "era": "gravitational",
+   "limit": -1.5,
+   "reach": 21.5,
+   "researchMs": 1800000,
+   "tool": false,
+   "year": "2017",
+   "description": "Two 4 km laser arms in Louisiana and Washington and a third in Italy, feeling space itself stretch by a thousandth of a proton."
+  }
+ ],
+ "objects": [
+  {
+   "id": "sun",
+   "name": "Sun",
+   "era": "naked_eye",
+   "magnitude": -26.7,
+   "starlight": 1,
+   "boost": {
+    "amount": 0.03,
+    "label": "photon value",
+    "stat": "photon_value"
+   },
+   "light": {
+    "blue": 0.3333333333333333,
+    "green": 0.3333333333333333,
+    "red": 0.3333333333333333
+   },
+   "orbits": null,
+   "given": true,
+   "color": "#ffb52e",
+   "year": "Prehistory",
+   "discoverer": "Everyone",
+   "fact": "It holds 99.8% of the mass of the Solar System."
+  },
+  {
+   "id": "earth",
+   "name": "Earth",
+   "era": "naked_eye",
+   "magnitude": null,
+   "starlight": 1,
+   "boost": {
+    "amount": 0.01,
+    "label": "production",
+    "stat": "global"
+   },
+   "light": null,
+   "orbits": null,
+   "given": true,
+   "color": "#4f8fd6",
+   "year": "Prehistory",
+   "discoverer": "Everyone",
+   "fact": "The only world known to carry life."
+  },
+  {
+   "id": "moon",
+   "name": "Moon",
+   "era": "naked_eye",
+   "magnitude": -12.7,
+   "starlight": 1.4,
+   "boost": {
+    "amount": 0.03,
+    "label": "click power",
+    "stat": "click"
+   },
+   "light": null,
+   "orbits": "earth",
+   "given": false,
+   "color": "#c9ccd6",
+   "year": "Prehistory",
+   "discoverer": "Prehistoric skywatchers",
+   "fact": "It drifts 3.8 cm farther from the Earth every year."
+  },
+  {
+   "id": "venus",
+   "name": "Venus",
+   "era": "naked_eye",
+   "magnitude": -4.4,
+   "starlight": 2.8,
+   "boost": {
+    "amount": 0.03,
+    "label": "power-up duration",
+    "stat": "power_up_duration"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#e8cf9a",
+   "year": "Antiquity",
+   "discoverer": "Babylonian astronomers",
+   "fact": "Its clouds trap so much heat that it is hotter than Mercury."
+  },
+  {
+   "id": "tycho",
+   "name": "Tycho's Supernova",
+   "era": "naked_eye",
+   "magnitude": -4,
+   "starlight": 4,
+   "boost": {
+    "amount": 0.03,
+    "label": "power-up strength",
+    "stat": "power_up_multiplier"
+   },
+   "light": {
+    "blue": 1
+   },
+   "orbits": null,
+   "given": false,
+   "color": "#f2f0ff",
+   "year": "1572",
+   "discoverer": "Tycho Brahe",
+   "fact": "A new star outshone Venus for weeks, and Tycho showed it lay far beyond the Moon: the heavens could change. It was a white dwarf blowing itself apart."
+  },
+  {
+   "id": "jupiter",
+   "name": "Jupiter",
+   "era": "naked_eye",
+   "magnitude": -2.4,
+   "starlight": 5.6,
+   "boost": {
+    "amount": 0.01,
+    "label": "production",
+    "stat": "global"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#d9a877",
+   "year": "Antiquity",
+   "discoverer": "Babylonian astronomers",
+   "fact": "It weighs more than twice all the other planets put together."
+  },
+  {
+   "id": "mars",
+   "name": "Mars",
+   "era": "naked_eye",
+   "magnitude": -1.5,
+   "starlight": 11,
+   "boost": {
+    "amount": 0.03,
+    "label": "Red Light",
+    "stat": "red_light_gain"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#ffb08a",
+   "year": "Antiquity",
+   "discoverer": "Babylonian astronomers",
+   "fact": "Its red comes from iron oxide dust covering the whole surface."
+  },
+  {
+   "id": "mercury",
+   "name": "Mercury",
+   "era": "naked_eye",
+   "magnitude": -0.4,
+   "starlight": 28,
+   "boost": {
+    "amount": 0.03,
+    "label": "XP",
+    "stat": "xp_gain"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#a39a90",
+   "year": "Antiquity",
+   "discoverer": "Babylonian astronomers",
+   "fact": "Its year lasts 88 days, but one sunrise to the next takes 176."
+  },
+  {
+   "id": "saturn",
+   "name": "Saturn",
+   "era": "naked_eye",
+   "magnitude": 0.5,
+   "starlight": 70,
+   "boost": {
+    "amount": 0.03,
+    "label": "Electrons",
+    "stat": "electron_gain"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#e6d39c",
+   "year": "Antiquity",
+   "discoverer": "Babylonian astronomers",
+   "fact": "It is so light that, on average, it is less dense than water."
+  },
+  {
+   "id": "mira",
+   "name": "Mira",
+   "era": "naked_eye",
+   "magnitude": 0.5,
+   "starlight": 110,
+   "boost": {
+    "amount": 0.03,
+    "label": "excited photon chance",
+    "stat": "excited_photon_chance"
+   },
+   "light": {
+    "red": 1
+   },
+   "orbits": null,
+   "given": false,
+   "color": "#ff7a4d",
+   "year": "1596",
+   "discoverer": "David Fabricius",
+   "fact": "The first star seen to change on a cycle: a red giant swelling and shrinking every 332 days, trailing a tail of gas 13 light years long."
+  },
+  {
+   "id": "ganymede",
+   "name": "Ganymede",
+   "era": "refractor",
+   "magnitude": 4.6,
+   "starlight": 175,
+   "boost": {
+    "amount": 0.03,
+    "label": "generator output",
+    "stat": "generator"
+   },
+   "light": null,
+   "orbits": "jupiter",
+   "given": false,
+   "color": "#9c8f80",
+   "year": "1610",
+   "discoverer": "Galileo Galilei",
+   "fact": "The largest moon in the Solar System, wider than Mercury."
+  },
+  {
+   "id": "io",
+   "name": "Io",
+   "era": "refractor",
+   "magnitude": 5,
+   "starlight": 420,
+   "boost": {
+    "amount": 0.03,
+    "label": "click power",
+    "stat": "click"
+   },
+   "light": null,
+   "orbits": "jupiter",
+   "given": false,
+   "color": "#e8d46a",
+   "year": "1610",
+   "discoverer": "Galileo Galilei",
+   "fact": "The most volcanic world in the Solar System."
+  },
+  {
+   "id": "europa",
+   "name": "Europa",
+   "era": "refractor",
+   "magnitude": 5.3,
+   "starlight": 1050,
+   "boost": {
+    "amount": 0.03,
+    "label": "XP",
+    "stat": "xp_gain"
+   },
+   "light": null,
+   "orbits": "jupiter",
+   "given": false,
+   "color": "#d8c8b0",
+   "year": "1610",
+   "discoverer": "Galileo Galilei",
+   "fact": "An ocean of liquid water lies under its ice shell."
+  },
+  {
+   "id": "callisto",
+   "name": "Callisto",
+   "era": "refractor",
+   "magnitude": 5.7,
+   "starlight": 2800,
+   "boost": {
+    "amount": 0.03,
+    "label": "Stability Field capacity",
+    "stat": "stability_capacity"
+   },
+   "light": null,
+   "orbits": "jupiter",
+   "given": false,
+   "color": "#6f675e",
+   "year": "1610",
+   "discoverer": "Galileo Galilei",
+   "fact": "One of the most heavily cratered surfaces known."
+  },
+  {
+   "id": "orion_nebula",
+   "name": "Orion Nebula",
+   "era": "refractor",
+   "magnitude": 6,
+   "starlight": 4400,
+   "boost": {
+    "amount": 0.03,
+    "label": "excited photon chance",
+    "stat": "excited_photon_chance"
+   },
+   "light": {
+    "green": 0.4,
+    "red": 0.6
+   },
+   "orbits": null,
+   "given": false,
+   "color": "#ff8fa3",
+   "year": "1610",
+   "discoverer": "Nicolas-Claude Fabri de Peiresc",
+   "fact": "A cloud of glowing hydrogen 1,300 light years away where new stars are being born, lit by the four young stars of the Trapezium at its heart."
+  },
+  {
+   "id": "titan",
+   "name": "Titan",
+   "era": "refractor",
+   "magnitude": 8.3,
+   "starlight": 7000,
+   "boost": {
+    "amount": 0.03,
+    "label": "photon value",
+    "stat": "photon_value"
+   },
+   "light": null,
+   "orbits": "saturn",
+   "given": false,
+   "color": "#e0a64a",
+   "year": "1655",
+   "discoverer": "Christiaan Huygens",
+   "fact": "The only moon with a thick atmosphere, denser than the Earth's."
+  },
+  {
+   "id": "saturn_rings",
+   "name": "Saturn's rings",
+   "era": "refractor",
+   "magnitude": 9,
+   "starlight": 17500,
+   "boost": {
+    "amount": 0.03,
+    "label": "power-up strength",
+    "stat": "power_up_multiplier"
+   },
+   "light": null,
+   "orbits": "saturn",
+   "given": false,
+   "color": "#d9cfb8",
+   "year": "1659",
+   "discoverer": "Christiaan Huygens",
+   "fact": "Mostly water ice, hundreds of thousands of km wide yet often about ten meters thick."
+  },
+  {
+   "id": "crab_nebula",
+   "name": "Crab Nebula",
+   "era": "refractor",
+   "magnitude": 9,
+   "starlight": 26000,
+   "boost": {
+    "amount": 0.03,
+    "label": "Stability Field speed",
+    "stat": "stability_speed"
+   },
+   "light": {
+    "blue": 1
+   },
+   "orbits": null,
+   "given": false,
+   "color": "#ffad7a",
+   "year": "1731",
+   "discoverer": "John Bevis",
+   "fact": "What is left of a star seen exploding in 1054, around a pulsar spinning 30 times a second. Messier took it for Halley's comet in 1758 and began his catalogue so nobody would again."
+  },
+  {
+   "id": "halley",
+   "name": "Halley's Comet",
+   "era": "refractor",
+   "magnitude": 9,
+   "starlight": 38000,
+   "boost": {
+    "amount": 0.03,
+    "label": "Protons",
+    "stat": "proton_gain"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#bfe3ff",
+   "year": "1758",
+   "discoverer": "Johann Palitzsch, as Edmond Halley predicted",
+   "fact": "Halley saw that the comets of 1531, 1607 and 1682 were one and the same, and said it would return in 1758. It did, on Christmas night, 16 years after his death."
+  },
+  {
+   "id": "uranus",
+   "name": "Uranus",
+   "era": "reflector",
+   "magnitude": 5.7,
+   "starlight": 56000,
+   "boost": {
+    "amount": 0.03,
+    "label": "Green Light",
+    "stat": "green_light_gain"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#9fdde3",
+   "year": "1781",
+   "discoverer": "William Herschel",
+   "fact": "It rolls around the Sun on its side, its axis tilted 98°."
+  },
+  {
+   "id": "ceres",
+   "name": "Ceres",
+   "era": "reflector",
+   "magnitude": 6.7,
+   "starlight": 105000,
+   "boost": {
+    "amount": 0.01,
+    "label": "production",
+    "stat": "global"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#a9a39b",
+   "year": "1801",
+   "discoverer": "Giuseppe Piazzi",
+   "fact": "Taken for the missing planet between Mars and Jupiter, it made Herschel coin the word \"asteroid\". It is a dwarf planet today."
+  },
+  {
+   "id": "asteroid_belt",
+   "name": "Asteroid belt",
+   "era": "reflector",
+   "magnitude": 8.7,
+   "starlight": 175000,
+   "boost": {
+    "amount": 0.03,
+    "label": "click power",
+    "stat": "click"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#a4a4a8",
+   "year": "1845",
+   "discoverer": "Karl Ludwig Hencke",
+   "fact": "Millions of rocks between Mars and Jupiter, yet all of them together weigh less than 4% of the Moon."
+  },
+  {
+   "id": "neptune",
+   "name": "Neptune",
+   "era": "prediction",
+   "magnitude": 7.8,
+   "starlight": 280000,
+   "boost": {
+    "amount": 0.03,
+    "label": "Blue Light",
+    "stat": "blue_light_gain"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#4f7be0",
+   "year": "1846",
+   "discoverer": "Urbain Le Verrier and Johann Galle",
+   "fact": "Found on paper before anyone saw it, less than 1° from where Le Verrier said it would be."
+  },
+  {
+   "id": "triton",
+   "name": "Triton",
+   "era": "prediction",
+   "magnitude": 13.5,
+   "starlight": 700000,
+   "boost": {
+    "amount": 0.03,
+    "label": "Stability Field strength",
+    "stat": "stability_boost"
+   },
+   "light": null,
+   "orbits": "neptune",
+   "given": false,
+   "color": "#d9c2bb",
+   "year": "1846",
+   "discoverer": "William Lassell",
+   "fact": "It orbits backward, against Neptune's spin: a dwarf planet from beyond Neptune, captured long ago."
+  },
+  {
+   "id": "deimos",
+   "name": "Deimos",
+   "era": "great_refractor",
+   "magnitude": 12.9,
+   "starlight": 1750000,
+   "boost": {
+    "amount": 0.03,
+    "label": "power-up duration",
+    "stat": "power_up_duration"
+   },
+   "light": null,
+   "orbits": "mars",
+   "given": false,
+   "color": "#b0a394",
+   "year": "1877",
+   "discoverer": "Asaph Hall",
+   "fact": "Seen from Mars, it is barely more than a bright star."
+  },
+  {
+   "id": "phobos",
+   "name": "Phobos",
+   "era": "great_refractor",
+   "magnitude": 13.4,
+   "starlight": 4200000,
+   "boost": {
+    "amount": 0.03,
+    "label": "Protons",
+    "stat": "proton_gain"
+   },
+   "light": null,
+   "orbits": "mars",
+   "given": false,
+   "color": "#8a7b6e",
+   "year": "1877",
+   "discoverer": "Asaph Hall",
+   "fact": "It circles Mars faster than Mars turns, so it rises in the west, and it sinks a little closer every century."
+  },
+  {
+   "id": "eros",
+   "name": "Eros",
+   "era": "great_refractor",
+   "magnitude": 14,
+   "starlight": 6000000,
+   "boost": {
+    "amount": 0.03,
+    "label": "generator output",
+    "stat": "generator"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#c9a77c",
+   "year": "1898",
+   "discoverer": "Gustav Witt",
+   "fact": "The first asteroid found to come closer than Mars. Its close passes measured the size of the Solar System, and NEAR Shoemaker landed on it in 2001."
+  },
+  {
+   "id": "cosmic_rays",
+   "name": "Cosmic rays",
+   "era": "balloon",
+   "magnitude": 14.3,
+   "starlight": 7000000,
+   "boost": {
+    "amount": 0.03,
+    "label": "click power",
+    "stat": "click"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#6ff0c4",
+   "year": "1912",
+   "discoverer": "Victor Hess",
+   "fact": "The air grew more charged the higher Hess flew, by day and during an eclipse alike: particles were raining from space, not from the Sun."
+  },
+  {
+   "id": "andromeda",
+   "name": "Andromeda Galaxy",
+   "era": "photography",
+   "magnitude": 14.6,
+   "starlight": 8000000,
+   "boost": {
+    "amount": 0.01,
+    "label": "production",
+    "stat": "global"
+   },
+   "light": {
+    "green": 0.5,
+    "red": 0.5
+   },
+   "orbits": null,
+   "given": false,
+   "color": "#c9cdf0",
+   "year": "1924",
+   "discoverer": "Edwin Hubble",
+   "fact": "Known for a thousand years as a small cloud. In 1924 Hubble timed pulsing stars in it and found it 2.5 million light years away: the Milky Way is one galaxy among countless others."
+  },
+  {
+   "id": "pluto",
+   "name": "Pluto",
+   "era": "photography",
+   "magnitude": 15.1,
+   "starlight": 10500000,
+   "boost": {
+    "amount": 0.03,
+    "label": "XP",
+    "stat": "xp_gain"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#e0bf9a",
+   "year": "1930",
+   "discoverer": "Clyde Tombaugh",
+   "fact": "A planet for 76 years. Its great heart-shaped glacier is named Tombaugh Regio, after the farm boy who found it."
+  },
+  {
+   "id": "cmb",
+   "name": "Cosmic microwave background",
+   "era": "radio",
+   "magnitude": 16.5,
+   "starlight": 17000000,
+   "boost": {
+    "amount": 0.01,
+    "label": "production",
+    "stat": "global"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#ffb36b",
+   "year": "1965",
+   "discoverer": "Arno Penzias and Robert Wilson",
+   "fact": "A hiss from every direction that stayed after the pigeons nesting in the antenna were moved out: the light of the Big Bang, cooled to 2.7 degrees above absolute zero."
+  },
+  {
+   "id": "uranus_rings",
+   "name": "Uranus' rings",
+   "era": "occultation",
+   "magnitude": 16,
+   "starlight": 28000000,
+   "boost": {
+    "amount": 0.03,
+    "label": "Stability Field capacity",
+    "stat": "stability_capacity"
+   },
+   "light": null,
+   "orbits": "uranus",
+   "given": false,
+   "color": "#8c949e",
+   "year": "1977",
+   "discoverer": "James Elliot, Edward Dunham and Jessica Mink",
+   "fact": "A star blinked out five times before Uranus passed over it, and five times after: thin rings, darker than coal."
+  },
+  {
+   "id": "sedna",
+   "name": "Sedna",
+   "era": "survey",
+   "magnitude": 21,
+   "starlight": 70000000,
+   "boost": {
+    "amount": 0.03,
+    "label": "Red Light",
+    "stat": "red_light_gain"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#c8603f",
+   "year": "2003",
+   "discoverer": "Michael Brown, Chad Trujillo and David Rabinowitz",
+   "fact": "One of the reddest worlds known. Its year lasts over 11,000 of ours, and at its farthest it is 30 times farther out than Neptune."
+  },
+  {
+   "id": "eris",
+   "name": "Eris",
+   "era": "survey",
+   "magnitude": 21.5,
+   "starlight": 175000000,
+   "boost": {
+    "amount": 0.03,
+    "label": "Electrons",
+    "stat": "electron_gain"
+   },
+   "light": null,
+   "orbits": null,
+   "given": false,
+   "color": "#e6e4e0",
+   "year": "2005",
+   "discoverer": "Michael Brown, Chad Trujillo and David Rabinowitz",
+   "fact": "Almost as wide as Pluto and heavier. Its discovery made astronomers define what a planet is, and Pluto lost its place in 2006."
+  },
+  {
+   "id": "kilonova",
+   "name": "GW170817 kilonova",
+   "era": "gravitational",
+   "magnitude": 17.5,
+   "starlight": 280000000,
+   "boost": {
+    "amount": 0.03,
+    "label": "Protons",
+    "stat": "proton_gain"
+   },
+   "light": {
+    "blue": 0.5,
+    "red": 0.5
+   },
+   "orbits": null,
+   "given": false,
+   "color": "#b98aff",
+   "year": "2017",
+   "discoverer": "LIGO, Virgo and some 70 observatories",
+   "fact": "Two neutron stars merged 130 million light years away. Their ripples in space arrived first, then a glow full of freshly made gold and platinum."
+  }
+ ],
+ "skySections": [
+  [
+   "sun",
+   "mercury",
+   "venus",
+   "earth",
+   "moon",
+   "eros",
+   "mars",
+   "phobos",
+   "deimos",
+   "asteroid_belt",
+   "ceres"
+  ],
+  [
+   "jupiter",
+   "io",
+   "europa",
+   "ganymede",
+   "callisto",
+   "saturn",
+   "saturn_rings",
+   "titan",
+   "halley",
+   "uranus",
+   "uranus_rings",
+   "neptune",
+   "triton",
+   "pluto"
+  ],
+  [
+   "eris",
+   "sedna"
+  ],
+  [
+   "cosmic_rays",
+   "mira",
+   "orion_nebula",
+   "crab_nebula",
+   "tycho",
+   "andromeda",
+   "kilonova",
+   "cmb"
+  ]
+ ],
+ "apertureCosts": [
+  90,
+  168.0659537246332,
+  313.846275570784,
+  586.0763736303095,
+  1094.4387187739162,
+  2043.754300710043,
+  3816.505730307269,
+  7126.94083844021,
+  13308.845657238791,
+  24852.931537308672,
+  46410.35157411996,
+  86666.66666666667,
+  197459.196759478,
+  449886.1659795953,
+  1025009.5496253703,
+  2335356.488536384,
+  5320818.650462648,
+  12122822.040267743,
+  27620338.87533883,
+  62929499.175565265,
+  143377019.5348079,
+  326666666.6666667,
+  821651453.5440872,
+  2066666666.6666667,
+  2406557626.4634056,
+  2802348198.1399264,
+  3263231820.1159463,
+  3799913914.653915,
+  4424860553.81361,
+  5152588021.847048,
+  6000000000,
+  22000000000,
+  110778454486.44547,
+  131823384777.22586,
+  156866286451.494,
+  186666666666.66666,
+  333333333333.3333,
+  533333333333.3333,
+  660737610189.6158,
+  818576605348.2839,
+  1014120656203.0377,
+  1256376860294.1003,
+  1556503957815.4814,
+  1928326322508.1494,
+  2388970736249.56,
+  2959655278279.6147,
+  3666666666666.6665,
+  4583333333333.333,
+  5729166666666.666,
+  7161458333333.333,
+  8951822916666.666,
+  11189778645833.332,
+  13987223307291.666,
+  17484029134114.582,
+  21855036417643.227,
+  27318795522054.035,
+  34148494402567.543,
+  42685618003209.43,
+  53357022504011.79,
+  66696278130014.734,
+  83370347662518.42,
+  104212934578148.02,
+  130266168222685.03,
+  162832710278356.28,
+  203540887847945.34,
+  254426109809931.7,
+  318032637262414.6,
+  397540796578018.25,
+  496925995722522.8,
+  621157494653153.5,
+  776446868316441.9,
+  970558585395552.5,
+  1213198231744440.5,
+  1516497789680550.8,
+  1895622237100688.2,
+  2369527796375860,
+  2961909745469825.5,
+  3702387181837282,
+  4627983977296603,
+  5784979971620754
+ ],
+ "guestStars": [
+  {
+   "name": "SN 185",
+   "text": "Chinese astronomers recorded it in 185 and it stayed visible for about 8 months, the oldest supernova on record."
+  },
+  {
+   "name": "SN 1006",
+   "text": "The brightest stellar event in recorded history, around magnitude -7.5, described by Ali ibn Ridwan in Egypt."
+  },
+  {
+   "name": "SN 1054",
+   "text": "Chinese astronomers saw it in daylight for 23 days, it left the Crab Nebula."
+  },
+  {
+   "name": "SN 1181",
+   "text": "Chinese and Japanese astronomers watched it for 185 days."
+  },
+  {
+   "name": "SN 1604",
+   "text": "Kepler's star, the last supernova seen in the Milky Way with the naked eye."
+  },
+  {
+   "name": "Nova Persei 1901",
+   "text": "It reached magnitude 0.2 and was found by the amateur Thomas Anderson in Edinburgh."
+  },
+  {
+   "name": "Nova Aquilae 1918",
+   "text": "The brightest nova of the 20th century, at magnitude -0.5."
+  },
+  {
+   "name": "SN 1987A",
+   "text": "In the Large Magellanic Cloud, its neutrinos reached detectors in Japan, the US and Russia hours before its light."
+  }
+ ],
+ "neutrinoFacts": [
+  "Trillions of neutrinos pass through your body every second, and almost none ever touch it.",
+  "About 60 billion neutrinos from the Sun cross each square centimeter of you every second.",
+  "Clyde Cowan and Frederick Reines first detected neutrinos in 1956, at the Savannah River reactor.",
+  "Wolfgang Pauli proposed the neutrino in 1930 to save energy conservation in beta decay.",
+  "A neutrino could cross a light-year of lead and most likely come out the other side."
+ ],
+ "chromaticUpgrades": [
+  {
+   "id": "blue_focus",
+   "name": "Focused Blue",
+   "baseCost": 10,
+   "costMultiplier": 1.35,
+   "maxLevel": 25,
+   "currencies": [
+    "Blue Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "Taps deal 2 damage to Blue photons",
+   "desc2": "Taps deal 3 damage to Blue photons",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "blue_yield",
+   "name": "Blue Yield",
+   "baseCost": 25,
+   "costMultiplier": 1.5,
+   "maxLevel": 20,
+   "currencies": [
+    "Blue Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "+25% Blue Light per break",
+   "desc2": "+50% Blue Light per break",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "green_focus",
+   "name": "Focused Green",
+   "baseCost": 10,
+   "costMultiplier": 1.35,
+   "maxLevel": 25,
+   "currencies": [
+    "Green Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "Taps deal 2 damage to Green photons",
+   "desc2": "Taps deal 3 damage to Green photons",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "green_yield",
+   "name": "Green Yield",
+   "baseCost": 25,
+   "costMultiplier": 1.5,
+   "maxLevel": 20,
+   "currencies": [
+    "Green Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "+25% Green Light per break",
+   "desc2": "+50% Green Light per break",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "red_focus",
+   "name": "Focused Red",
+   "baseCost": 10,
+   "costMultiplier": 1.35,
+   "maxLevel": 25,
+   "currencies": [
+    "Red Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "Taps deal 2 damage to Red photons",
+   "desc2": "Taps deal 3 damage to Red photons",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "red_yield",
+   "name": "Red Yield",
+   "baseCost": 25,
+   "costMultiplier": 1.5,
+   "maxLevel": 20,
+   "currencies": [
+    "Red Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "+25% Red Light per break",
+   "desc2": "+50% Red Light per break",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "prism_frequency",
+   "name": "Prism Frequency",
+   "baseCost": 40,
+   "costMultiplier": 1.6,
+   "maxLevel": 10,
+   "currencies": [
+    "Red Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "Colored photons appear 9% more often",
+   "desc2": "Colored photons appear 18% more often",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "prism_persistence",
+   "name": "Prism Persistence",
+   "baseCost": 40,
+   "costMultiplier": 1.6,
+   "maxLevel": 10,
+   "currencies": [
+    "Green Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "Colored photons last 1s longer",
+   "desc2": "Colored photons last 2s longer",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "prism_afterglow",
+   "name": "Afterglow",
+   "baseCost": 1000,
+   "costMultiplier": 1.4,
+   "maxLevel": 15,
+   "currencies": [
+    "Blue Light",
+    "Green Light",
+    "Red Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "Colored photons last 0.5s longer",
+   "desc2": "Colored photons last 1s longer",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "prism_autofocus",
+   "name": "Prism Autofocus",
+   "baseCost": 60,
+   "costMultiplier": 1.8,
+   "maxLevel": 5,
+   "currencies": [
+    "Blue Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "The photon auto-clicker hits colored photons for 40% of a tap",
+   "desc2": "The photon auto-clicker hits colored photons for 55% of a tap",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "prism_excitation",
+   "name": "Prism Excitation",
+   "baseCost": 30,
+   "costMultiplier": 1.8,
+   "maxLevel": 20,
+   "currencies": [
+    "Blue Light",
+    "Green Light",
+    "Red Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "1% chance that an Excited Photon releases a colored photon",
+   "desc2": "2% chance that an Excited Photon releases a colored photon",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "prism_excited_chance",
+   "name": "Excited Spectrum",
+   "baseCost": 80,
+   "costMultiplier": 1.8,
+   "maxLevel": 10,
+   "currencies": [
+    "Blue Light",
+    "Green Light",
+    "Red Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "+0.5% chance for a photon to spawn excited",
+   "desc2": "+1% chance for a photon to spawn excited",
+   "effects1": [
+    {
+     "kind": "add",
+     "stat": "excited_photon_chance",
+     "target": null,
+     "amount": 0.005
+    }
+   ],
+   "effects2": [
+    {
+     "kind": "add",
+     "stat": "excited_photon_chance",
+     "target": null,
+     "amount": 0.01
+    }
+   ]
+  },
+  {
+   "id": "prism_resonance",
+   "name": "Prism Resonance",
+   "baseCost": 100,
+   "costMultiplier": 2,
+   "maxLevel": 5,
+   "currencies": [
+    "Blue Light",
+    "Green Light",
+    "Red Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "10% chance that an Excited Photon strikes a colored photon on screen",
+   "desc2": "20% chance that an Excited Photon strikes a colored photon on screen",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "prism_tuning",
+   "name": "Prism Tuning",
+   "baseCost": 20000,
+   "costMultiplier": 1,
+   "maxLevel": 1,
+   "currencies": [
+    "Blue Light",
+    "Green Light",
+    "Red Light"
+   ],
+   "unlock": null,
+   "table": true,
+   "desc1": "A 50 nm window: lines inside cost ×0.2 Light, lines outside ×2, never more than without it",
+   "desc2": "A 50 nm window: lines inside cost ×0.2 Light, lines outside ×2, never more than without it",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "red_ember",
+   "name": "Red Ember",
+   "baseCost": 100,
+   "costMultiplier": 1.6,
+   "maxLevel": 20,
+   "currencies": [
+    "Red Light"
+   ],
+   "unlock": {
+    "color": "red",
+    "spectrum": 5
+   },
+   "table": false,
+   "desc1": "x1.1 atom production",
+   "desc2": "x1.2 atom production",
+   "effects1": [
+    {
+     "kind": "mul",
+     "stat": "global",
+     "target": null,
+     "amount": 1.1
+    }
+   ],
+   "effects2": [
+    {
+     "kind": "mul",
+     "stat": "global",
+     "target": null,
+     "amount": 1.2
+    }
+   ]
+  },
+  {
+   "id": "red_spark",
+   "name": "Red Spark",
+   "baseCost": 150,
+   "costMultiplier": 1.6,
+   "maxLevel": 20,
+   "currencies": [
+    "Red Light"
+   ],
+   "unlock": {
+    "color": "red",
+    "spectrum": 5
+   },
+   "table": false,
+   "desc1": "x1.2 click power",
+   "desc2": "x1.4 click power",
+   "effects1": [
+    {
+     "kind": "mul",
+     "stat": "click",
+     "target": null,
+     "amount": 1.2
+    }
+   ],
+   "effects2": [
+    {
+     "kind": "mul",
+     "stat": "click",
+     "target": null,
+     "amount": 1.4
+    }
+   ]
+  },
+  {
+   "id": "green_bloom",
+   "name": "Green Bloom",
+   "baseCost": 100,
+   "costMultiplier": 1.6,
+   "maxLevel": 20,
+   "currencies": [
+    "Green Light"
+   ],
+   "unlock": {
+    "color": "green",
+    "spectrum": 5
+   },
+   "table": false,
+   "desc1": "x1.1 protons from Protonize",
+   "desc2": "x1.2 protons from Protonize",
+   "effects1": [
+    {
+     "kind": "mul",
+     "stat": "proton_gain",
+     "target": null,
+     "amount": 1.1
+    }
+   ],
+   "effects2": [
+    {
+     "kind": "mul",
+     "stat": "proton_gain",
+     "target": null,
+     "amount": 1.2
+    }
+   ]
+  },
+  {
+   "id": "green_charge",
+   "name": "Green Charge",
+   "baseCost": 150,
+   "costMultiplier": 1.6,
+   "maxLevel": 20,
+   "currencies": [
+    "Green Light"
+   ],
+   "unlock": {
+    "color": "green",
+    "spectrum": 5
+   },
+   "table": false,
+   "desc1": "x1.1 electrons from Electronize",
+   "desc2": "x1.2 electrons from Electronize",
+   "effects1": [
+    {
+     "kind": "mul",
+     "stat": "electron_gain",
+     "target": null,
+     "amount": 1.1
+    }
+   ],
+   "effects2": [
+    {
+     "kind": "mul",
+     "stat": "electron_gain",
+     "target": null,
+     "amount": 1.2
+    }
+   ]
+  },
+  {
+   "id": "blue_enrichment",
+   "name": "Blue Enrichment",
+   "baseCost": 100,
+   "costMultiplier": 1.6,
+   "maxLevel": 20,
+   "currencies": [
+    "Blue Light"
+   ],
+   "unlock": {
+    "color": "blue",
+    "spectrum": 5
+   },
+   "table": false,
+   "desc1": "+10% reactor output",
+   "desc2": "+20% reactor output",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "blue_coolant",
+   "name": "Blue Coolant",
+   "baseCost": 150,
+   "costMultiplier": 1.4,
+   "maxLevel": 50,
+   "currencies": [
+    "Blue Light"
+   ],
+   "unlock": {
+    "color": "blue",
+    "spectrum": 5
+   },
+   "table": false,
+   "desc1": "Raises the reactor output cap by 10%",
+   "desc2": "Raises the reactor output cap by 20%",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "white_spectrum",
+   "name": "Full Spectrum",
+   "baseCost": 3,
+   "costMultiplier": 2,
+   "maxLevel": 10,
+   "currencies": [
+    "White Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "+50% Light of every color",
+   "desc2": "+100% Light of every color",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "white_radiance",
+   "name": "White Radiance",
+   "baseCost": 5,
+   "costMultiplier": 2.2,
+   "maxLevel": 10,
+   "currencies": [
+    "White Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "x1.5 atom production",
+   "desc2": "x2 atom production",
+   "effects1": [
+    {
+     "kind": "mul",
+     "stat": "global",
+     "target": null,
+     "amount": 1.5
+    }
+   ],
+   "effects2": [
+    {
+     "kind": "mul",
+     "stat": "global",
+     "target": null,
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "id": "white_prism",
+   "name": "Wider Prism",
+   "baseCost": 10,
+   "costMultiplier": 3,
+   "maxLevel": 5,
+   "currencies": [
+    "White Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "6 colored photons can be on screen",
+   "desc2": "7 colored photons can be on screen",
+   "effects1": [],
+   "effects2": []
+  },
+  {
+   "id": "white_pulse",
+   "name": "White Pulse",
+   "baseCost": 2000,
+   "costMultiplier": 1.4,
+   "maxLevel": 15,
+   "currencies": [
+    "White Light"
+   ],
+   "unlock": null,
+   "table": false,
+   "desc1": "+1 photon auto-clicks every 5 seconds",
+   "desc2": "+2 photon auto-clicks every 5 seconds",
+   "effects1": [
+    {
+     "kind": "add",
+     "stat": "photon_auto_click",
+     "target": null,
+     "amount": 1
+    }
+   ],
+   "effects2": [
+    {
+     "kind": "add",
+     "stat": "photon_auto_click",
+     "target": null,
+     "amount": 2
+    }
+   ]
+  }
+ ],
+ "elements": [
+  {
+   "z": 1,
+   "symbol": "H",
+   "name": "Hydrogen",
+   "family": "nonmetal",
+   "lines": [
+    656.3,
+    486.1,
+    434,
+    388.9,
+    410.2
+   ],
+   "need": 1000,
+   "row": 1,
+   "column": 1,
+   "stat": "xp_gain",
+   "light": {
+    "blue": 16,
+    "green": 0,
+    "red": 4
+   },
+   "decay": 0,
+   "best": 409,
+   "lore": {
+    "discovery": "1766 · Cavendish",
+    "fact": "Ångström saw it in the Sun's light in 1862.",
+    "reaction": "free protons left by the Big Bang"
+   }
+  },
+  {
+   "z": 2,
+   "symbol": "He",
+   "name": "Helium",
+   "family": "noble",
+   "lines": [
+    388.9,
+    587.6,
+    447.1,
+    706.5,
+    501.6
+   ],
+   "need": 2718.942354402217,
+   "row": 1,
+   "column": 18,
+   "stat": "excited_photon_chance",
+   "light": {
+    "blue": 22,
+    "green": 22,
+    "red": 11
+   },
+   "decay": 0,
+   "best": 682,
+   "lore": {
+    "discovery": "1868 · Janssen & Lockyer",
+    "fact": "Read in the Sun's light 27 years before anyone found it on Earth.",
+    "reaction": "²H + ²H → ⁴He"
+   }
+  },
+  {
+   "z": 3,
+   "symbol": "Li",
+   "name": "Lithium",
+   "family": "alkali",
+   "lines": [
+    670.8,
+    610.4,
+    812.6,
+    413.3,
+    391.5
+   ],
+   "need": 3162277.6601683795,
+   "row": 2,
+   "column": 1,
+   "stat": "click",
+   "light": {
+    "blue": 25299,
+    "green": 0,
+    "red": 37948
+   },
+   "decay": 0,
+   "best": 389,
+   "lore": {
+    "discovery": "1817 · Arfwedson",
+    "fact": "The Big Bang made a little, stars mostly destroy it.",
+    "reaction": "⁴He + ³H → ⁷Li"
+   }
+  },
+  {
+   "z": 4,
+   "symbol": "Be",
+   "name": "Beryllium",
+   "family": "alkaline",
+   "lines": [
+    457.3,
+    381.3,
+    825.4,
+    440.8,
+    351.6
+   ],
+   "need": 17701089.58317422,
+   "row": 2,
+   "column": 2,
+   "stat": "generator",
+   "light": {
+    "blue": 283218,
+    "green": 0,
+    "red": 70805
+   },
+   "decay": 0,
+   "best": 801,
+   "lore": {
+    "discovery": "1798 · Vauquelin",
+    "fact": "Stars cannot make it: cosmic rays chip it off carbon and oxygen.",
+    "reaction": "p + ¹⁶O → ⁹Be + fragments"
+   }
+  },
+  {
+   "z": 5,
+   "symbol": "B",
+   "name": "Boron",
+   "family": "metalloid",
+   "lines": [
+    582.1,
+    821.2,
+    624.5,
+    866.9,
+    594.3
+   ],
+   "need": 5248074.602497733,
+   "row": 2,
+   "column": 13,
+   "stat": "electron_gain",
+   "light": {
+    "blue": 0,
+    "green": 41985,
+    "red": 62977
+   },
+   "decay": 0,
+   "best": 607,
+   "lore": {
+    "discovery": "1808 · Gay-Lussac & Thénard",
+    "fact": "Stars burn it, only cosmic rays leave some behind.",
+    "reaction": "p + ¹²C → ¹¹B + fragments"
+   }
+  },
+  {
+   "z": 6,
+   "symbol": "C",
+   "name": "Carbon",
+   "family": "nonmetal",
+   "lines": [
+    833.5,
+    505.2,
+    538,
+    711.3,
+    786.1
+   ],
+   "need": 26061.53549998894,
+   "row": 2,
+   "column": 14,
+   "stat": "xp_gain",
+   "light": {
+    "blue": 0,
+    "green": 209,
+    "red": 313
+   },
+   "decay": 0,
+   "best": 530,
+   "lore": {
+    "discovery": "Antiquity",
+    "fact": "Every carbon atom in you was made in a star.",
+    "reaction": "3 ⁴He → ¹²C"
+   }
+  },
+  {
+   "z": 7,
+   "symbol": "N",
+   "name": "Nitrogen",
+   "family": "nonmetal",
+   "lines": [
+    746.8,
+    744.2,
+    575.3,
+    868,
+    742.4
+   ],
+   "need": 46558.60935229591,
+   "row": 2,
+   "column": 15,
+   "stat": "xp_gain",
+   "light": {
+    "blue": 0,
+    "green": 187,
+    "red": 745
+   },
+   "decay": 0,
+   "best": 722,
+   "lore": {
+    "discovery": "1772 · Rutherford",
+    "fact": "Most of the air you breathe.",
+    "reaction": "CNO cycle"
+   }
+  },
+  {
+   "z": 8,
+   "symbol": "O",
+   "name": "Oxygen",
+   "family": "nonmetal",
+   "lines": [
+    844.6,
+    777.2,
+    777.5,
+    615.8,
+    700.2
+   ],
+   "need": 21086.28149933291,
+   "row": 2,
+   "column": 16,
+   "stat": "xp_gain",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 422
+   },
+   "decay": 0,
+   "best": 820,
+   "lore": {
+    "discovery": "1774 · Priestley & Scheele",
+    "fact": "The third most abundant element in the universe.",
+    "reaction": "¹²C + ⁴He → ¹⁶O"
+   }
+  },
+  {
+   "z": 9,
+   "symbol": "F",
+   "name": "Fluorine",
+   "family": "halogen",
+   "lines": [
+    685.6,
+    703.7,
+    712.8,
+    775.5,
+    690.2
+   ],
+   "need": 1096478.1961431853,
+   "row": 2,
+   "column": 17,
+   "stat": "power_up_multiplier",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 21930
+   },
+   "decay": 0,
+   "best": 710,
+   "lore": {
+    "discovery": "1886 · Moissan",
+    "fact": "The most reactive element, tamed in toothpaste.",
+    "reaction": "neutrinos knock a proton off ²⁰Ne"
+   }
+  },
+  {
+   "z": 10,
+   "symbol": "Ne",
+   "name": "Neon",
+   "family": "noble",
+   "lines": [
+    692.9,
+    703.2,
+    717.4,
+    724.5,
+    837.8
+   ],
+   "need": 37670.37989839087,
+   "row": 2,
+   "column": 18,
+   "stat": "excited_photon_chance",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 754
+   },
+   "decay": 0,
+   "best": 717,
+   "lore": {
+    "discovery": "1898 · Ramsay & Travers",
+    "fact": "Its red-orange lines are the glow of neon signs.",
+    "reaction": "¹⁶O + ⁴He → ²⁰Ne"
+   }
+  },
+  {
+   "z": 11,
+   "symbol": "Na",
+   "name": "Sodium",
+   "family": "alkali",
+   "lines": [
+    589,
+    589.6,
+    388.2,
+    443.2,
+    507.1
+   ],
+   "need": 205116.21788255667,
+   "row": 3,
+   "column": 1,
+   "stat": "click",
+   "light": {
+    "blue": 1641,
+    "green": 2462,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 614,
+   "lore": {
+    "discovery": "1807 · Davy",
+    "fact": "Its 589 nm doublet is the orange of old streetlights.",
+    "reaction": "¹²C + ¹²C → ²³Na + p"
+   }
+  },
+  {
+   "z": 12,
+   "symbol": "Mg",
+   "name": "Magnesium",
+   "family": "alkaline",
+   "lines": [
+    880.7,
+    518.4,
+    517.3,
+    516.7,
+    383.8
+   ],
+   "need": 60255.95860743581,
+   "row": 3,
+   "column": 2,
+   "stat": "generator",
+   "light": {
+    "blue": 242,
+    "green": 724,
+    "red": 242
+   },
+   "decay": 0,
+   "best": 494,
+   "lore": {
+    "discovery": "1755 · Black",
+    "fact": "The heart of every chlorophyll molecule.",
+    "reaction": "²⁰Ne + ⁴He → ²⁴Mg"
+   }
+  },
+  {
+   "z": 13,
+   "symbol": "Al",
+   "name": "Aluminium",
+   "family": "post",
+   "lines": [
+    396.2,
+    394.4,
+    877.4,
+    669.6,
+    783.6
+   ],
+   "need": 169044.09316432648,
+   "row": 3,
+   "column": 13,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 1353,
+    "green": 0,
+    "red": 2029
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1825 · Ørsted",
+    "fact": "Napoleon III served his finest guests on aluminium plates, then rarer than gold.",
+    "reaction": "carbon burning in a massive star"
+   }
+  },
+  {
+   "z": 14,
+   "symbol": "Si",
+   "name": "Silicon",
+   "family": "metalloid",
+   "lines": [
+    742.3,
+    728.9,
+    740.6,
+    390.6,
+    741.6
+   ],
+   "need": 62517.269277568616,
+   "row": 3,
+   "column": 14,
+   "stat": "electron_gain",
+   "light": {
+    "blue": 251,
+    "green": 0,
+    "red": 1001
+   },
+   "decay": 0,
+   "best": 718,
+   "lore": {
+    "discovery": "1824 · Berzelius",
+    "fact": "Rocks, sand and every chip in your phone.",
+    "reaction": "¹⁶O + ¹⁶O → ²⁸Si + ⁴He"
+   }
+  },
+  {
+   "z": 15,
+   "symbol": "P",
+   "name": "Phosphorus",
+   "family": "nonmetal",
+   "lines": [
+    619.9,
+    874.2,
+    516.2,
+    534.6,
+    547.8
+   ],
+   "need": 432513.8310350088,
+   "row": 3,
+   "column": 15,
+   "stat": "xp_gain",
+   "light": {
+    "blue": 0,
+    "green": 5191,
+    "red": 3461
+   },
+   "decay": 0,
+   "best": 541,
+   "lore": {
+    "discovery": "1669 · Brand",
+    "fact": "Found by an alchemist boiling down urine.",
+    "reaction": "neon burning in a massive star"
+   }
+  },
+  {
+   "z": 16,
+   "symbol": "S",
+   "name": "Sulfur",
+   "family": "nonmetal",
+   "lines": [
+    869.5,
+    792.4,
+    868,
+    887.5,
+    769.7
+   ],
+   "need": 89536.47655495937,
+   "row": 3,
+   "column": 16,
+   "stat": "xp_gain",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 1791
+   },
+   "decay": 0,
+   "best": 875,
+   "lore": {
+    "discovery": "Antiquity",
+    "fact": "The brimstone of old texts.",
+    "reaction": "²⁸Si + ⁴He → ³²S"
+   }
+  },
+  {
+   "z": 17,
+   "symbol": "Cl",
+   "name": "Chlorine",
+   "family": "halogen",
+   "lines": [
+    837.6,
+    858.6,
+    822.2,
+    857.5,
+    821.2
+   ],
+   "need": 474241.9852602448,
+   "row": 3,
+   "column": 17,
+   "stat": "power_up_multiplier",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 9485
+   },
+   "decay": 0,
+   "best": 834,
+   "lore": {
+    "discovery": "1774 · Scheele",
+    "fact": "Named for its pale green color.",
+    "reaction": "oxygen burning in a massive star"
+   }
+  },
+  {
+   "z": 18,
+   "symbol": "Ar",
+   "name": "Argon",
+   "family": "noble",
+   "lines": [
+    811.5,
+    763.5,
+    801.5,
+    750.4,
+    794.8
+   ],
+   "need": 177010.8958317422,
+   "row": 3,
+   "column": 18,
+   "stat": "excited_photon_chance",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 3541
+   },
+   "decay": 0,
+   "best": 787,
+   "lore": {
+    "discovery": "1894 · Rayleigh & Ramsay",
+    "fact": "Its name means \"the lazy one\": it reacts with nothing.",
+    "reaction": "³²S + ⁴He → ³⁶Ar"
+   }
+  },
+  {
+   "z": 19,
+   "symbol": "K",
+   "name": "Potassium",
+   "family": "alkali",
+   "lines": [
+    766.5,
+    769.9,
+    693.9,
+    691.1,
+    404.4
+   ],
+   "need": 591561.6341754743,
+   "row": 4,
+   "column": 1,
+   "stat": "click",
+   "light": {
+    "blue": 2367,
+    "green": 0,
+    "red": 9465
+   },
+   "decay": 0,
+   "best": 380,
+   "lore": {
+    "discovery": "1807 · Davy",
+    "fact": "Bananas are slightly radioactive because of it.",
+    "reaction": "oxygen burning in a massive star"
+   }
+  },
+  {
+   "z": 20,
+   "symbol": "Ca",
+   "name": "Calcium",
+   "family": "alkaline",
+   "lines": [
+    422.7,
+    643.9,
+    646.3,
+    714.8,
+    732.6
+   ],
+   "need": 190546.07179632483,
+   "row": 4,
+   "column": 2,
+   "stat": "generator",
+   "light": {
+    "blue": 763,
+    "green": 0,
+    "red": 3049
+   },
+   "decay": 0,
+   "best": 398,
+   "lore": {
+    "discovery": "1808 · Davy",
+    "fact": "Your bones are made of supernova ashes.",
+    "reaction": "³⁶Ar + ⁴He → ⁴⁰Ca"
+   }
+  },
+  {
+   "z": 21,
+   "symbol": "Sc",
+   "name": "Scandium",
+   "family": "transition",
+   "lines": [
+    683.5,
+    681.9,
+    673.8,
+    683,
+    769.8
+   ],
+   "need": 3499451.670283573,
+   "row": 4,
+   "column": 3,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 69990
+   },
+   "decay": 0,
+   "best": 659,
+   "lore": {
+    "discovery": "1879 · Nilson",
+    "fact": "Mendeleev predicted it as eka-boron.",
+    "reaction": "explosive oxygen burning"
+   }
+  },
+  {
+   "z": 22,
+   "symbol": "Ti",
+   "name": "Titanium",
+   "family": "transition",
+   "lines": [
+    521,
+    506.5,
+    519.3,
+    517.4,
+    498.2
+   ],
+   "need": 648634.4335482388,
+   "row": 4,
+   "column": 4,
+   "stat": "global",
+   "light": {
+    "blue": 2595,
+    "green": 10379,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 496,
+   "lore": {
+    "discovery": "1791 · Gregor",
+    "fact": "Named after the Titans of Greek myth.",
+    "reaction": "⁴⁸Cr → ⁴⁸V → ⁴⁸Ti"
+   }
+  },
+  {
+   "z": 23,
+   "symbol": "V",
+   "name": "Vanadium",
+   "family": "transition",
+   "lines": [
+    437.9,
+    411.2,
+    438.5,
+    439,
+    440.9
+   ],
+   "need": 1737800.8287493763,
+   "row": 4,
+   "column": 5,
+   "stat": "global",
+   "light": {
+    "blue": 34757,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 436,
+   "lore": {
+    "discovery": "1830 · Sefström",
+    "fact": "Named after Vanadís, the Norse goddess of beauty.",
+    "reaction": "⁵¹Mn → ⁵¹Cr → ⁵¹V"
+   }
+  },
+  {
+   "z": 24,
+   "symbol": "Cr",
+   "name": "Chromium",
+   "family": "transition",
+   "lines": [
+    541,
+    520.8,
+    520.4,
+    534.6,
+    529.8
+   ],
+   "need": 356451.13342624425,
+   "row": 4,
+   "column": 6,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 7130,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 516,
+   "lore": {
+    "discovery": "1797 · Vauquelin",
+    "fact": "Its name comes from the many colors of its compounds.",
+    "reaction": "⁵²Fe → ⁵²Mn → ⁵²Cr"
+   }
+  },
+  {
+   "z": 25,
+   "symbol": "Mn",
+   "name": "Manganese",
+   "family": "transition",
+   "lines": [
+    403.1,
+    403.4,
+    404.1,
+    380.7,
+    356.9
+   ],
+   "need": 428548.52039743966,
+   "row": 4,
+   "column": 7,
+   "stat": "global",
+   "light": {
+    "blue": 8571,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 380,
+   "lore": {
+    "discovery": "1774 · Gahn",
+    "fact": "Type Ia supernovae make most of it.",
+    "reaction": "⁵⁵Co → ⁵⁵Fe → ⁵⁵Mn"
+   }
+  },
+  {
+   "z": 26,
+   "symbol": "Fe",
+   "name": "Iron",
+   "family": "transition",
+   "lines": [
+    374.6,
+    370.6,
+    372.3,
+    387.9,
+    363.1
+   ],
+   "need": 65463.617406727506,
+   "row": 4,
+   "column": 8,
+   "stat": "global",
+   "light": {
+    "blue": 1310,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "Antiquity",
+    "fact": "The heaviest element a star can fuse for energy.",
+    "reaction": "⁵⁶Ni → ⁵⁶Co → ⁵⁶Fe"
+   }
+  },
+  {
+   "z": 27,
+   "symbol": "Co",
+   "name": "Cobalt",
+   "family": "transition",
+   "lines": [
+    350.2,
+    356.9,
+    389.4,
+    353,
+    350.6
+   ],
+   "need": 666806.769213622,
+   "row": 4,
+   "column": 9,
+   "stat": "global",
+   "light": {
+    "blue": 13337,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1735 · Brandt",
+    "fact": "Named after kobolds, goblins miners blamed for useless ore.",
+    "reaction": "⁵⁹Ni → ⁵⁹Co"
+   }
+  },
+  {
+   "z": 28,
+   "symbol": "Ni",
+   "name": "Nickel",
+   "family": "transition",
+   "lines": [
+    352.5,
+    351.5,
+    361.9,
+    356.6,
+    351
+   ],
+   "need": 208929.61308540386,
+   "row": 4,
+   "column": 10,
+   "stat": "global",
+   "light": {
+    "blue": 4179,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1751 · Cronstedt",
+    "fact": "Most of the Earth's core is iron and nickel."
+   }
+  },
+  {
+   "z": 29,
+   "symbol": "Cu",
+   "name": "Copper",
+   "family": "transition",
+   "lines": [
+    521.8,
+    353,
+    360.9,
+    406.3,
+    465.1
+   ],
+   "need": 1342764.9611378643,
+   "row": 4,
+   "column": 11,
+   "stat": "global",
+   "light": {
+    "blue": 21485,
+    "green": 5372,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 497,
+   "lore": {
+    "discovery": "Antiquity",
+    "fact": "Humans have worked it for over 10,000 years."
+   }
+  },
+  {
+   "z": 30,
+   "symbol": "Zn",
+   "name": "Zinc",
+   "family": "transition",
+   "lines": [
+    481.1,
+    472.2,
+    468,
+    577.2,
+    463
+   ],
+   "need": 946237.1613657939,
+   "row": 4,
+   "column": 12,
+   "stat": "global",
+   "light": {
+    "blue": 15140,
+    "green": 3785,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 457,
+   "lore": {
+    "discovery": "1746 · Marggraf",
+    "fact": "Galvanized steel is iron dipped in zinc."
+   }
+  },
+  {
+   "z": 31,
+   "symbol": "Ga",
+   "name": "Gallium",
+   "family": "post",
+   "lines": [
+    417.2,
+    403.3,
+    780,
+    773.5,
+    746.4
+   ],
+   "need": 3908408.9579240247,
+   "row": 4,
+   "column": 13,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 31268,
+    "green": 0,
+    "red": 46901
+   },
+   "decay": 0,
+   "best": 755,
+   "lore": {
+    "discovery": "1875 · Lecoq de Boisbaudran",
+    "fact": "Mendeleev predicted it as eka-aluminium, and it melts in your hand."
+   }
+  },
+  {
+   "z": 32,
+   "symbol": "Ge",
+   "name": "Germanium",
+   "family": "metalloid",
+   "lines": [
+    422.7,
+    468.6,
+    783.4,
+    803.1,
+    825.6
+   ],
+   "need": 2249054.6058357805,
+   "row": 4,
+   "column": 14,
+   "stat": "electron_gain",
+   "light": {
+    "blue": 17993,
+    "green": 0,
+    "red": 26989
+   },
+   "decay": 0,
+   "best": 808,
+   "lore": {
+    "discovery": "1886 · Winkler",
+    "fact": "Mendeleev's eka-silicon, and the first transistors were made of it."
+   }
+  },
+  {
+   "z": 33,
+   "symbol": "As",
+   "name": "Arsenic",
+   "family": "metalloid",
+   "lines": [
+    545.1,
+    882.2,
+    506.9,
+    512.1,
+    514.2
+   ],
+   "need": 7585775.7502918355,
+   "row": 4,
+   "column": 15,
+   "stat": "electron_gain",
+   "light": {
+    "blue": 0,
+    "green": 121373,
+    "red": 30344
+   },
+   "decay": 0,
+   "best": 521,
+   "lore": {
+    "discovery": "c. 1250 · Albertus Magnus",
+    "fact": "Called the king of poisons."
+   }
+  },
+  {
+   "z": 34,
+   "symbol": "Se",
+   "name": "Selenium",
+   "family": "nonmetal",
+   "lines": [
+    473.1,
+    473.9,
+    474.2,
+    706.2,
+    800.1
+   ],
+   "need": 2910717.1180666084,
+   "row": 4,
+   "column": 16,
+   "stat": "xp_gain",
+   "light": {
+    "blue": 34929,
+    "green": 0,
+    "red": 23286
+   },
+   "decay": 0,
+   "best": 498,
+   "lore": {
+    "discovery": "1817 · Berzelius",
+    "fact": "Named after the Moon, Selene."
+   }
+  },
+  {
+   "z": 35,
+   "symbol": "Br",
+   "name": "Bromine",
+   "family": "halogen",
+   "lines": [
+    827.2,
+    635.1,
+    656,
+    663.2,
+    614.9
+   ],
+   "need": 6081350.012787188,
+   "row": 4,
+   "column": 17,
+   "stat": "power_up_multiplier",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 121628
+   },
+   "decay": 0,
+   "best": 639,
+   "lore": {
+    "discovery": "1826 · Balard",
+    "fact": "One of only two elements that are liquid at room temperature."
+   }
+  },
+  {
+   "z": 36,
+   "symbol": "Kr",
+   "name": "Krypton",
+   "family": "noble",
+   "lines": [
+    810.4,
+    587.1,
+    557,
+    760.2,
+    427.4
+   ],
+   "need": 3564511.334262439,
+   "row": 4,
+   "column": 18,
+   "stat": "excited_photon_chance",
+   "light": {
+    "blue": 14259,
+    "green": 28517,
+    "red": 28517
+   },
+   "decay": 0,
+   "best": 563,
+   "lore": {
+    "discovery": "1898 · Ramsay & Travers",
+    "fact": "Its name means \"the hidden one\"."
+   }
+  },
+  {
+   "z": 37,
+   "symbol": "Rb",
+   "name": "Rubidium",
+   "family": "alkali",
+   "lines": [
+    780,
+    794.8,
+    420.2,
+    421.6,
+    775.8
+   ],
+   "need": 7447319.739059889,
+   "row": 5,
+   "column": 1,
+   "stat": "click",
+   "light": {
+    "blue": 59579,
+    "green": 0,
+    "red": 89368
+   },
+   "decay": 0,
+   "best": 770,
+   "lore": {
+    "discovery": "1861 · Bunsen & Kirchhoff",
+    "fact": "Named for the deep red lines Bunsen saw in its spectrum."
+   }
+  },
+  {
+   "z": 38,
+   "symbol": "Sr",
+   "name": "Strontium",
+   "family": "alkaline",
+   "lines": [
+    460.7,
+    707,
+    687.8,
+    679.1,
+    525.7
+   ],
+   "need": 4655860.935229591,
+   "row": 5,
+   "column": 2,
+   "stat": "generator",
+   "light": {
+    "blue": 18624,
+    "green": 18624,
+    "red": 55871
+   },
+   "decay": 0,
+   "best": 682,
+   "lore": {
+    "discovery": "1790 · Crawford",
+    "fact": "Its red lines color fireworks.",
+    "reaction": "slow neutron capture on iron"
+   }
+  },
+  {
+   "z": 39,
+   "symbol": "Y",
+   "name": "Yttrium",
+   "family": "transition",
+   "lines": [
+    410.2,
+    407.7,
+    412.8,
+    414.3,
+    362.1
+   ],
+   "need": 8241381.15013002,
+   "row": 5,
+   "column": 3,
+   "stat": "global",
+   "light": {
+    "blue": 164828,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 432,
+   "lore": {
+    "discovery": "1794 · Gadolin",
+    "fact": "One of four elements named after the Swedish village of Ytterby."
+   }
+  },
+  {
+   "z": 40,
+   "symbol": "Zr",
+   "name": "Zirconium",
+   "family": "transition",
+   "lines": [
+    360.1,
+    386.4,
+    389,
+    468.8,
+    383.6
+   ],
+   "need": 5807644.175213124,
+   "row": 5,
+   "column": 4,
+   "stat": "global",
+   "light": {
+    "blue": 116153,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1789 · Klaproth",
+    "fact": "Zircon crystals hold the oldest dated pieces of the Earth."
+   }
+  },
+  {
+   "z": 41,
+   "symbol": "Nb",
+   "name": "Niobium",
+   "family": "transition",
+   "lines": [
+    405.9,
+    408,
+    410.1,
+    412.4,
+    358
+   ],
+   "need": 16292960.326397214,
+   "row": 5,
+   "column": 5,
+   "stat": "global",
+   "light": {
+    "blue": 325860,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 430,
+   "lore": {
+    "discovery": "1801 · Hatchett",
+    "fact": "Named after Niobe, daughter of Tantalus, as it always comes with tantalum."
+   }
+  },
+  {
+   "z": 42,
+   "symbol": "Mo",
+   "name": "Molybdenum",
+   "family": "transition",
+   "lines": [
+    379.8,
+    386.4,
+    390.3,
+    550.6,
+    553.3
+   ],
+   "need": 11168632.477805635,
+   "row": 5,
+   "column": 6,
+   "stat": "global",
+   "light": {
+    "blue": 134024,
+    "green": 89350,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1778 · Scheele",
+    "fact": "Its name comes from the Greek for lead, which it was mistaken for."
+   }
+  },
+  {
+   "z": 43,
+   "symbol": "Tc",
+   "name": "Technetium",
+   "family": "transition",
+   "lines": [
+    403.2,
+    485.4,
+    409.6,
+    363.6,
+    371.9
+   ],
+   "need": 4048274.263822759,
+   "row": 5,
+   "column": 7,
+   "stat": "global",
+   "light": {
+    "blue": 80966,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 385,
+   "lore": {
+    "discovery": "1937 · Perrier & Segrè",
+    "fact": "The first element made by humans before it was found in nature.",
+    "reaction": "²³⁵U fission → ⁹⁹Mo → ⁹⁹Tc"
+   }
+  },
+  {
+   "z": 44,
+   "symbol": "Ru",
+   "name": "Ruthenium",
+   "family": "transition",
+   "lines": [
+    372.8,
+    379.9,
+    420,
+    359.3,
+    358.9
+   ],
+   "need": 12589254.117941687,
+   "row": 5,
+   "column": 8,
+   "stat": "global",
+   "light": {
+    "blue": 251786,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1844 · Klaus",
+    "fact": "Named after Ruthenia, the Latin name for Russia."
+   }
+  },
+  {
+   "z": 45,
+   "symbol": "Rh",
+   "name": "Rhodium",
+   "family": "transition",
+   "lines": [
+    369.2,
+    352.8,
+    365.8,
+    370.1,
+    350.3
+   ],
+   "need": 30760968.14740711,
+   "row": 5,
+   "column": 9,
+   "stat": "global",
+   "light": {
+    "blue": 615220,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1803 · Wollaston",
+    "fact": "Named for the rose color of its salts."
+   }
+  },
+  {
+   "z": 46,
+   "symbol": "Pd",
+   "name": "Palladium",
+   "family": "transition",
+   "lines": [
+    361,
+    363.5,
+    351.7,
+    355.3,
+    369
+   ],
+   "need": 14859356.42287006,
+   "row": 5,
+   "column": 10,
+   "stat": "global",
+   "light": {
+    "blue": 297188,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1803 · Wollaston",
+    "fact": "Named after the asteroid Pallas, found a year earlier."
+   }
+  },
+  {
+   "z": 47,
+   "symbol": "Ag",
+   "name": "Silver",
+   "family": "transition",
+   "lines": [
+    520.9,
+    546.5,
+    827.4,
+    421.1,
+    768.8
+   ],
+   "need": 26061535.499988925,
+   "row": 5,
+   "column": 11,
+   "stat": "global",
+   "light": {
+    "blue": 104247,
+    "green": 208493,
+    "red": 208493
+   },
+   "decay": 0,
+   "best": 545,
+   "lore": {
+    "discovery": "Antiquity",
+    "fact": "Its Latin name, argentum, named Argentina."
+   }
+  },
+  {
+   "z": 48,
+   "symbol": "Cd",
+   "name": "Cadmium",
+   "family": "transition",
+   "lines": [
+    643.8,
+    361.1,
+    508.6,
+    734.6,
+    480
+   ],
+   "need": 13061708.881318403,
+   "row": 5,
+   "column": 12,
+   "stat": "global",
+   "light": {
+    "blue": 104494,
+    "green": 52247,
+    "red": 104494
+   },
+   "decay": 0,
+   "best": 484,
+   "lore": {
+    "discovery": "1817 · Stromeyer",
+    "fact": "Found as an impurity in zinc ore."
+   }
+  },
+  {
+   "z": 49,
+   "symbol": "In",
+   "name": "Indium",
+   "family": "post",
+   "lines": [
+    451.1,
+    410.2,
+    571,
+    572.8,
+    870
+   ],
+   "need": 30199517.204020128,
+   "row": 5,
+   "column": 13,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 241597,
+    "green": 241597,
+    "red": 120799
+   },
+   "decay": 0,
+   "best": 427,
+   "lore": {
+    "discovery": "1863 · Reich & Richter",
+    "fact": "Named for the indigo line in its spectrum."
+   }
+  },
+  {
+   "z": 50,
+   "symbol": "Sn",
+   "name": "Tin",
+   "family": "post",
+   "lines": [
+    380.1,
+    452.5,
+    365.6,
+    563.2,
+    855.3
+   ],
+   "need": 9817479.430199854,
+   "row": 5,
+   "column": 14,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 117810,
+    "green": 39270,
+    "red": 39270
+   },
+   "decay": 0,
+   "best": 539,
+   "lore": {
+    "discovery": "Antiquity",
+    "fact": "Mixed with copper, it made bronze and gave an age its name."
+   }
+  },
+  {
+   "z": 51,
+   "symbol": "Sb",
+   "name": "Antimony",
+   "family": "metalloid",
+   "lines": [
+    363.8,
+    372.3,
+    403.4,
+    792.5,
+    857.3
+   ],
+   "need": 24888573.182823904,
+   "row": 5,
+   "column": 15,
+   "stat": "electron_gain",
+   "light": {
+    "blue": 298663,
+    "green": 0,
+    "red": 199109
+   },
+   "decay": 0,
+   "best": 388,
+   "lore": {
+    "discovery": "Antiquity",
+    "fact": "Egyptian eye makeup was powdered antimony ore."
+   }
+  },
+  {
+   "z": 52,
+   "symbol": "Te",
+   "name": "Tellurium",
+   "family": "metalloid",
+   "lines": [
+    875.8,
+    806.1,
+    885.1,
+    870.1,
+    797.3
+   ],
+   "need": 8472274.141405972,
+   "row": 5,
+   "column": 16,
+   "stat": "electron_gain",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 169446
+   },
+   "decay": 0,
+   "best": 875,
+   "lore": {
+    "discovery": "1782 · Müller von Reichenstein",
+    "fact": "Named after the Earth, tellus."
+   }
+  },
+  {
+   "z": 53,
+   "symbol": "I",
+   "name": "Iodine",
+   "family": "halogen",
+   "lines": [
+    804.4,
+    885.4,
+    723.7,
+    885.7,
+    511.9
+   ],
+   "need": 15135612.484362071,
+   "row": 5,
+   "column": 17,
+   "stat": "power_up_multiplier",
+   "light": {
+    "blue": 0,
+    "green": 60543,
+    "red": 242170
+   },
+   "decay": 0,
+   "best": 487,
+   "lore": {
+    "discovery": "1811 · Courtois",
+    "fact": "Found in seaweed ash while making gunpowder."
+   }
+  },
+  {
+   "z": 54,
+   "symbol": "Xe",
+   "name": "Xenon",
+   "family": "noble",
+   "lines": [
+    823.2,
+    828,
+    881.9,
+    834.7,
+    840.9
+   ],
+   "need": 8165823.7135859225,
+   "row": 5,
+   "column": 18,
+   "stat": "excited_photon_chance",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 163317
+   },
+   "decay": 0,
+   "best": 848,
+   "lore": {
+    "discovery": "1898 · Ramsay & Travers",
+    "fact": "Ion thrusters on spacecraft run on it."
+   }
+  },
+  {
+   "z": 55,
+   "symbol": "Cs",
+   "name": "Caesium",
+   "family": "alkali",
+   "lines": [
+    852.1,
+    894.3,
+    455.5,
+    459.3,
+    672.3
+   ],
+   "need": 23334580.622810043,
+   "row": 6,
+   "column": 1,
+   "stat": "click",
+   "light": {
+    "blue": 186677,
+    "green": 0,
+    "red": 280015
+   },
+   "decay": 0,
+   "best": 480,
+   "lore": {
+    "discovery": "1860 · Bunsen & Kirchhoff",
+    "fact": "Named for the two sky-blue lines Bunsen saw in a spectroscope."
+   }
+  },
+  {
+   "z": 56,
+   "symbol": "Ba",
+   "name": "Barium",
+   "family": "alkaline",
+   "lines": [
+    553.5,
+    648.3,
+    728,
+    649.9,
+    634.2
+   ],
+   "need": 7798301.105232594,
+   "row": 6,
+   "column": 2,
+   "stat": "generator",
+   "light": {
+    "blue": 0,
+    "green": 31194,
+    "red": 124773
+   },
+   "decay": 0,
+   "best": 625,
+   "lore": {
+    "discovery": "1808 · Davy",
+    "fact": "Its salts burn the green of fireworks."
+   }
+  },
+  {
+   "z": 57,
+   "symbol": "La",
+   "name": "Lanthanum",
+   "family": "lanthanide",
+   "lines": [
+    521.2,
+    625,
+    517.7,
+    523.4,
+    545.5
+   ],
+   "need": 22698648.518838257,
+   "row": 10,
+   "column": 4,
+   "stat": "green_light_gain",
+   "light": {
+    "blue": 0,
+    "green": 363179,
+    "red": 90795
+   },
+   "decay": 0,
+   "best": 542,
+   "lore": {
+    "discovery": "1839 · Mosander",
+    "fact": "Its name means \"to lie hidden\"."
+   }
+  },
+  {
+   "z": 58,
+   "symbol": "Ce",
+   "name": "Cerium",
+   "family": "lanthanide",
+   "lines": [
+    569.9,
+    516,
+    522.3,
+    524.6,
+    560.1
+   ],
+   "need": 14723125.024327192,
+   "row": 10,
+   "column": 5,
+   "stat": "green_light_gain",
+   "light": {
+    "blue": 0,
+    "green": 294463,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 545,
+   "lore": {
+    "discovery": "1803 · Berzelius & Hisinger",
+    "fact": "The sparks of a lighter flint are mostly cerium."
+   }
+  },
+  {
+   "z": 59,
+   "symbol": "Pr",
+   "name": "Praseodymium",
+   "family": "lanthanide",
+   "lines": [
+    495.1,
+    494,
+    504.6,
+    469.6,
+    513.3
+   ],
+   "need": 31622776.60168379,
+   "row": 10,
+   "column": 6,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 379474,
+    "green": 252983,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 494,
+   "lore": {
+    "discovery": "1885 · von Welsbach",
+    "fact": "Its name means \"green twin\"."
+   }
+  },
+  {
+   "z": 60,
+   "symbol": "Nd",
+   "name": "Neodymium",
+   "family": "lanthanide",
+   "lines": [
+    463.4,
+    492.5,
+    488.4,
+    464.1,
+    468.3
+   ],
+   "need": 17060823.89003124,
+   "row": 10,
+   "column": 7,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 341217,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 488,
+   "lore": {
+    "discovery": "1885 · von Welsbach",
+    "fact": "The strongest permanent magnets are made of it."
+   }
+  },
+  {
+   "z": 61,
+   "symbol": "Pm",
+   "name": "Promethium",
+   "family": "lanthanide",
+   "lines": [
+    652,
+    462.4,
+    472.8,
+    478.1,
+    480.1
+   ],
+   "need": 4048274.263822759,
+   "row": 10,
+   "column": 8,
+   "stat": "red_light_gain",
+   "light": {
+    "blue": 64773,
+    "green": 0,
+    "red": 16194
+   },
+   "decay": 0,
+   "best": 487,
+   "lore": {
+    "discovery": "1945 · Marinsky, Glendenin & Coryell",
+    "fact": "Named after Prometheus, who stole fire from the gods.",
+    "reaction": "²³⁵U fission → ¹⁴⁷Nd → ¹⁴⁷Pm"
+   }
+  },
+  {
+   "z": 62,
+   "symbol": "Sm",
+   "name": "Samarium",
+   "family": "lanthanide",
+   "lines": [
+    429.7,
+    484.2,
+    374.5,
+    433.6,
+    447.1
+   ],
+   "need": 26302679.91895387,
+   "row": 10,
+   "column": 9,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 526054,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 454,
+   "lore": {
+    "discovery": "1879 · Lecoq de Boisbaudran",
+    "fact": "Named after a mineral, itself named after a Russian mining officer."
+   }
+  },
+  {
+   "z": 63,
+   "symbol": "Eu",
+   "name": "Europium",
+   "family": "lanthanide",
+   "lines": [
+    459.4,
+    462.7,
+    466.2,
+    521.5,
+    583.1
+   ],
+   "need": 39084089.579240255,
+   "row": 10,
+   "column": 10,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 469010,
+    "green": 312673,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 484,
+   "lore": {
+    "discovery": "1901 · Demarçay",
+    "fact": "Euro banknotes glow under UV light thanks to it."
+   }
+  },
+  {
+   "z": 64,
+   "symbol": "Gd",
+   "name": "Gadolinium",
+   "family": "lanthanide",
+   "lines": [
+    422.6,
+    378.3,
+    407.9,
+    405.4,
+    405.8
+   ],
+   "need": 23334580.622810043,
+   "row": 10,
+   "column": 11,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 466692,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 398,
+   "lore": {
+    "discovery": "1880 · de Marignac",
+    "fact": "MRI contrast agents are built around it."
+   }
+  },
+  {
+   "z": 65,
+   "symbol": "Tb",
+   "name": "Terbium",
+   "family": "lanthanide",
+   "lines": [
+    432.6,
+    431.9,
+    376.5,
+    433.8,
+    390.1
+   ],
+   "need": 47424198.52602448,
+   "row": 10,
+   "column": 12,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 948484,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 409,
+   "lore": {
+    "discovery": "1843 · Mosander",
+    "fact": "The green in the phosphors of fluorescent tubes."
+   }
+  },
+  {
+   "z": 66,
+   "symbol": "Dy",
+   "name": "Dysprosium",
+   "family": "lanthanide",
+   "lines": [
+    421.2,
+    404.6,
+    418.7,
+    419.5,
+    416.8
+   ],
+   "need": 22908676.52767775,
+   "row": 10,
+   "column": 13,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 458174,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 397,
+   "lore": {
+    "discovery": "1886 · Lecoq de Boisbaudran",
+    "fact": "Its name means \"hard to get\"."
+   }
+  },
+  {
+   "z": 67,
+   "symbol": "Ho",
+   "name": "Holmium",
+   "family": "lanthanide",
+   "lines": [
+    410.4,
+    405.4,
+    416.3,
+    412.7,
+    410.9
+   ],
+   "need": 40550853.54483835,
+   "row": 10,
+   "column": 14,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 811018,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 430,
+   "lore": {
+    "discovery": "1878 · Cleve",
+    "fact": "Named after Holmia, Latin for Stockholm."
+   }
+  },
+  {
+   "z": 68,
+   "symbol": "Er",
+   "name": "Erbium",
+   "family": "lanthanide",
+   "lines": [
+    400.8,
+    386.3,
+    415.1,
+    389.3,
+    408.8
+   ],
+   "need": 26791683.248190314,
+   "row": 10,
+   "column": 15,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 535834,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 411,
+   "lore": {
+    "discovery": "1843 · Mosander",
+    "fact": "It amplifies the light in undersea internet cables."
+   }
+  },
+  {
+   "z": 69,
+   "symbol": "Tm",
+   "name": "Thulium",
+   "family": "lanthanide",
+   "lines": [
+    409.4,
+    410.6,
+    418.8,
+    371.8,
+    388.3
+   ],
+   "need": 57016427.22807478,
+   "row": 10,
+   "column": 16,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 1140329,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 394,
+   "lore": {
+    "discovery": "1879 · Cleve",
+    "fact": "Named after Thule, the far north of old maps."
+   }
+  },
+  {
+   "z": 70,
+   "symbol": "Yb",
+   "name": "Ytterbium",
+   "family": "lanthanide",
+   "lines": [
+    398.8,
+    555.6,
+    769.9,
+    493.6,
+    680
+   ],
+   "need": 28840315.03126606,
+   "row": 10,
+   "column": 17,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 230723,
+    "green": 115362,
+    "red": 230723
+   },
+   "decay": 0,
+   "best": 531,
+   "lore": {
+    "discovery": "1878 · de Marignac",
+    "fact": "The fourth element named after Ytterby."
+   }
+  },
+  {
+   "z": 71,
+   "symbol": "Lu",
+   "name": "Lutetium",
+   "family": "lanthanide",
+   "lines": [
+    356.8,
+    451.9,
+    412.5,
+    384.1,
+    513.5
+   ],
+   "need": 57543993.73371578,
+   "row": 10,
+   "column": 18,
+   "stat": "blue_light_gain",
+   "light": {
+    "blue": 920704,
+    "green": 230176,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 489,
+   "lore": {
+    "discovery": "1907 · Urbain",
+    "fact": "Named after Lutetia, the Roman name of Paris."
+   }
+  },
+  {
+   "z": 72,
+   "symbol": "Hf",
+   "name": "Hafnium",
+   "family": "transition",
+   "lines": [
+    368.2,
+    378.5,
+    361.7,
+    377.8,
+    352.3
+   ],
+   "need": 28840315.03126606,
+   "row": 6,
+   "column": 4,
+   "stat": "global",
+   "light": {
+    "blue": 576807,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1923 · Coster & von Hevesy",
+    "fact": "Named after Hafnia, Latin for Copenhagen."
+   }
+  },
+  {
+   "z": 73,
+   "symbol": "Ta",
+   "name": "Tantalum",
+   "family": "transition",
+   "lines": [
+    362.7,
+    360.7,
+    364.2,
+    351.1,
+    468.2
+   ],
+   "need": 72443596.00749905,
+   "row": 6,
+   "column": 5,
+   "stat": "global",
+   "light": {
+    "blue": 1448872,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1802 · Ekeberg",
+    "fact": "Named after Tantalus, as it soaks up no acid."
+   }
+  },
+  {
+   "z": 74,
+   "symbol": "W",
+   "name": "Tungsten",
+   "family": "transition",
+   "lines": [
+    400.9,
+    429.5,
+    386.8,
+    407.4,
+    361.8
+   ],
+   "need": 30478949.896279894,
+   "row": 6,
+   "column": 6,
+   "stat": "global",
+   "light": {
+    "blue": 609579,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 405,
+   "lore": {
+    "discovery": "1783 · Elhuyar brothers",
+    "fact": "The highest melting point of any metal."
+   }
+  },
+  {
+   "z": 75,
+   "symbol": "Re",
+   "name": "Rhenium",
+   "family": "transition",
+   "lines": [
+    372.6,
+    422.7,
+    451.3,
+    488.9,
+    413.6
+   ],
+   "need": 49659232.14503368,
+   "row": 6,
+   "column": 7,
+   "stat": "global",
+   "light": {
+    "blue": 993185,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 427,
+   "lore": {
+    "discovery": "1925 · Noddack, Tacke & Berg",
+    "fact": "The last stable element to be discovered."
+   }
+  },
+  {
+   "z": 76,
+   "symbol": "Os",
+   "name": "Osmium",
+   "family": "transition",
+   "lines": [
+    426.1,
+    442,
+    375.3,
+    413.6,
+    378.2
+   ],
+   "need": 18197008.586099863,
+   "row": 6,
+   "column": 8,
+   "stat": "global",
+   "light": {
+    "blue": 363941,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 417,
+   "lore": {
+    "discovery": "1803 · Tennant",
+    "fact": "The densest natural element."
+   }
+  },
+  {
+   "z": 77,
+   "symbol": "Ir",
+   "name": "Iridium",
+   "family": "transition",
+   "lines": [
+    351.4,
+    380,
+    357.4,
+    362.9,
+    397.6
+   ],
+   "need": 18706821.403658018,
+   "row": 6,
+   "column": 9,
+   "stat": "global",
+   "light": {
+    "blue": 374137,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1803 · Tennant",
+    "fact": "A thin iridium layer marks the asteroid that ended the dinosaurs."
+   }
+  },
+  {
+   "z": 78,
+   "symbol": "Pt",
+   "name": "Platinum",
+   "family": "transition",
+   "lines": [
+    381.9,
+    676,
+    443,
+    530.1,
+    396.6
+   ],
+   "need": 14321878.992735453,
+   "row": 6,
+   "column": 10,
+   "stat": "global",
+   "light": {
+    "blue": 171863,
+    "green": 57288,
+    "red": 57288
+   },
+   "decay": 0,
+   "best": 651,
+   "lore": {
+    "discovery": "1748 · de Ulloa",
+    "fact": "Spanish conquistadors called it \"little silver\" and threw it away."
+   }
+  },
+  {
+   "z": 79,
+   "symbol": "Au",
+   "name": "Gold",
+   "family": "transition",
+   "lines": [
+    460.8,
+    406.5,
+    627.8,
+    751.1,
+    479.3
+   ],
+   "need": 27289777.828080405,
+   "row": 6,
+   "column": 11,
+   "stat": "global",
+   "light": {
+    "blue": 327478,
+    "green": 0,
+    "red": 218319
+   },
+   "decay": 0,
+   "best": 485,
+   "lore": {
+    "discovery": "Antiquity",
+    "fact": "Most gold atoms were made when two neutron stars collided."
+   }
+  },
+  {
+   "z": 80,
+   "symbol": "Hg",
+   "name": "Mercury",
+   "family": "transition",
+   "lines": [
+    404.7,
+    435.8,
+    365,
+    546.1,
+    365.5
+   ],
+   "need": 21478304.741305333,
+   "row": 6,
+   "column": 12,
+   "stat": "global",
+   "light": {
+    "blue": 343653,
+    "green": 85914,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 380,
+   "lore": {
+    "discovery": "Antiquity",
+    "fact": "Named after Mercury, the fast messenger god."
+   }
+  },
+  {
+   "z": 81,
+   "symbol": "Tl",
+   "name": "Thallium",
+   "family": "post",
+   "lines": [
+    351.9,
+    535,
+    377.6,
+    352.9,
+    837.4
+   ],
+   "need": 27039583.641088463,
+   "row": 6,
+   "column": 13,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 324476,
+    "green": 108159,
+    "red": 108159
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1861 · Crookes",
+    "fact": "Named for the bright green line Crookes saw in its spectrum."
+   }
+  },
+  {
+   "z": 82,
+   "symbol": "Pb",
+   "name": "Lead",
+   "family": "post",
+   "lines": [
+    405.8,
+    368.3,
+    364,
+    357.3,
+    374
+   ],
+   "need": 10471285.480509007,
+   "row": 6,
+   "column": 14,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 209426,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 381,
+   "lore": {
+    "discovery": "Antiquity",
+    "fact": "Every uranium and thorium decay chain ends on it."
+   }
+  },
+  {
+   "z": 83,
+   "symbol": "Bi",
+   "name": "Bismuth",
+   "family": "post",
+   "lines": [
+    472.3,
+    351.1,
+    359.6,
+    412.2,
+    449.3
+   ],
+   "need": 34673685.045253165,
+   "row": 6,
+   "column": 15,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 693474,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 448,
+   "lore": {
+    "discovery": "1753 · Geoffroy",
+    "fact": "Its half-life is a billion times the age of the universe."
+   }
+  },
+  {
+   "z": 84,
+   "symbol": "Po",
+   "name": "Polonium",
+   "family": "post",
+   "lines": [
+    417.1,
+    449.3,
+    796.3,
+    386.2,
+    861.8
+   ],
+   "need": 4048274.263822759,
+   "row": 6,
+   "column": 16,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 48580,
+    "green": 0,
+    "red": 32387
+   },
+   "decay": 0,
+   "best": 393,
+   "lore": {
+    "discovery": "1898 · Marie & Pierre Curie",
+    "fact": "Named after Poland, Marie Curie's homeland.",
+    "reaction": "²¹⁰Bi → ²¹⁰Po, in the uranium chain"
+   }
+  },
+  {
+   "z": 85,
+   "symbol": "At",
+   "name": "Astatine",
+   "family": "halogen",
+   "lines": [
+    216.2,
+    224.4
+   ],
+   "need": 6072411.395734139,
+   "row": 6,
+   "column": 17,
+   "stat": "power_up_multiplier",
+   "light": {
+    "blue": 121449,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1940 · Corson, MacKenzie & Segrè",
+    "fact": "Less than a gram of it exists in the whole Earth at any moment.",
+    "reaction": "²¹⁸Po → ²¹⁸At, a rare branch of the uranium chain"
+   }
+  },
+  {
+   "z": 86,
+   "symbol": "Rn",
+   "name": "Radon",
+   "family": "noble",
+   "lines": [
+    745,
+    705.5,
+    435,
+    726.8,
+    781
+   ],
+   "need": 9108617.093601208,
+   "row": 6,
+   "column": 18,
+   "stat": "excited_photon_chance",
+   "light": {
+    "blue": 36435,
+    "green": 0,
+    "red": 145738
+   },
+   "decay": 0,
+   "best": 720,
+   "lore": {
+    "discovery": "1900 · Dorn",
+    "fact": "The radioactive gas that seeps up from granite into basements.",
+    "reaction": "²²⁶Ra → ²²²Rn + ⁴He"
+   }
+  },
+  {
+   "z": 87,
+   "symbol": "Fr",
+   "name": "Francium",
+   "family": "alkali",
+   "lines": [
+    718,
+    816.9
+   ],
+   "need": 13662925.640401812,
+   "row": 7,
+   "column": 1,
+   "stat": "click",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 273259
+   },
+   "decay": 0,
+   "best": 693,
+   "lore": {
+    "discovery": "1939 · Perey",
+    "fact": "The last element found in nature, by Marguerite Perey.",
+    "reaction": "²²⁷Ac → ²²³Fr + ⁴He"
+   }
+  },
+  {
+   "z": 88,
+   "symbol": "Ra",
+   "name": "Radium",
+   "family": "alkaline",
+   "lines": [
+    482.6,
+    566.1,
+    714.1,
+    620,
+    540
+   ],
+   "need": 20494388.460602716,
+   "row": 7,
+   "column": 2,
+   "stat": "generator",
+   "light": {
+    "blue": 81978,
+    "green": 163956,
+    "red": 163956
+   },
+   "decay": 0,
+   "best": 542,
+   "lore": {
+    "discovery": "1898 · Marie & Pierre Curie",
+    "fact": "It glows faintly blue in the dark.",
+    "reaction": "²³⁰Th → ²²⁶Ra + ⁴He"
+   }
+  },
+  {
+   "z": 89,
+   "symbol": "Ac",
+   "name": "Actinium",
+   "family": "actinide",
+   "lines": [
+    418,
+    388.6,
+    525.8,
+    446.3,
+    471.7
+   ],
+   "need": 30741582.690904073,
+   "row": 11,
+   "column": 4,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 491866,
+    "green": 122967,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 501,
+   "lore": {
+    "discovery": "1899 · Debierne",
+    "fact": "Its name means \"ray\" in Greek.",
+    "reaction": "²³¹Pa → ²²⁷Ac + ⁴He"
+   }
+  },
+  {
+   "z": 90,
+   "symbol": "Th",
+   "name": "Thorium",
+   "family": "actinide",
+   "lines": [
+    576.1,
+    645.7,
+    395,
+    618.3,
+    658.4
+   ],
+   "need": 61376200.516479455,
+   "row": 11,
+   "column": 5,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 245505,
+    "green": 245505,
+    "red": 736515
+   },
+   "decay": 0,
+   "best": 643,
+   "lore": {
+    "discovery": "1829 · Berzelius",
+    "fact": "Named after Thor, it still heats the Earth's interior as it decays."
+   }
+  },
+  {
+   "z": 91,
+   "symbol": "Pa",
+   "name": "Protactinium",
+   "family": "actinide",
+   "lines": [
+    363.7,
+    398.2,
+    694.6,
+    711.5,
+    736.8
+   ],
+   "need": 69168561.05453417,
+   "row": 11,
+   "column": 6,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 553349,
+    "green": 0,
+    "red": 830023
+   },
+   "decay": 0,
+   "best": 719,
+   "lore": {
+    "discovery": "1913 · Fajans & Göhring",
+    "fact": "Its name means \"before actinium\": it decays into it.",
+    "reaction": "²³⁵U → ²³¹Th → ²³¹Pa"
+   }
+  },
+  {
+   "z": 92,
+   "symbol": "U",
+   "name": "Uranium",
+   "family": "actinide",
+   "lines": [
+    358.5,
+    356.7,
+    381.2,
+    351.5,
+    387.1
+   ],
+   "need": 103752841.58180127,
+   "row": 11,
+   "column": 7,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 2075057,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1789 · Klaproth",
+    "fact": "Still slowly decaying since a kilonova forged it."
+   }
+  },
+  {
+   "z": 93,
+   "symbol": "Np",
+   "name": "Neptunium",
+   "family": "actinide",
+   "lines": [
+    697.2,
+    837.3,
+    853,
+    693,
+    773.5
+   ],
+   "need": 155629262.37270188,
+   "row": 11,
+   "column": 8,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 3112586
+   },
+   "decay": 0,
+   "best": 673,
+   "lore": {
+    "discovery": "1940 · McMillan & Abelson",
+    "fact": "Named after Neptune, the planet past Uranus.",
+    "reaction": "²³⁸U + n → ²³⁹U → ²³⁹Np"
+   }
+  },
+  {
+   "z": 94,
+   "symbol": "Pu",
+   "name": "Plutonium",
+   "family": "actinide",
+   "lines": [
+    372.1,
+    372.6,
+    374.5,
+    375.4,
+    375.8
+   ],
+   "need": 233443893.55905285,
+   "row": 11,
+   "column": 9,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 4668878,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1940 · Seaborg et al.",
+    "fact": "Named after Pluto, next in line after Uranus and Neptune.",
+    "reaction": "²³⁹Np → ²³⁹Pu"
+   }
+  },
+  {
+   "z": 95,
+   "symbol": "Am",
+   "name": "Americium",
+   "family": "actinide",
+   "lines": [
+    605.5,
+    351,
+    356.9,
+    367.3,
+    428.9
+   ],
+   "need": 350165840.33857924,
+   "row": 11,
+   "column": 10,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 5602654,
+    "green": 0,
+    "red": 1400664
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1944 · Seaborg et al.",
+    "fact": "A speck of it sits in most smoke detectors.",
+    "reaction": "²³⁹Pu + 2n → ²⁴¹Pu → ²⁴¹Am"
+   }
+  },
+  {
+   "z": 96,
+   "symbol": "Cm",
+   "name": "Curium",
+   "family": "actinide",
+   "lines": [
+    351,
+    352.2,
+    354.2,
+    354.7,
+    356.1
+   ],
+   "need": 525248760.5078688,
+   "row": 11,
+   "column": 11,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 10504976,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1944 · Seaborg, James & Ghiorso",
+    "fact": "Named after Marie and Pierre Curie.",
+    "reaction": "²³⁹Pu + ⁴He → ²⁴²Cm + n"
+   }
+  },
+  {
+   "z": 97,
+   "symbol": "Bk",
+   "name": "Berkelium",
+   "family": "actinide",
+   "lines": [
+    352.9,
+    353.6,
+    355.4,
+    359,
+    359.6
+   ],
+   "need": 787873140.7618033,
+   "row": 11,
+   "column": 12,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 15757463,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1949 · Thompson, Ghiorso & Seaborg",
+    "fact": "Named after Berkeley, the way terbium is named after Ytterby.",
+    "reaction": "²⁴¹Am + ⁴He → ²⁴³Bk + 2n"
+   }
+  },
+  {
+   "z": 98,
+   "symbol": "Cf",
+   "name": "Californium",
+   "family": "actinide",
+   "lines": [
+    353.1,
+    354.1,
+    359.9,
+    360.5,
+    361.7
+   ],
+   "need": 1181809711.142705,
+   "row": 11,
+   "column": 13,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 23636195,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1950 · Thompson, Street, Ghiorso & Seaborg",
+    "fact": "A gram of californium-252 sheds over two trillion neutrons a second.",
+    "reaction": "²⁴²Cm + ⁴He → ²⁴⁵Cf + n"
+   }
+  },
+  {
+   "z": 99,
+   "symbol": "Es",
+   "name": "Einsteinium",
+   "family": "actinide",
+   "lines": [
+    351.4,
+    352.3,
+    355.5,
+    516.2,
+    520.4
+   ],
+   "need": 1772714566.7140574,
+   "row": 11,
+   "column": 14,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 21272575,
+    "green": 14181717,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1952 · Ghiorso et al.",
+    "fact": "Found in the fallout of the first hydrogen bomb test.",
+    "reaction": "²³⁸U + 15n → ²⁵³U → ²⁵³Es"
+   }
+  },
+  {
+   "z": 100,
+   "symbol": "Fm",
+   "name": "Fermium",
+   "family": "actinide",
+   "lines": [
+    398.1,
+    398.3
+   ],
+   "need": 2659071850.071086,
+   "row": 11,
+   "column": 15,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 53181438,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 0,
+   "best": 375,
+   "lore": {
+    "discovery": "1952 · Ghiorso et al.",
+    "fact": "The heaviest element neutron capture alone can make.",
+    "reaction": "²³⁸U + 17n → ²⁵⁵U → ²⁵⁵Fm"
+   }
+  },
+  {
+   "z": 101,
+   "symbol": "Md",
+   "name": "Mendelevium",
+   "family": "actinide",
+   "lines": [],
+   "need": 3988607775.1066294,
+   "row": 11,
+   "column": 16,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 3989,
+   "best": 0,
+   "lore": {
+    "discovery": "1955 · Ghiorso, Seaborg et al.",
+    "fact": "First identified from 17 atoms, made one at a time.",
+    "reaction": "²⁵³Es + ⁴He → ²⁵⁶Md + n"
+   }
+  },
+  {
+   "z": 102,
+   "symbol": "No",
+   "name": "Nobelium",
+   "family": "actinide",
+   "lines": [],
+   "need": 5982911662.659944,
+   "row": 11,
+   "column": 17,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 5983,
+   "best": 0,
+   "lore": {
+    "discovery": "1966 · Flerov, Dubna",
+    "fact": "Named after Alfred Nobel, though Stockholm's own claim to it never held.",
+    "reaction": "²³⁸U + ²²Ne → ²⁵⁶No + 4n"
+   }
+  },
+  {
+   "z": 103,
+   "symbol": "Lr",
+   "name": "Lawrencium",
+   "family": "actinide",
+   "lines": [],
+   "need": 8974367493.989916,
+   "row": 11,
+   "column": 18,
+   "stat": "stability_capacity",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 8975,
+   "best": 0,
+   "lore": {
+    "discovery": "1961 · Ghiorso, Berkeley",
+    "fact": "Named after Ernest Lawrence, inventor of the cyclotron.",
+    "reaction": "²⁵²Cf + ¹⁰B → ²⁵⁷Lr + 5n"
+   }
+  },
+  {
+   "z": 104,
+   "symbol": "Rf",
+   "name": "Rutherfordium",
+   "family": "transition",
+   "lines": [],
+   "need": 13461551240.984875,
+   "row": 7,
+   "column": 4,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 13462,
+   "best": 0,
+   "lore": {
+    "discovery": "1969 · Ghiorso, Berkeley",
+    "fact": "Berkeley and Dubna argued over its name for thirty years.",
+    "reaction": "²⁴⁹Cf + ¹²C → ²⁵⁷Rf + 4n"
+   }
+  },
+  {
+   "z": 105,
+   "symbol": "Db",
+   "name": "Dubnium",
+   "family": "transition",
+   "lines": [],
+   "need": 20192326861.47731,
+   "row": 7,
+   "column": 5,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 20193,
+   "best": 0,
+   "lore": {
+    "discovery": "1970 · Ghiorso, Berkeley",
+    "fact": "Named after Dubna, the Russian town whose lab also claimed it.",
+    "reaction": "²⁴⁹Cf + ¹⁵N → ²⁶⁰Db + 4n"
+   }
+  },
+  {
+   "z": 106,
+   "symbol": "Sg",
+   "name": "Seaborgium",
+   "family": "transition",
+   "lines": [],
+   "need": 30288490292.215965,
+   "row": 7,
+   "column": 6,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 30289,
+   "best": 0,
+   "lore": {
+    "discovery": "1974 · Ghiorso, Berkeley",
+    "fact": "Named after Glenn Seaborg while he was still alive.",
+    "reaction": "²⁴⁹Cf + ¹⁸O → ²⁶³Sg + 4n"
+   }
+  },
+  {
+   "z": 107,
+   "symbol": "Bh",
+   "name": "Bohrium",
+   "family": "transition",
+   "lines": [],
+   "need": 45432735438.32395,
+   "row": 7,
+   "column": 7,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 45433,
+   "best": 0,
+   "lore": {
+    "discovery": "1981 · Münzenberg, GSI",
+    "fact": "Named after Niels Bohr.",
+    "reaction": "²⁰⁹Bi + ⁵⁴Cr → ²⁶²Bh + n"
+   }
+  },
+  {
+   "z": 108,
+   "symbol": "Hs",
+   "name": "Hassium",
+   "family": "transition",
+   "lines": [],
+   "need": 68149103157.485916,
+   "row": 7,
+   "column": 8,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 68150,
+   "best": 0,
+   "lore": {
+    "discovery": "1984 · Münzenberg, GSI",
+    "fact": "Named after Hesse, the German state of its lab.",
+    "reaction": "²⁰⁸Pb + ⁵⁸Fe → ²⁶⁵Hs + n"
+   }
+  },
+  {
+   "z": 109,
+   "symbol": "Mt",
+   "name": "Meitnerium",
+   "family": "transition",
+   "lines": [],
+   "need": 102223654736.22888,
+   "row": 7,
+   "column": 9,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 102224,
+   "best": 0,
+   "lore": {
+    "discovery": "1982 · Münzenberg, GSI",
+    "fact": "Named after Lise Meitner, and first seen as a single atom.",
+    "reaction": "²⁰⁹Bi + ⁵⁸Fe → ²⁶⁶Mt + n"
+   }
+  },
+  {
+   "z": 110,
+   "symbol": "Ds",
+   "name": "Darmstadtium",
+   "family": "transition",
+   "lines": [],
+   "need": 153335482104.34332,
+   "row": 7,
+   "column": 10,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 153336,
+   "best": 0,
+   "lore": {
+    "discovery": "1994 · Hofmann, GSI",
+    "fact": "Named after Darmstadt, the city of its lab.",
+    "reaction": "²⁰⁸Pb + ⁶²Ni → ²⁶⁹Ds + n"
+   }
+  },
+  {
+   "z": 111,
+   "symbol": "Rg",
+   "name": "Roentgenium",
+   "family": "transition",
+   "lines": [],
+   "need": 230003223156.515,
+   "row": 7,
+   "column": 11,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 230004,
+   "best": 0,
+   "lore": {
+    "discovery": "1994 · Hofmann, GSI",
+    "fact": "Named after Wilhelm Röntgen, a century after his X-rays.",
+    "reaction": "²⁰⁹Bi + ⁶⁴Ni → ²⁷²Rg + n"
+   }
+  },
+  {
+   "z": 112,
+   "symbol": "Cn",
+   "name": "Copernicium",
+   "family": "transition",
+   "lines": [],
+   "need": 345004834734.7725,
+   "row": 7,
+   "column": 12,
+   "stat": "global",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 345005,
+   "best": 0,
+   "lore": {
+    "discovery": "1996 · Hofmann, GSI",
+    "fact": "Named after Copernicus, on his 537th birthday.",
+    "reaction": "²⁰⁸Pb + ⁷⁰Zn → ²⁷⁷Cn + n"
+   }
+  },
+  {
+   "z": 113,
+   "symbol": "Nh",
+   "name": "Nihonium",
+   "family": "post",
+   "lines": [],
+   "need": 517507252102.15875,
+   "row": 7,
+   "column": 13,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 517508,
+   "best": 0,
+   "lore": {
+    "discovery": "2004 · Morita, RIKEN",
+    "fact": "The first element found in Asia, named after Japan, Nihon.",
+    "reaction": "²⁰⁹Bi + ⁷⁰Zn → ²⁷⁸Nh + n"
+   }
+  },
+  {
+   "z": 114,
+   "symbol": "Fl",
+   "name": "Flerovium",
+   "family": "post",
+   "lines": [],
+   "need": 776260878153.238,
+   "row": 7,
+   "column": 14,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 776261,
+   "best": 0,
+   "lore": {
+    "discovery": "1999 · Oganessian, Dubna",
+    "fact": "Named after the Flerov Laboratory in Dubna.",
+    "reaction": "²⁴⁴Pu + ⁴⁸Ca → ²⁸⁹Fl + 3n"
+   }
+  },
+  {
+   "z": 115,
+   "symbol": "Mc",
+   "name": "Moscovium",
+   "family": "post",
+   "lines": [],
+   "need": 1164391317229.8572,
+   "row": 7,
+   "column": 15,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 1164392,
+   "best": 0,
+   "lore": {
+    "discovery": "2003 · Oganessian, Dubna",
+    "fact": "Named after the Moscow region.",
+    "reaction": "²⁴³Am + ⁴⁸Ca → ²⁸⁸Mc + 3n"
+   }
+  },
+  {
+   "z": 116,
+   "symbol": "Lv",
+   "name": "Livermorium",
+   "family": "post",
+   "lines": [],
+   "need": 1746586975844.7856,
+   "row": 7,
+   "column": 16,
+   "stat": "proton_gain",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 1746587,
+   "best": 0,
+   "lore": {
+    "discovery": "2000 · Oganessian, Dubna",
+    "fact": "Named after Livermore, the American lab that worked with Dubna on it.",
+    "reaction": "²⁴⁸Cm + ⁴⁸Ca → ²⁹³Lv + 3n"
+   }
+  },
+  {
+   "z": 117,
+   "symbol": "Ts",
+   "name": "Tennessine",
+   "family": "halogen",
+   "lines": [],
+   "need": 2619880463767.1787,
+   "row": 7,
+   "column": 17,
+   "stat": "power_up_multiplier",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 2619881,
+   "best": 0,
+   "lore": {
+    "discovery": "2010 · Oganessian, Dubna",
+    "fact": "Its berkelium target was made in a reactor in Tennessee.",
+    "reaction": "²⁴⁹Bk + ⁴⁸Ca → ²⁹⁴Ts + 3n"
+   }
+  },
+  {
+   "z": 118,
+   "symbol": "Og",
+   "name": "Oganesson",
+   "family": "noble",
+   "lines": [],
+   "need": 3929820695650.7676,
+   "row": 7,
+   "column": 18,
+   "stat": "excited_photon_chance",
+   "light": {
+    "blue": 0,
+    "green": 0,
+    "red": 0
+   },
+   "decay": 3929821,
+   "best": 0,
+   "lore": {
+    "discovery": "2002 · Oganessian, Dubna",
+    "fact": "Only a handful of atoms have ever been made.",
+    "reaction": "²⁴⁹Cf + ⁴⁸Ca → ²⁹⁴Og + 3n"
+   }
+  }
+ ],
+ "families": {
+  "actinide": {
+   "color": "#e8a87c",
+   "name": "Actinides",
+   "stat": "stability_capacity",
+   "step": 2
+  },
+  "alkali": {
+   "color": "#ff6b6b",
+   "name": "Alkali metals",
+   "stat": "click",
+   "step": 2
+  },
+  "alkaline": {
+   "color": "#ffa94d",
+   "name": "Alkaline earths",
+   "stat": "generator",
+   "step": 2
+  },
+  "halogen": {
+   "color": "#f06595",
+   "name": "Halogens",
+   "stat": "power_up_multiplier",
+   "step": 2
+  },
+  "lanthanide": {
+   "color": "#66d9e8",
+   "name": "Lanthanides",
+   "stat": "blue_light_gain",
+   "step": 2
+  },
+  "metalloid": {
+   "color": "#a9e34b",
+   "name": "Metalloids",
+   "stat": "electron_gain",
+   "step": 2
+  },
+  "noble": {
+   "color": "#9775fa",
+   "name": "Noble gases",
+   "stat": "excited_photon_chance",
+   "step": 2
+  },
+  "nonmetal": {
+   "color": "#ffd43b",
+   "name": "Nonmetals",
+   "stat": "xp_gain",
+   "step": 2
+  },
+  "post": {
+   "color": "#38d9a9",
+   "name": "Post-transition",
+   "stat": "proton_gain",
+   "step": 2
+  },
+  "transition": {
+   "color": "#4dabf7",
+   "name": "Transition metals",
+   "stat": "global",
+   "step": 1
+  }
+ },
+ "generatorElements": {
+  "crystal": [
+   4,
+   5,
+   6,
+   13,
+   14,
+   20
+  ],
+  "microorganism": [
+   6,
+   7,
+   8,
+   15,
+   16,
+   12
+  ],
+  "molecule": [
+   1,
+   7,
+   8,
+   9,
+   16,
+   17
+  ],
+  "nanostructure": [
+   22,
+   30,
+   31,
+   32,
+   47,
+   48
+  ],
+  "neutronStar": [
+   38,
+   63,
+   78,
+   79,
+   90,
+   92
+  ],
+  "planet": [
+   8,
+   12,
+   14,
+   16,
+   26,
+   28
+  ],
+  "rock": [
+   12,
+   13,
+   14,
+   20,
+   26,
+   28
+  ],
+  "star": [
+   1,
+   2,
+   6,
+   7,
+   8,
+   10
+  ]
+ },
+ "sites": {
+  "accelerator": {
+   "blurb": "Particle accelerators fuse a beam and a target into superheavy elements, a few atoms at a time.",
+   "color": "#8a93a6",
+   "gate": "Identify fermium",
+   "glyph": "⊕",
+   "name": "Accelerator",
+   "opensWith": "Fm",
+   "short": "Accelerator"
+  },
+  "bigbang": {
+   "blurb": "The first minutes of the universe made hydrogen, helium and a trace of lithium.",
+   "color": "#9db8ff",
+   "gate": "Given",
+   "glyph": "☀",
+   "name": "Big Bang",
+   "short": "Big Bang"
+  },
+  "cosmic": {
+   "blurb": "Fast nuclei from space chip carbon, nitrogen and oxygen into lighter beryllium and boron.",
+   "color": "#6ff0c4",
+   "gate": "Find the cosmic rays",
+   "glyph": "⇶",
+   "name": "Cosmic rays",
+   "object": "cosmic_rays",
+   "short": "Cosmic rays"
+  },
+  "decay": {
+   "blurb": "Uranium and thorium decay through a chain of short-lived radioactive elements.",
+   "color": "#c6f36b",
+   "gate": "Identify uranium and thorium",
+   "glyph": "☢",
+   "name": "Radioactive decay",
+   "opensWith": "U Th",
+   "short": "Decay"
+  },
+  "lowmass": {
+   "blurb": "Stars like the Sun swell into red giants and slowly build heavier elements by catching neutrons.",
+   "color": "#ffb36b",
+   "gate": "Discover Mira",
+   "glyph": "⬤",
+   "name": "Dying low-mass stars",
+   "object": "mira",
+   "short": "Red giants"
+  },
+  "massive": {
+   "blurb": "Stars over eight times the Sun end as supernovae that forge and scatter everything up to iron and beyond.",
+   "color": "#ff6b8b",
+   "gate": "Discover the Crab Nebula",
+   "glyph": "✸",
+   "name": "Exploding massive stars",
+   "object": "crab_nebula",
+   "short": "Supernovae"
+  },
+  "neutron": {
+   "blurb": "Two neutron stars colliding throw out gold, platinum and the heaviest elements in a flash of rapid neutron capture.",
+   "color": "#b98aff",
+   "gate": "Detect the GW170817 kilonova",
+   "glyph": "✺",
+   "name": "Merging neutron stars",
+   "object": "kilonova",
+   "short": "Kilonova"
+  },
+  "reactor": {
+   "blurb": "Your reactor bombards uranium into elements nature barely leaves on Earth.",
+   "color": "#8a93a6",
+   "gate": "Identify uranium",
+   "glyph": "⚛",
+   "name": "Reactor",
+   "opensWith": "U",
+   "short": "Reactor"
+  },
+  "whitedwarf": {
+   "blurb": "A white dwarf that grows too heavy detonates, making most of the iron in the universe.",
+   "color": "#e6ecff",
+   "gate": "Discover Tycho's Supernova",
+   "glyph": "◎",
+   "name": "Exploding white dwarfs",
+   "object": "tycho",
+   "short": "White dwarfs"
+  }
+ },
+ "siteIds": [
+  "accelerator",
+  "bigbang",
+  "cosmic",
+  "decay",
+  "lowmass",
+  "massive",
+  "neutron",
+  "reactor",
+  "whitedwarf"
+ ],
+ "chains": {
+  "accelerator": {
+   "seeds": {
+    "101": {
+     "needs": [
+      2,
+      99
+     ],
+     "why": "A helium beam on a einsteinium target."
+    },
+    "102": {
+     "needs": [
+      10,
+      92
+     ],
+     "why": "A neon beam on a uranium target."
+    },
+    "103": {
+     "needs": [
+      5,
+      98
+     ],
+     "why": "A boron beam on a californium target."
+    },
+    "104": {
+     "needs": [
+      6,
+      98
+     ],
+     "why": "A carbon beam on a californium target."
+    },
+    "105": {
+     "needs": [
+      7,
+      98
+     ],
+     "why": "A nitrogen beam on a californium target."
+    },
+    "106": {
+     "needs": [
+      8,
+      98
+     ],
+     "why": "A oxygen beam on a californium target."
+    },
+    "107": {
+     "needs": [
+      24,
+      83
+     ],
+     "why": "A chromium beam on a bismuth target."
+    },
+    "108": {
+     "needs": [
+      26,
+      82
+     ],
+     "why": "A iron beam on a lead target."
+    },
+    "109": {
+     "needs": [
+      26,
+      83
+     ],
+     "why": "A iron beam on a bismuth target."
+    },
+    "110": {
+     "needs": [
+      28,
+      82
+     ],
+     "why": "A nickel beam on a lead target."
+    },
+    "111": {
+     "needs": [
+      28,
+      83
+     ],
+     "why": "A nickel beam on a bismuth target."
+    },
+    "112": {
+     "needs": [
+      30,
+      82
+     ],
+     "why": "A zinc beam on a lead target."
+    },
+    "113": {
+     "needs": [
+      30,
+      83
+     ],
+     "why": "A zinc beam on a bismuth target."
+    },
+    "114": {
+     "needs": [
+      20,
+      94
+     ],
+     "why": "A calcium beam on a plutonium target."
+    },
+    "115": {
+     "needs": [
+      20,
+      95
+     ],
+     "why": "A calcium beam on a americium target."
+    },
+    "116": {
+     "needs": [
+      20,
+      96
+     ],
+     "why": "A calcium beam on a curium target."
+    },
+    "117": {
+     "needs": [
+      20,
+      97
+     ],
+     "why": "A calcium beam on a berkelium target."
+    },
+    "118": {
+     "needs": [
+      20,
+      98
+     ],
+     "why": "A calcium beam on a californium target."
+    }
+   },
+   "steps": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118
+   ]
+  },
+  "bigbang": {
+   "seeds": {
+    "3": {
+     "needs": [],
+     "object": "cmb",
+     "why": "The Big Bang's lithium shows in the oldest light there is."
+    }
+   },
+   "steps": [
+    1,
+    2,
+    3
+   ]
+  },
+  "cosmic": {
+   "seeds": {
+    "4": {
+     "needs": [
+      6,
+      7,
+      8
+     ],
+     "why": "Cosmic rays chip it off carbon, nitrogen and oxygen."
+    }
+   },
+   "steps": [
+    4,
+    5
+   ]
+  },
+  "decay": {
+   "seeds": {
+    "84": {
+     "needs": [
+      92,
+      90
+     ],
+     "why": "These are born from uranium and thorium decaying."
+    }
+   },
+   "steps": [
+    84,
+    85,
+    86,
+    87,
+    88,
+    89,
+    91
+   ]
+  },
+  "lowmass": {
+   "seeds": {
+    "6": {
+     "needs": [
+      2
+     ],
+     "why": "A red giant fuses helium into carbon."
+    },
+    "38": {
+     "needs": [
+      26
+     ],
+     "why": "Slow neutron capture builds on iron seeds."
+    }
+   },
+   "steps": [
+    6,
+    7,
+    38,
+    39,
+    40,
+    41,
+    42,
+    48,
+    50,
+    52,
+    56,
+    57,
+    58,
+    60,
+    72,
+    74,
+    80,
+    81,
+    82,
+    83
+   ]
+  },
+  "massive": {
+   "seeds": {
+    "8": {
+     "needs": [
+      2
+     ],
+     "why": "A massive star fuses helium into oxygen."
+    }
+   },
+   "steps": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37
+   ]
+  },
+  "neutron": {
+   "seeds": {
+    "44": {
+     "needs": [
+      26
+     ],
+     "why": "Rapid neutron capture builds on iron seeds."
+    }
+   },
+   "steps": [
+    44,
+    45,
+    46,
+    47,
+    49,
+    51,
+    53,
+    54,
+    55,
+    59,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79,
+    90,
+    92
+   ]
+  },
+  "reactor": {
+   "seeds": {
+    "43": {
+     "needs": [
+      92
+     ],
+     "why": "The reactor splits and bombards uranium."
+    }
+   },
+   "steps": [
+    43,
+    61,
+    93,
+    94,
+    95,
+    96,
+    97,
+    98,
+    99,
+    100
+   ]
+  },
+  "whitedwarf": {
+   "seeds": {
+    "22": {
+     "needs": [
+      6,
+      8
+     ],
+     "why": "A white dwarf is the carbon and oxygen core a star leaves behind."
+    }
+   },
+   "steps": [
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ]
+  }
+ },
+ "baseRates": {
+  "accelerator": 4548403.582929129,
+  "bigbang": 3.660043588157847,
+  "cosmic": 20.48737220274794,
+  "decay": 80.05620492422936,
+  "lowmass": 40.13157991348746,
+  "massive": 8.779833044319254,
+  "neutron": 120.08430738634405,
+  "reactor": 3077.629456100794,
+  "whitedwarf": 2.0113435517932596
+ },
+ "quests": [
+  {
+   "id": "atoms_earned",
+   "metric": "atomsEarned",
+   "floor": 2000,
+   "reward": 1,
+   "desc": "Earn 123 atoms today.",
+   "hasTarget": true,
+   "hasAvail": false
+  },
+  {
+   "id": "buildings_purchased",
+   "metric": "generatorsPurchased",
+   "floor": 15,
+   "reward": 1,
+   "desc": "Purchase 123 generators today.",
+   "hasTarget": false,
+   "hasAvail": false
+  },
+  {
+   "id": "chromatic_breaks",
+   "metric": "chromaticBreaks",
+   "floor": 20,
+   "reward": 1,
+   "desc": "Break 123 colored photons today.",
+   "hasTarget": false,
+   "hasAvail": true
+  },
+  {
+   "id": "chromatic_each_color",
+   "metric": "chromaticColorBreaks",
+   "floor": 20,
+   "reward": 1,
+   "desc": "Break 123 Red, Green and Blue photons each today.",
+   "hasTarget": true,
+   "hasAvail": true
+  },
+  {
+   "id": "clicks_100",
+   "metric": "clicks",
+   "floor": 500,
+   "reward": 1,
+   "desc": "Click 123 times today.",
+   "hasTarget": false,
+   "hasAvail": false
+  },
+  {
+   "id": "clicks_250",
+   "metric": "clicks",
+   "floor": 1000,
+   "reward": 1,
+   "desc": "Click 123 times today.",
+   "hasTarget": false,
+   "hasAvail": false
+  },
+  {
+   "id": "power_ups_collected",
+   "metric": "powerUpsCollected",
+   "floor": 3,
+   "reward": 1,
+   "desc": "Collect 123 power-ups today.",
+   "hasTarget": false,
+   "hasAvail": false
+  },
+  {
+   "id": "achievements_ten",
+   "metric": "achievementsUnlocked",
+   "floor": 10,
+   "reward": 1,
+   "desc": "Unlock 123 achievements today.",
+   "hasTarget": false,
+   "hasAvail": true
+  },
+  {
+   "id": "electronize_three_times",
+   "metric": "electronizes",
+   "floor": 3,
+   "reward": 1,
+   "desc": "Electronize 123 times today.",
+   "hasTarget": false,
+   "hasAvail": true
+  },
+  {
+   "id": "fuel_injected",
+   "metric": "fuelInjected",
+   "floor": 1,
+   "reward": 1,
+   "desc": "Inject 123 u of fuel into the reactor today.",
+   "hasTarget": true,
+   "hasAvail": true
+  },
+  {
+   "id": "higgs_bosons_collected",
+   "metric": "higgsBosonsCollected",
+   "floor": 5,
+   "reward": 1,
+   "desc": "Collect 123 Higgs Bosons today.",
+   "hasTarget": false,
+   "hasAvail": true
+  },
+  {
+   "id": "complete_other_daily_quests",
+   "metric": "otherDailyQuestsCompleted",
+   "floor": 2,
+   "reward": 1,
+   "desc": "Complete the other 2 daily quests.",
+   "hasTarget": false,
+   "hasAvail": true
+  },
+  {
+   "id": "protonise_once",
+   "metric": "protonises",
+   "floor": 1,
+   "reward": 1,
+   "desc": "Protonize at least once today.",
+   "hasTarget": false,
+   "hasAvail": false
+  },
+  {
+   "id": "upgrades_purchased",
+   "metric": "upgradesPurchased",
+   "floor": 8,
+   "reward": 1,
+   "desc": "Purchase 123 upgrades today.",
+   "hasTarget": false,
+   "hasAvail": false
+  },
+  {
+   "id": "starlight_earned",
+   "metric": "starlightEarned",
+   "floor": 1000,
+   "reward": 1,
+   "desc": "Gather 123 Starlight today.",
+   "hasTarget": true,
+   "hasAvail": true
+  },
+  {
+   "id": "cosmos_studies",
+   "metric": "cosmosStudies",
+   "floor": 3,
+   "reward": 1,
+   "desc": "Study 123 levels of Cosmos objects today.",
+   "hasTarget": true,
+   "hasAvail": true
+  }
+ ],
+ "shop": [
+  {
+   "id": "convenience_third_daily_quest",
+   "name": "Third Daily Quest",
+   "description": "Adds a third daily quest while owned.",
+   "cost": 100,
+   "type": "convenience",
+   "theme": null,
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "boost_click_power",
+   "name": "Heavy Click Boost",
+   "description": "Doubles click power while owned.",
+   "cost": 60,
+   "type": "boost",
+   "theme": null,
+   "banner": null,
+   "effects": [
+    {
+     "kind": "mul",
+     "stat": "click",
+     "target": null,
+     "amount": 2
+    },
+    {
+     "kind": "mul",
+     "stat": "click_aps",
+     "target": null,
+     "amount": 2
+    }
+   ]
+  },
+  {
+   "id": "boost_global_production",
+   "name": "Global Production Boost",
+   "description": "Increases all production by 10% while owned.",
+   "cost": 120,
+   "type": "boost",
+   "theme": null,
+   "banner": null,
+   "effects": [
+    {
+     "kind": "mul",
+     "stat": "global",
+     "target": null,
+     "amount": 1.1
+    }
+   ]
+  },
+  {
+   "id": "boost_xp_gain",
+   "name": "Experience Boost",
+   "description": "Increases XP gain by 25% while owned.",
+   "cost": 50,
+   "type": "boost",
+   "theme": null,
+   "banner": null,
+   "effects": [
+    {
+     "kind": "mul",
+     "stat": "xp_gain",
+     "target": null,
+     "amount": 1.25
+    }
+   ]
+  },
+  {
+   "id": "convenience_auto_buy_speed",
+   "name": "Faster Auto-Buyers",
+   "description": "Increases auto-buyer speed by 20% while owned.",
+   "cost": 80,
+   "type": "convenience",
+   "theme": null,
+   "banner": null,
+   "effects": [
+    {
+     "kind": "mul",
+     "stat": "auto_speed",
+     "target": null,
+     "amount": 1.2
+    }
+   ]
+  },
+  {
+   "id": "convenience_power_up_duration",
+   "name": "Extended Power-ups",
+   "description": "Increases power-up duration by 20% while owned.",
+   "cost": 70,
+   "type": "convenience",
+   "theme": null,
+   "banner": null,
+   "effects": [
+    {
+     "kind": "mul",
+     "stat": "power_up_duration",
+     "target": null,
+     "amount": 1.2
+    }
+   ]
+  },
+  {
+   "id": "convenience_keep_currency_boosts",
+   "name": "Lasting Currency Boosts",
+   "description": "Keeps your Currency Boosts through Protonize and Electronize.",
+   "cost": 60,
+   "type": "convenience",
+   "theme": null,
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_atoms_amethyst",
+   "name": "Amethyst",
+   "description": "Recolors the Atoms Realm with a violet accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#8b5cf6",
+    "accentSecondary": "#c4b5fd",
+    "background": "radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.14) 0%, rgba(139, 92, 246, 0.06) 30%, transparent 60%), radial-gradient(circle at 95% 90%, rgba(196, 181, 253, 0.12) 0%, rgba(196, 181, 253, 0.05) 25%, transparent 50%)",
+    "realmId": "atoms"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_atoms_ember",
+   "name": "Ember",
+   "description": "Recolors the Atoms Realm with a warm ember accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#ff7849",
+    "accentSecondary": "#ffb347",
+    "background": "radial-gradient(circle at 10% 20%, rgba(255, 120, 73, 0.14) 0%, rgba(255, 120, 73, 0.06) 30%, transparent 60%), radial-gradient(circle at 95% 90%, rgba(255, 179, 71, 0.12) 0%, rgba(255, 179, 71, 0.05) 25%, transparent 50%)",
+    "realmId": "atoms"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_atoms_emerald",
+   "name": "Emerald",
+   "description": "Recolors the Atoms Realm with a stable emerald accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#3ddc84",
+    "accentSecondary": "#1fae63",
+    "background": "radial-gradient(circle at 10% 20%, rgba(61, 220, 132, 0.14) 0%, rgba(61, 220, 132, 0.06) 30%, transparent 60%), radial-gradient(circle at 95% 90%, rgba(31, 174, 99, 0.12) 0%, rgba(31, 174, 99, 0.05) 25%, transparent 50%)",
+    "realmId": "atoms"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_atoms_frost",
+   "name": "Frost",
+   "description": "Recolors the Atoms Realm with an icy frost accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#67e8f9",
+    "accentSecondary": "#a5f3fc",
+    "background": "radial-gradient(circle at 10% 20%, rgba(103, 232, 249, 0.14) 0%, rgba(103, 232, 249, 0.06) 30%, transparent 60%), radial-gradient(circle at 95% 90%, rgba(165, 243, 252, 0.12) 0%, rgba(165, 243, 252, 0.05) 25%, transparent 50%)",
+    "realmId": "atoms"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_photons_gold",
+   "name": "Golden Photon",
+   "description": "Recolors the Photon Realm with a golden accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#fbbf24",
+    "accentSecondary": "#f59e0b",
+    "background": "linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, rgba(15, 15, 15, 0.1) 50%, rgba(245, 158, 11, 0.1) 100%)",
+    "realmId": "photons"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_photons_crimson",
+   "name": "Crimson Flare",
+   "description": "Recolors the Photon Realm with a crimson accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#ff4d6d",
+    "accentSecondary": "#c81d4f",
+    "background": "linear-gradient(135deg, rgba(255, 77, 109, 0.1) 0%, rgba(15, 15, 15, 0.1) 50%, rgba(200, 29, 79, 0.1) 100%)",
+    "realmId": "photons"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_photons_teal",
+   "name": "Teal Drift",
+   "description": "Recolors the Photon Realm with a teal accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#2dd4bf",
+    "accentSecondary": "#14b8a6",
+    "background": "linear-gradient(135deg, rgba(45, 212, 191, 0.1) 0%, rgba(15, 15, 15, 0.1) 50%, rgba(20, 184, 166, 0.1) 100%)",
+    "realmId": "photons"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_photons_silver",
+   "name": "Silver Halo",
+   "description": "Recolors the Photon Realm with a silver accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#e2e8f0",
+    "accentSecondary": "#94a3b8",
+    "background": "linear-gradient(135deg, rgba(226, 232, 240, 0.1) 0%, rgba(15, 15, 15, 0.1) 50%, rgba(148, 163, 184, 0.1) 100%)",
+    "realmId": "photons"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_photons_prism",
+   "name": "Prism",
+   "description": "Splits the Photon Realm into Red, Green and Blue light.",
+   "cost": 40,
+   "type": "theme",
+   "theme": {
+    "accent": "#7dd3fc",
+    "accentSecondary": "#f472b6",
+    "background": "radial-gradient(circle at 15% 20%, rgba(255, 77, 94, 0.12) 0%, transparent 45%), radial-gradient(circle at 85% 30%, rgba(46, 230, 160, 0.1) 0%, transparent 45%), radial-gradient(circle at 50% 90%, rgba(77, 141, 255, 0.12) 0%, transparent 50%)",
+    "realmId": "photons"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_radiation_cherenkov",
+   "name": "Cherenkov Blue",
+   "description": "Recolors the Radiation Realm with the blue glow of Cherenkov radiation.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#38bdf8",
+    "accentSecondary": "#0ea5e9",
+    "background": "radial-gradient(circle at 30% 30%, rgba(56, 189, 248, 0.15) 0%, transparent 50%), radial-gradient(circle at 70% 70%, rgba(14, 165, 233, 0.1) 0%, transparent 40%)",
+    "realmId": "radiation"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_radiation_amber",
+   "name": "Amber Core",
+   "description": "Recolors the Radiation Realm with an amber accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#f59e0b",
+    "accentSecondary": "#d97706",
+    "background": "radial-gradient(circle at 30% 30%, rgba(245, 158, 11, 0.15) 0%, transparent 50%), radial-gradient(circle at 70% 70%, rgba(217, 119, 6, 0.1) 0%, transparent 40%)",
+    "realmId": "radiation"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_radiation_crimson",
+   "name": "Crimson Core",
+   "description": "Recolors the Radiation Realm with a crimson accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#ef4444",
+    "accentSecondary": "#b91c1c",
+    "background": "radial-gradient(circle at 30% 30%, rgba(239, 68, 68, 0.15) 0%, transparent 50%), radial-gradient(circle at 70% 70%, rgba(185, 28, 28, 0.1) 0%, transparent 40%)",
+    "realmId": "radiation"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "theme_radiation_violet",
+   "name": "Violet Core",
+   "description": "Recolors the Radiation Realm with a violet accent.",
+   "cost": 25,
+   "type": "theme",
+   "theme": {
+    "accent": "#a78bfa",
+    "accentSecondary": "#7c3aed",
+    "background": "radial-gradient(circle at 30% 30%, rgba(167, 139, 250, 0.15) 0%, transparent 50%), radial-gradient(circle at 70% 70%, rgba(124, 58, 237, 0.1) 0%, transparent 40%)",
+    "realmId": "radiation"
+   },
+   "banner": null,
+   "effects": []
+  },
+  {
+   "id": "banner_up",
+   "name": "Up Quark",
+   "description": "A light, energetic banner for the Up quark.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#0c4a6e",
+     "#082f49",
+     "#07111f"
+    ],
+    "pattern": "rays"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_down",
+   "name": "Down Quark",
+   "description": "An earthy banner for the Down quark.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#713f12",
+     "#3f2d16",
+     "#17120c"
+    ],
+    "pattern": "cells"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_charm",
+   "name": "Charm Quark",
+   "description": "A vivid banner for the Charm quark.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#831843",
+     "#4a1232",
+     "#160b14"
+    ],
+    "pattern": "waves"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_strange",
+   "name": "Strange Quark",
+   "description": "A mysterious banner for the Strange quark.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#4c1d95",
+     "#25134f",
+     "#0d0a18"
+    ],
+    "pattern": "constellation"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_top",
+   "name": "Top Quark",
+   "description": "A heavyweight golden banner for the Top quark.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#854d0e",
+     "#422006",
+     "#130f08"
+    ],
+    "pattern": "chevrons"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_bottom",
+   "name": "Bottom Quark",
+   "description": "A deep maroon banner for the Bottom quark.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#5f1418",
+     "#2a0b0d",
+     "#0b0708"
+    ],
+    "pattern": "hazard"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_gluon",
+   "name": "Gluon",
+   "description": "A color-charge banner carrying red, green and blue like a gluon.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#5b1822",
+     "#123f2c",
+     "#152b52"
+    ],
+    "pattern": "lattice"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_boson",
+   "name": "Higgs Boson",
+   "description": "A prestigious white-and-gold banner for the Higgs Boson.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#4b5563",
+     "#292524",
+     "#6b4f18"
+    ],
+    "pattern": "rings"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_neutrino",
+   "name": "Neutrino",
+   "description": "A pale, ghostly banner for the elusive Neutrino.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#164e63",
+     "#19364d",
+     "#09131a"
+    ],
+    "pattern": "aurora"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_hadron",
+   "name": "Hadron Jet",
+   "description": "A dark, composite banner for a Hadron jet.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#292524",
+     "#7c2d12",
+     "#11100f"
+    ],
+    "pattern": "stripes"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_atom",
+   "name": "Atom",
+   "description": "A blue banner tracing the electron shells of a whole atom.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#1d4ed8",
+     "#132a5e",
+     "#080c18"
+    ],
+    "pattern": "orbitals"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_proton",
+   "name": "Proton",
+   "description": "A golden banner showing the three quarks bound inside a proton.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#a16207",
+     "#533a06",
+     "#141005"
+    ],
+    "pattern": "nucleus"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_electron",
+   "name": "Electron",
+   "description": "A green banner made of the probability cloud of an electron.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#166534",
+     "#0b3320",
+     "#06120c"
+    ],
+    "pattern": "cloud"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_photon",
+   "name": "Photon",
+   "description": "A violet banner carrying a photon travelling as a wave.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#7e22ce",
+     "#3f1470",
+     "#0d0818"
+    ],
+    "pattern": "beam"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_red_light",
+   "name": "Red Light",
+   "description": "A red banner glowing like the Light of a tough Red photon.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#b4232f",
+     "#5a1219",
+     "#14070a"
+    ],
+    "pattern": "facets"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_green_light",
+   "name": "Green Light",
+   "description": "A green banner weaving like a darting Green photon.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#0f8a5f",
+     "#08452f",
+     "#04140e"
+    ],
+    "pattern": "weave"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_blue_light",
+   "name": "Blue Light",
+   "description": "A blue banner rippling like a Blue photon splitting in two.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#1f4fb8",
+     "#11285c",
+     "#070c1a"
+    ],
+    "pattern": "split"
+   },
+   "effects": []
+  },
+  {
+   "id": "banner_cosmos",
+   "name": "Cosmos",
+   "description": "A deep-space banner crossed by the Milky Way, with a distant Sun and a ringed planet.",
+   "cost": 40,
+   "type": "banner",
+   "theme": null,
+   "banner": {
+    "gradient": [
+     "#3a3447",
+     "#17151f",
+     "#05070f"
+    ],
+    "pattern": "galaxy"
+   },
+   "effects": []
+  }
+ ],
+ "achievementGroups": [
+  {
+   "name": "Molecule",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "1_molecule",
+     "name": "One Molecule",
+     "description": "Buy your first Molecule"
+    },
+    {
+     "id": "10_molecule",
+     "name": "Ten Molecule",
+     "description": "Own 10 Molecule generators"
+    },
+    {
+     "id": "50_molecule",
+     "name": "Fifty Molecule",
+     "description": "Own 50 Molecule generators"
+    },
+    {
+     "id": "100_molecule",
+     "name": "Hundred Molecule",
+     "description": "Own 100 Molecule generators"
+    },
+    {
+     "id": "250_molecule",
+     "name": "Two hundred fifty Molecule",
+     "description": "Own 250 Molecule generators"
+    },
+    {
+     "id": "500_molecule",
+     "name": "Five hundred Molecule",
+     "description": "Own 500 Molecule generators"
+    },
+    {
+     "id": "750_molecule",
+     "name": "Seven hundred fifty Molecule",
+     "description": "Own 750 Molecule generators"
+    },
+    {
+     "id": "1000_molecule",
+     "name": "One thousand Molecule",
+     "description": "Own 1000 Molecule generators"
+    },
+    {
+     "id": "1500_molecule",
+     "name": "Fifteen hundred Molecule",
+     "description": "Own 1500 Molecule generators"
+    }
+   ]
+  },
+  {
+   "name": "Crystal",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "1_crystal",
+     "name": "One Crystal",
+     "description": "Buy your first Crystal"
+    },
+    {
+     "id": "10_crystal",
+     "name": "Ten Crystal",
+     "description": "Own 10 Crystal generators"
+    },
+    {
+     "id": "50_crystal",
+     "name": "Fifty Crystal",
+     "description": "Own 50 Crystal generators"
+    },
+    {
+     "id": "100_crystal",
+     "name": "Hundred Crystal",
+     "description": "Own 100 Crystal generators"
+    },
+    {
+     "id": "250_crystal",
+     "name": "Two hundred fifty Crystal",
+     "description": "Own 250 Crystal generators"
+    },
+    {
+     "id": "500_crystal",
+     "name": "Five hundred Crystal",
+     "description": "Own 500 Crystal generators"
+    },
+    {
+     "id": "750_crystal",
+     "name": "Seven hundred fifty Crystal",
+     "description": "Own 750 Crystal generators"
+    },
+    {
+     "id": "1000_crystal",
+     "name": "One thousand Crystal",
+     "description": "Own 1000 Crystal generators"
+    },
+    {
+     "id": "1500_crystal",
+     "name": "Fifteen hundred Crystal",
+     "description": "Own 1500 Crystal generators"
+    }
+   ]
+  },
+  {
+   "name": "Nanostructure",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "1_nanostructure",
+     "name": "One Nanostructure",
+     "description": "Buy your first Nanostructure"
+    },
+    {
+     "id": "10_nanostructure",
+     "name": "Ten Nanostructure",
+     "description": "Own 10 Nanostructure generators"
+    },
+    {
+     "id": "50_nanostructure",
+     "name": "Fifty Nanostructure",
+     "description": "Own 50 Nanostructure generators"
+    },
+    {
+     "id": "100_nanostructure",
+     "name": "Hundred Nanostructure",
+     "description": "Own 100 Nanostructure generators"
+    },
+    {
+     "id": "250_nanostructure",
+     "name": "Two hundred fifty Nanostructure",
+     "description": "Own 250 Nanostructure generators"
+    },
+    {
+     "id": "500_nanostructure",
+     "name": "Five hundred Nanostructure",
+     "description": "Own 500 Nanostructure generators"
+    },
+    {
+     "id": "750_nanostructure",
+     "name": "Seven hundred fifty Nanostructure",
+     "description": "Own 750 Nanostructure generators"
+    },
+    {
+     "id": "1000_nanostructure",
+     "name": "One thousand Nanostructure",
+     "description": "Own 1000 Nanostructure generators"
+    },
+    {
+     "id": "1500_nanostructure",
+     "name": "Fifteen hundred Nanostructure",
+     "description": "Own 1500 Nanostructure generators"
+    }
+   ]
+  },
+  {
+   "name": "Micro-organism",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "1_microorganism",
+     "name": "One Micro-organism",
+     "description": "Buy your first Micro-organism"
+    },
+    {
+     "id": "10_microorganism",
+     "name": "Ten Micro-organism",
+     "description": "Own 10 Micro-organism generators"
+    },
+    {
+     "id": "50_microorganism",
+     "name": "Fifty Micro-organism",
+     "description": "Own 50 Micro-organism generators"
+    },
+    {
+     "id": "100_microorganism",
+     "name": "Hundred Micro-organism",
+     "description": "Own 100 Micro-organism generators"
+    },
+    {
+     "id": "250_microorganism",
+     "name": "Two hundred fifty Micro-organism",
+     "description": "Own 250 Micro-organism generators"
+    },
+    {
+     "id": "500_microorganism",
+     "name": "Five hundred Micro-organism",
+     "description": "Own 500 Micro-organism generators"
+    },
+    {
+     "id": "750_microorganism",
+     "name": "Seven hundred fifty Micro-organism",
+     "description": "Own 750 Micro-organism generators"
+    },
+    {
+     "id": "1000_microorganism",
+     "name": "One thousand Micro-organism",
+     "description": "Own 1000 Micro-organism generators"
+    },
+    {
+     "id": "1500_microorganism",
+     "name": "Fifteen hundred Micro-organism",
+     "description": "Own 1500 Micro-organism generators"
+    }
+   ]
+  },
+  {
+   "name": "Rock",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "1_rock",
+     "name": "One Rock",
+     "description": "Buy your first Rock"
+    },
+    {
+     "id": "10_rock",
+     "name": "Ten Rock",
+     "description": "Own 10 Rock generators"
+    },
+    {
+     "id": "50_rock",
+     "name": "Fifty Rock",
+     "description": "Own 50 Rock generators"
+    },
+    {
+     "id": "100_rock",
+     "name": "Hundred Rock",
+     "description": "Own 100 Rock generators"
+    },
+    {
+     "id": "250_rock",
+     "name": "Two hundred fifty Rock",
+     "description": "Own 250 Rock generators"
+    },
+    {
+     "id": "500_rock",
+     "name": "Five hundred Rock",
+     "description": "Own 500 Rock generators"
+    },
+    {
+     "id": "750_rock",
+     "name": "Seven hundred fifty Rock",
+     "description": "Own 750 Rock generators"
+    },
+    {
+     "id": "1000_rock",
+     "name": "One thousand Rock",
+     "description": "Own 1000 Rock generators"
+    },
+    {
+     "id": "1500_rock",
+     "name": "Fifteen hundred Rock",
+     "description": "Own 1500 Rock generators"
+    }
+   ]
+  },
+  {
+   "name": "Planet",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "1_planet",
+     "name": "One Planet",
+     "description": "Buy your first Planet"
+    },
+    {
+     "id": "10_planet",
+     "name": "Ten Planet",
+     "description": "Own 10 Planet generators"
+    },
+    {
+     "id": "50_planet",
+     "name": "Fifty Planet",
+     "description": "Own 50 Planet generators"
+    },
+    {
+     "id": "100_planet",
+     "name": "Hundred Planet",
+     "description": "Own 100 Planet generators"
+    },
+    {
+     "id": "250_planet",
+     "name": "Two hundred fifty Planet",
+     "description": "Own 250 Planet generators"
+    },
+    {
+     "id": "500_planet",
+     "name": "Five hundred Planet",
+     "description": "Own 500 Planet generators"
+    },
+    {
+     "id": "750_planet",
+     "name": "Seven hundred fifty Planet",
+     "description": "Own 750 Planet generators"
+    },
+    {
+     "id": "1000_planet",
+     "name": "One thousand Planet",
+     "description": "Own 1000 Planet generators"
+    },
+    {
+     "id": "1500_planet",
+     "name": "Fifteen hundred Planet",
+     "description": "Own 1500 Planet generators"
+    }
+   ]
+  },
+  {
+   "name": "Star",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "1_star",
+     "name": "One Star",
+     "description": "Buy your first Star"
+    },
+    {
+     "id": "10_star",
+     "name": "Ten Star",
+     "description": "Own 10 Star generators"
+    },
+    {
+     "id": "50_star",
+     "name": "Fifty Star",
+     "description": "Own 50 Star generators"
+    },
+    {
+     "id": "100_star",
+     "name": "Hundred Star",
+     "description": "Own 100 Star generators"
+    },
+    {
+     "id": "250_star",
+     "name": "Two hundred fifty Star",
+     "description": "Own 250 Star generators"
+    },
+    {
+     "id": "500_star",
+     "name": "Five hundred Star",
+     "description": "Own 500 Star generators"
+    },
+    {
+     "id": "750_star",
+     "name": "Seven hundred fifty Star",
+     "description": "Own 750 Star generators"
+    },
+    {
+     "id": "1000_star",
+     "name": "One thousand Star",
+     "description": "Own 1000 Star generators"
+    },
+    {
+     "id": "1500_star",
+     "name": "Fifteen hundred Star",
+     "description": "Own 1500 Star generators"
+    }
+   ]
+  },
+  {
+   "name": "Neutron Star",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "1_neutronStar",
+     "name": "One Neutron Star",
+     "description": "Buy your first Neutron Star"
+    },
+    {
+     "id": "10_neutronStar",
+     "name": "Ten Neutron Star",
+     "description": "Own 10 Neutron Star generators"
+    },
+    {
+     "id": "50_neutronStar",
+     "name": "Fifty Neutron Star",
+     "description": "Own 50 Neutron Star generators"
+    },
+    {
+     "id": "100_neutronStar",
+     "name": "Hundred Neutron Star",
+     "description": "Own 100 Neutron Star generators"
+    },
+    {
+     "id": "250_neutronStar",
+     "name": "Two hundred fifty Neutron Star",
+     "description": "Own 250 Neutron Star generators"
+    },
+    {
+     "id": "500_neutronStar",
+     "name": "Five hundred Neutron Star",
+     "description": "Own 500 Neutron Star generators"
+    },
+    {
+     "id": "750_neutronStar",
+     "name": "Seven hundred fifty Neutron Star",
+     "description": "Own 750 Neutron Star generators"
+    },
+    {
+     "id": "1000_neutronStar",
+     "name": "One thousand Neutron Star",
+     "description": "Own 1000 Neutron Star generators"
+    },
+    {
+     "id": "1500_neutronStar",
+     "name": "Fifteen hundred Neutron Star",
+     "description": "Own 1500 Neutron Star generators"
+    }
+   ]
+  },
+  {
+   "name": "Black Hole",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "1_blackHole",
+     "name": "One Black Hole",
+     "description": "Buy your first Black Hole"
+    },
+    {
+     "id": "10_blackHole",
+     "name": "Ten Black Hole",
+     "description": "Own 10 Black Hole generators"
+    },
+    {
+     "id": "50_blackHole",
+     "name": "Fifty Black Hole",
+     "description": "Own 50 Black Hole generators"
+    },
+    {
+     "id": "100_blackHole",
+     "name": "Hundred Black Hole",
+     "description": "Own 100 Black Hole generators"
+    },
+    {
+     "id": "250_blackHole",
+     "name": "Two hundred fifty Black Hole",
+     "description": "Own 250 Black Hole generators"
+    },
+    {
+     "id": "500_blackHole",
+     "name": "Five hundred Black Hole",
+     "description": "Own 500 Black Hole generators"
+    },
+    {
+     "id": "750_blackHole",
+     "name": "Seven hundred fifty Black Hole",
+     "description": "Own 750 Black Hole generators"
+    },
+    {
+     "id": "1000_blackHole",
+     "name": "One thousand Black Hole",
+     "description": "Own 1000 Black Hole generators"
+    },
+    {
+     "id": "1500_blackHole",
+     "name": "Fifteen hundred Black Hole",
+     "description": "Own 1500 Black Hole generators"
+    }
+   ]
+  },
+  {
+   "name": "Generators Owned",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "total_50",
+     "name": "50 Generators",
+     "description": "Own a total of 50 generators"
+    },
+    {
+     "id": "total_100",
+     "name": "100 Generators",
+     "description": "Own a total of 100 generators"
+    },
+    {
+     "id": "total_250",
+     "name": "250 Generators",
+     "description": "Own a total of 250 generators"
+    },
+    {
+     "id": "total_500",
+     "name": "500 Generators",
+     "description": "Own a total of 500 generators"
+    },
+    {
+     "id": "total_1000",
+     "name": "1000 Generators",
+     "description": "Own a total of 1000 generators"
+    },
+    {
+     "id": "total_2000",
+     "name": "2000 Generators",
+     "description": "Own a total of 2000 generators"
+    },
+    {
+     "id": "total_3000",
+     "name": "3000 Generators",
+     "description": "Own a total of 3000 generators"
+    },
+    {
+     "id": "total_4000",
+     "name": "4000 Generators",
+     "description": "Own a total of 4000 generators"
+    },
+    {
+     "id": "total_5000",
+     "name": "5000 Generators",
+     "description": "Own a total of 5000 generators"
+    },
+    {
+     "id": "total_6000",
+     "name": "6000 Generators",
+     "description": "Own a total of 6000 generators"
+    },
+    {
+     "id": "total_8000",
+     "name": "8000 Generators",
+     "description": "Own a total of 8000 generators"
+    },
+    {
+     "id": "total_10000",
+     "name": "10000 Generators",
+     "description": "Own a total of 10000 generators"
+    }
+   ]
+  },
+  {
+   "name": "Generator Levels",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "buildings_levels_1",
+     "name": "Levels 1",
+     "description": "Have a total of 1 generator levels"
+    },
+    {
+     "id": "buildings_levels_5",
+     "name": "Levels 5",
+     "description": "Have a total of 5 generator levels"
+    },
+    {
+     "id": "buildings_levels_10",
+     "name": "Levels 10",
+     "description": "Have a total of 10 generator levels"
+    },
+    {
+     "id": "buildings_levels_20",
+     "name": "Levels 20",
+     "description": "Have a total of 20 generator levels"
+    },
+    {
+     "id": "buildings_levels_30",
+     "name": "Levels 30",
+     "description": "Have a total of 30 generator levels"
+    },
+    {
+     "id": "buildings_levels_50",
+     "name": "Levels 50",
+     "description": "Have a total of 50 generator levels"
+    },
+    {
+     "id": "buildings_levels_75",
+     "name": "Levels 75",
+     "description": "Have a total of 75 generator levels"
+    },
+    {
+     "id": "buildings_levels_100",
+     "name": "Levels 100",
+     "description": "Have a total of 100 generator levels"
+    },
+    {
+     "id": "buildings_levels_150",
+     "name": "Levels 150",
+     "description": "Have a total of 150 generator levels"
+    }
+   ]
+  },
+  {
+   "name": "Atoms per Second",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "aps_10",
+     "name": "10 Atoms per Second",
+     "description": "Produce 10 atoms per second"
+    },
+    {
+     "id": "aps_1.00k",
+     "name": "1.00K Atoms per Second",
+     "description": "Produce 1.00K atoms per second"
+    },
+    {
+     "id": "aps_10.00m",
+     "name": "10.00M Atoms per Second",
+     "description": "Produce 10.00M atoms per second"
+    },
+    {
+     "id": "aps_100.00b",
+     "name": "100.00B Atoms per Second",
+     "description": "Produce 100.00B atoms per second"
+    },
+    {
+     "id": "aps_1.00qa",
+     "name": "1.00Qa Atoms per Second",
+     "description": "Produce 1.00Qa atoms per second"
+    },
+    {
+     "id": "aps_10.00qi",
+     "name": "10.00Qi Atoms per Second",
+     "description": "Produce 10.00Qi atoms per second"
+    },
+    {
+     "id": "aps_10.00sp",
+     "name": "10.00Sp Atoms per Second",
+     "description": "Produce 10.00Sp atoms per second"
+    },
+    {
+     "id": "aps_1.00no",
+     "name": "1.00No Atoms per Second",
+     "description": "Produce 1.00No atoms per second"
+    },
+    {
+     "id": "aps_10.00ddc",
+     "name": "10.00DDc Atoms per Second",
+     "description": "Produce 10.00DDc atoms per second"
+    },
+    {
+     "id": "aps_100.00qidc",
+     "name": "100.00QiDc Atoms per Second",
+     "description": "Produce 100.00QiDc atoms per second"
+    },
+    {
+     "id": "aps_1.00nodc",
+     "name": "1.00NoDc Atoms per Second",
+     "description": "Produce 1.00NoDc atoms per second"
+    },
+    {
+     "id": "aps_1.00qavg",
+     "name": "1.00QaVg Atoms per Second",
+     "description": "Produce 1.00QaVg atoms per second"
+    },
+    {
+     "id": "aps_1.00novg",
+     "name": "1.00NoVg Atoms per Second",
+     "description": "Produce 1.00NoVg atoms per second"
+    }
+   ]
+  },
+  {
+   "name": "Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "clicks_1",
+     "name": "1 Clicks",
+     "description": "Click 1 times"
+    },
+    {
+     "id": "clicks_100",
+     "name": "100 Clicks",
+     "description": "Click 100 times"
+    },
+    {
+     "id": "clicks_500",
+     "name": "500 Clicks",
+     "description": "Click 500 times"
+    },
+    {
+     "id": "clicks_1000",
+     "name": "1.00K Clicks",
+     "description": "Click 1.00K times"
+    },
+    {
+     "id": "clicks_5000",
+     "name": "5.00K Clicks",
+     "description": "Click 5.00K times"
+    },
+    {
+     "id": "clicks_10000",
+     "name": "10.00K Clicks",
+     "description": "Click 10.00K times"
+    },
+    {
+     "id": "clicks_50000",
+     "name": "50.00K Clicks",
+     "description": "Click 50.00K times"
+    },
+    {
+     "id": "clicks_100000",
+     "name": "100.00K Clicks",
+     "description": "Click 100.00K times"
+    },
+    {
+     "id": "clicks_500000",
+     "name": "500.00K Clicks",
+     "description": "Click 500.00K times"
+    },
+    {
+     "id": "clicks_1000000",
+     "name": "1.00M Clicks",
+     "description": "Click 1.00M times"
+    },
+    {
+     "id": "clicks_5000000",
+     "name": "5.00M Clicks",
+     "description": "Click 5.00M times"
+    },
+    {
+     "id": "clicks_10000000",
+     "name": "10.00M Clicks",
+     "description": "Click 10.00M times"
+    },
+    {
+     "id": "clicks_50000000",
+     "name": "50.00M Clicks",
+     "description": "Click 50.00M times"
+    },
+    {
+     "id": "clicks_100000000",
+     "name": "100.00M Clicks",
+     "description": "Click 100.00M times"
+    }
+   ]
+  },
+  {
+   "name": "Player Level",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "levels_1",
+     "name": "Level 1",
+     "description": "Be at least 1 xp level"
+    },
+    {
+     "id": "levels_10",
+     "name": "Level 10",
+     "description": "Be at least 10 xp level"
+    },
+    {
+     "id": "levels_25",
+     "name": "Level 25",
+     "description": "Be at least 25 xp level"
+    },
+    {
+     "id": "levels_50",
+     "name": "Level 50",
+     "description": "Be at least 50 xp level"
+    },
+    {
+     "id": "levels_100",
+     "name": "Level 100",
+     "description": "Be at least 100 xp level"
+    },
+    {
+     "id": "levels_150",
+     "name": "Level 150",
+     "description": "Be at least 150 xp level"
+    },
+    {
+     "id": "levels_200",
+     "name": "Level 200",
+     "description": "Be at least 200 xp level"
+    },
+    {
+     "id": "levels_250",
+     "name": "Level 250",
+     "description": "Be at least 250 xp level"
+    },
+    {
+     "id": "levels_300",
+     "name": "Level 300",
+     "description": "Be at least 300 xp level"
+    },
+    {
+     "id": "levels_400",
+     "name": "Level 400",
+     "description": "Be at least 400 xp level"
+    },
+    {
+     "id": "levels_500",
+     "name": "Level 500",
+     "description": "Be at least 500 xp level"
+    },
+    {
+     "id": "levels_727",
+     "name": "Level 727",
+     "description": "Be at least 727 xp level"
+    },
+    {
+     "id": "levels_1000",
+     "name": "Level 1K",
+     "description": "Be at least 1K xp level"
+    }
+   ]
+  },
+  {
+   "name": "Protonizes",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "protonises_1",
+     "name": "1 Protonizes",
+     "description": "Protonize 1 times"
+    },
+    {
+     "id": "protonises_2",
+     "name": "2 Protonizes",
+     "description": "Protonize 2 times"
+    },
+    {
+     "id": "protonises_3",
+     "name": "3 Protonizes",
+     "description": "Protonize 3 times"
+    },
+    {
+     "id": "protonises_5",
+     "name": "5 Protonizes",
+     "description": "Protonize 5 times"
+    },
+    {
+     "id": "protonises_10",
+     "name": "10 Protonizes",
+     "description": "Protonize 10 times"
+    },
+    {
+     "id": "protonises_20",
+     "name": "20 Protonizes",
+     "description": "Protonize 20 times"
+    },
+    {
+     "id": "protonises_50",
+     "name": "50 Protonizes",
+     "description": "Protonize 50 times"
+    },
+    {
+     "id": "protonises_100",
+     "name": "100 Protonizes",
+     "description": "Protonize 100 times"
+    },
+    {
+     "id": "protonises_250",
+     "name": "250 Protonizes",
+     "description": "Protonize 250 times"
+    },
+    {
+     "id": "protonises_500",
+     "name": "500 Protonizes",
+     "description": "Protonize 500 times"
+    },
+    {
+     "id": "protonises_1000",
+     "name": "1000 Protonizes",
+     "description": "Protonize 1000 times"
+    }
+   ]
+  },
+  {
+   "name": "Electronizes",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "electronizes_1",
+     "name": "1 Electronizes",
+     "description": "Electronize 1 times"
+    },
+    {
+     "id": "electronizes_2",
+     "name": "2 Electronizes",
+     "description": "Electronize 2 times"
+    },
+    {
+     "id": "electronizes_3",
+     "name": "3 Electronizes",
+     "description": "Electronize 3 times"
+    },
+    {
+     "id": "electronizes_5",
+     "name": "5 Electronizes",
+     "description": "Electronize 5 times"
+    },
+    {
+     "id": "electronizes_10",
+     "name": "10 Electronizes",
+     "description": "Electronize 10 times"
+    },
+    {
+     "id": "electronizes_20",
+     "name": "20 Electronizes",
+     "description": "Electronize 20 times"
+    },
+    {
+     "id": "electronizes_50",
+     "name": "50 Electronizes",
+     "description": "Electronize 50 times"
+    },
+    {
+     "id": "electronizes_100",
+     "name": "100 Electronizes",
+     "description": "Electronize 100 times"
+    },
+    {
+     "id": "electronizes_250",
+     "name": "250 Electronizes",
+     "description": "Electronize 250 times"
+    },
+    {
+     "id": "electronizes_500",
+     "name": "500 Electronizes",
+     "description": "Electronize 500 times"
+    },
+    {
+     "id": "electronizes_1000",
+     "name": "1000 Electronizes",
+     "description": "Electronize 1000 times"
+    }
+   ]
+  },
+  {
+   "name": "Ionizes",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "ionizes_1",
+     "name": "1 Ionize",
+     "description": "Ionize 1 time"
+    },
+    {
+     "id": "ionizes_5",
+     "name": "5 Ionizes",
+     "description": "Ionize 5 times"
+    },
+    {
+     "id": "ionizes_10",
+     "name": "10 Ionizes",
+     "description": "Ionize 10 times"
+    },
+    {
+     "id": "ionizes_20",
+     "name": "20 Ionizes",
+     "description": "Ionize 20 times"
+    },
+    {
+     "id": "ionizes_30",
+     "name": "30 Ionizes",
+     "description": "Ionize 30 times"
+    },
+    {
+     "id": "ionizes_50",
+     "name": "50 Ionizes",
+     "description": "Ionize 50 times"
+    }
+   ]
+  },
+  {
+   "name": "Atoms",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "atoms_100",
+     "name": "100 Atoms",
+     "description": "Collect 100 atoms"
+    },
+    {
+     "id": "atoms_10000",
+     "name": "10.00K Atoms",
+     "description": "Collect 10.00K atoms"
+    },
+    {
+     "id": "atoms_1000000",
+     "name": "1.00M Atoms",
+     "description": "Collect 1.00M atoms"
+    },
+    {
+     "id": "atoms_1000000000",
+     "name": "1.00B Atoms",
+     "description": "Collect 1.00B atoms"
+    },
+    {
+     "id": "atoms_1000000000000",
+     "name": "1.00T Atoms",
+     "description": "Collect 1.00T atoms"
+    },
+    {
+     "id": "atoms_1000000000000000000",
+     "name": "1.00Qi Atoms",
+     "description": "Collect 1.00Qi atoms"
+    },
+    {
+     "id": "atoms_1e+25",
+     "name": "10.00Sp Atoms",
+     "description": "Collect 10.00Sp atoms"
+    },
+    {
+     "id": "atoms_1e+35",
+     "name": "100.00Dc Atoms",
+     "description": "Collect 100.00Dc atoms"
+    },
+    {
+     "id": "atoms_1e+50",
+     "name": "100.00QiDc Atoms",
+     "description": "Collect 100.00QiDc atoms"
+    },
+    {
+     "id": "atoms_1e+65",
+     "name": "100.00Vg Atoms",
+     "description": "Collect 100.00Vg atoms"
+    },
+    {
+     "id": "atoms_1e+80",
+     "name": "100.00QiVg Atoms",
+     "description": "Collect 100.00QiVg atoms"
+    },
+    {
+     "id": "atoms_1e+100",
+     "name": "10.00DTg Atoms",
+     "description": "Collect 10.00DTg atoms"
+    }
+   ]
+  },
+  {
+   "name": "Excited Photons",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "excited_photons_1",
+     "name": "Excited",
+     "description": "Earn 1 Excited Photon"
+    },
+    {
+     "id": "excited_photons_20",
+     "name": "Excited 2",
+     "description": "Earn 20 Excited Photons"
+    },
+    {
+     "id": "excited_photons_1000",
+     "name": "Excited 3",
+     "description": "Earn 1.00K Excited Photons"
+    },
+    {
+     "id": "excited_photons_400000",
+     "name": "Excited 4",
+     "description": "Earn 400.00K Excited Photons"
+    },
+    {
+     "id": "excited_photons_10000000",
+     "name": "Excited 5",
+     "description": "Earn 10.00M Excited Photons"
+    }
+   ]
+  },
+  {
+   "name": "Higgs Boson",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "bonus_higgs_boson_clicked_1",
+     "name": "First Bonus Higgs Boson",
+     "description": "Click 1 bonus higgs boson"
+    },
+    {
+     "id": "bonus_higgs_boson_clicked_10",
+     "name": "Ten Bonus Higgs Boson",
+     "description": "Click 10 bonus higgs bosons"
+    },
+    {
+     "id": "bonus_higgs_boson_clicked_64",
+     "name": "64 Bonus Higgs Boson",
+     "description": "Click 64 bonus higgs bosons"
+    },
+    {
+     "id": "bonus_higgs_boson_clicked_512",
+     "name": "512 Bonus Higgs Boson",
+     "description": "Click 512 bonus higgs bosons"
+    },
+    {
+     "id": "bonus_higgs_boson_clicked_4096",
+     "name": "4096 Bonus Higgs Boson",
+     "description": "Click 4K bonus higgs bosons"
+    }
+   ]
+  },
+  {
+   "name": "Photons",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "photons_1",
+     "name": "1 Photons",
+     "description": "Collect 1 photons"
+    },
+    {
+     "id": "photons_1000",
+     "name": "1.00K Photons",
+     "description": "Collect 1.00K photons"
+    },
+    {
+     "id": "photons_100000",
+     "name": "100.00K Photons",
+     "description": "Collect 100.00K photons"
+    },
+    {
+     "id": "photons_1000000",
+     "name": "1.00M Photons",
+     "description": "Collect 1.00M photons"
+    },
+    {
+     "id": "photons_100000000",
+     "name": "100.00M Photons",
+     "description": "Collect 100.00M photons"
+    },
+    {
+     "id": "photons_1000000000",
+     "name": "1.00B Photons",
+     "description": "Collect 1.00B photons"
+    }
+   ]
+  },
+  {
+   "name": "Currency Boosts",
+   "tiered": false,
+   "achievements": [
+    {
+     "id": "first_boost",
+     "name": "Power Amplifier",
+     "description": "Allocate your first boost point to a currency boost"
+    },
+    {
+     "id": "max_single_boost",
+     "name": "Laser Focus",
+     "description": "Maximize a single currency boost (20 points)"
+    }
+   ]
+  },
+  {
+   "name": "Photon Upgrades",
+   "tiered": false,
+   "achievements": [
+    {
+     "id": "photon_collector",
+     "name": "Photon Collector",
+     "description": "Purchase 50 total photon upgrade levels"
+    }
+   ]
+  },
+  {
+   "name": "Reactor",
+   "tiered": false,
+   "achievements": [
+    {
+     "id": "radiation_mass_500",
+     "name": "Critical Mass",
+     "description": "Accumulate 500 mass in the reactor"
+    },
+    {
+     "id": "radiation_power_100",
+     "name": "Maximum Power",
+     "description": "Reach 100% power level"
+    },
+    {
+     "id": "radiation_cpm_1000",
+     "name": "Radioactive",
+     "description": "Reach 1000 CPM"
+    },
+    {
+     "id": "radiation_upgrades_20",
+     "name": "Nuclear Engineer",
+     "description": "Purchase 20 Reactor Upgrades"
+    }
+   ]
+  },
+  {
+   "name": "Special",
+   "tiered": false,
+   "achievements": [
+    {
+     "id": "hidden_atom_clicked",
+     "name": "Atomic Discoverer",
+     "description": "Found the hidden atom in the credits"
+    },
+    {
+     "id": "skill_tree_master",
+     "name": "Skill Tree Master",
+     "description": "Master of the atomic realm"
+    },
+    {
+     "id": "reset_modal_opener",
+     "name": "Curious Explorer",
+     "description": "Found the reset button... but decided not to press it"
+    },
+    {
+     "id": "play_time_10min",
+     "name": "Getting Started",
+     "description": "Play for 10 minutes"
+    },
+    {
+     "id": "play_time_2h",
+     "name": "Dedicated Player",
+     "description": "Play for 2 hours"
+    },
+    {
+     "id": "play_time_30h",
+     "name": "Atomic Addict",
+     "description": "Play for 30 hours"
+    },
+    {
+     "id": "play_time_123h",
+     "name": "Time Lord",
+     "description": "Play for 123 hours"
+    },
+    {
+     "id": "time_since_start_10d",
+     "name": "Decade Player",
+     "description": "Play for 10 days total"
+    },
+    {
+     "id": "time_since_start_123d",
+     "name": "Century Gamer",
+     "description": "Play for 123 days total"
+    },
+    {
+     "id": "website_click",
+     "name": "Website Visitor",
+     "description": "Visited the creator's website"
+    },
+    {
+     "id": "coffee_click",
+     "name": "Coffee Supporter",
+     "description": "Clicked on the Buy me a coffee link"
+    },
+    {
+     "id": "discord_click",
+     "name": "Community Member",
+     "description": "Joined the Discord community"
+    },
+    {
+     "id": "github_click",
+     "name": "Open Source Contributor",
+     "description": "Visited the GitHub repository"
+    },
+    {
+     "id": "changelog_modal_opener",
+     "name": "Changelog Reader",
+     "description": "Checked what's new in the game"
+    },
+    {
+     "id": "higgs_no_atoms",
+     "name": "Pure Luck",
+     "description": "Click a Higgs Boson before earning an atom in a run"
+    },
+    {
+     "id": "atoms_1000_no_upgrades",
+     "name": "Minimalist",
+     "description": "Earn 1,000 atoms in a run without buying an atom upgrade, starting atoms excluded"
+    }
+   ]
+  },
+  {
+   "name": "Spectrum",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "spectrum_5",
+     "name": "Spectrum 5",
+     "description": "Reach Spectrum 5 in all three colors"
+    },
+    {
+     "id": "spectrum_10",
+     "name": "Spectrum 10",
+     "description": "Reach Spectrum 10 in all three colors"
+    },
+    {
+     "id": "spectrum_25",
+     "name": "Spectrum 25",
+     "description": "Reach Spectrum 25 in all three colors"
+    },
+    {
+     "id": "spectrum_50",
+     "name": "Spectrum 50",
+     "description": "Reach Spectrum 50 in all three colors"
+    }
+   ]
+  },
+  {
+   "name": "Red Light",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "red_light_100",
+     "name": "100 Red Light",
+     "description": "Collect 100 red light"
+    },
+    {
+     "id": "red_light_10000",
+     "name": "10.00K Red Light",
+     "description": "Collect 10.00K red light"
+    },
+    {
+     "id": "red_light_1000000",
+     "name": "1.00M Red Light",
+     "description": "Collect 1.00M red light"
+    },
+    {
+     "id": "red_light_50000000",
+     "name": "50.00M Red Light",
+     "description": "Collect 50.00M red light"
+    }
+   ]
+  },
+  {
+   "name": "Green Light",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "green_light_100",
+     "name": "100 Green Light",
+     "description": "Collect 100 green light"
+    },
+    {
+     "id": "green_light_10000",
+     "name": "10.00K Green Light",
+     "description": "Collect 10.00K green light"
+    },
+    {
+     "id": "green_light_1000000",
+     "name": "1.00M Green Light",
+     "description": "Collect 1.00M green light"
+    },
+    {
+     "id": "green_light_50000000",
+     "name": "50.00M Green Light",
+     "description": "Collect 50.00M green light"
+    }
+   ]
+  },
+  {
+   "name": "Blue Light",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "blue_light_100",
+     "name": "100 Blue Light",
+     "description": "Collect 100 blue light"
+    },
+    {
+     "id": "blue_light_10000",
+     "name": "10.00K Blue Light",
+     "description": "Collect 10.00K blue light"
+    },
+    {
+     "id": "blue_light_1000000",
+     "name": "1.00M Blue Light",
+     "description": "Collect 1.00M blue light"
+    },
+    {
+     "id": "blue_light_50000000",
+     "name": "50.00M Blue Light",
+     "description": "Collect 50.00M blue light"
+    }
+   ]
+  },
+  {
+   "name": "White Light",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "white_light_1",
+     "name": "1 White Light",
+     "description": "Collect 1 white light"
+    },
+    {
+     "id": "white_light_100",
+     "name": "100 White Light",
+     "description": "Collect 100 white light"
+    },
+    {
+     "id": "white_light_10000",
+     "name": "10.00K White Light",
+     "description": "Collect 10.00K white light"
+    },
+    {
+     "id": "white_light_100000",
+     "name": "100.00K White Light",
+     "description": "Collect 100.00K white light"
+    }
+   ]
+  },
+  {
+   "name": "Discoveries",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_discoveries_1",
+     "name": "1 Discovery",
+     "description": "Discover 1 object in the Cosmos"
+    },
+    {
+     "id": "cosmos_discoveries_8",
+     "name": "8 Discoveries",
+     "description": "Discover 8 objects in the Cosmos"
+    },
+    {
+     "id": "cosmos_discoveries_17",
+     "name": "17 Discoveries",
+     "description": "Discover 17 objects in the Cosmos"
+    },
+    {
+     "id": "cosmos_discoveries_22",
+     "name": "22 Discoveries",
+     "description": "Discover 22 objects in the Cosmos"
+    },
+    {
+     "id": "cosmos_discoveries_33",
+     "name": "Whole Sky",
+     "description": "Discover every object in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Instruments",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_instrument_refractor",
+     "name": "Galileo's refractor",
+     "description": "Build Galileo's refractor"
+    },
+    {
+     "id": "cosmos_instrument_reflector",
+     "name": "Herschel's reflector",
+     "description": "Build Herschel's reflector"
+    },
+    {
+     "id": "cosmos_instrument_prediction",
+     "name": "Le Verrier's prediction",
+     "description": "Build Le Verrier's prediction"
+    },
+    {
+     "id": "cosmos_instrument_spectroscope",
+     "name": "Spectroscope",
+     "description": "Build Spectroscope"
+    },
+    {
+     "id": "cosmos_instrument_great_refractor",
+     "name": "Great Equatorial refractor",
+     "description": "Build Great Equatorial refractor"
+    },
+    {
+     "id": "cosmos_instrument_balloon",
+     "name": "Hess's balloon",
+     "description": "Build Hess's balloon"
+    },
+    {
+     "id": "cosmos_instrument_blink_comparator",
+     "name": "Lowell's blink comparator",
+     "description": "Build Lowell's blink comparator"
+    },
+    {
+     "id": "cosmos_instrument_horn_antenna",
+     "name": "Holmdel Horn Antenna",
+     "description": "Build Holmdel Horn Antenna"
+    },
+    {
+     "id": "cosmos_instrument_airborne_observatory",
+     "name": "Kuiper Airborne Observatory",
+     "description": "Build Kuiper Airborne Observatory"
+    },
+    {
+     "id": "cosmos_instrument_sky_survey",
+     "name": "Palomar's Samuel Oschin Telescope",
+     "description": "Build Palomar's Samuel Oschin Telescope"
+    },
+    {
+     "id": "cosmos_instrument_ligo",
+     "name": "LIGO and Virgo",
+     "description": "Build LIGO and Virgo"
+    }
+   ]
+  },
+  {
+   "name": "Studies",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_studies_10",
+     "name": "10 Study Levels",
+     "description": "Reach 10 study levels across the Cosmos"
+    },
+    {
+     "id": "cosmos_studies_50",
+     "name": "50 Study Levels",
+     "description": "Reach 50 study levels across the Cosmos"
+    },
+    {
+     "id": "cosmos_studies_150",
+     "name": "150 Study Levels",
+     "description": "Reach 150 study levels across the Cosmos"
+    },
+    {
+     "id": "cosmos_studies_300",
+     "name": "300 Study Levels",
+     "description": "Reach 300 study levels across the Cosmos"
+    },
+    {
+     "id": "cosmos_studies_450",
+     "name": "450 Study Levels",
+     "description": "Reach 450 study levels across the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Sun Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_sun_10",
+     "name": "Glance at Sun",
+     "description": "Click Sun 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_sun_500",
+     "name": "Fixated on Sun",
+     "description": "Click Sun 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_sun_10000",
+     "name": "Lost in Sun",
+     "description": "Click Sun 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Earth Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_earth_10",
+     "name": "Glance at Earth",
+     "description": "Click Earth 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_earth_500",
+     "name": "Fixated on Earth",
+     "description": "Click Earth 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_earth_10000",
+     "name": "Lost in Earth",
+     "description": "Click Earth 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Venus Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_venus_10",
+     "name": "Glance at Venus",
+     "description": "Click Venus 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_venus_500",
+     "name": "Fixated on Venus",
+     "description": "Click Venus 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_venus_10000",
+     "name": "Lost in Venus",
+     "description": "Click Venus 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Tycho's Supernova Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_tycho_10",
+     "name": "Glance at Tycho's Supernova",
+     "description": "Click Tycho's Supernova 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_tycho_500",
+     "name": "Fixated on Tycho's Supernova",
+     "description": "Click Tycho's Supernova 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_tycho_10000",
+     "name": "Lost in Tycho's Supernova",
+     "description": "Click Tycho's Supernova 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Jupiter Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_jupiter_10",
+     "name": "Glance at Jupiter",
+     "description": "Click Jupiter 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_jupiter_500",
+     "name": "Fixated on Jupiter",
+     "description": "Click Jupiter 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_jupiter_10000",
+     "name": "Lost in Jupiter",
+     "description": "Click Jupiter 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Mars Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_mars_10",
+     "name": "Glance at Mars",
+     "description": "Click Mars 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_mars_500",
+     "name": "Fixated on Mars",
+     "description": "Click Mars 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_mars_10000",
+     "name": "Lost in Mars",
+     "description": "Click Mars 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Mercury Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_mercury_10",
+     "name": "Glance at Mercury",
+     "description": "Click Mercury 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_mercury_500",
+     "name": "Fixated on Mercury",
+     "description": "Click Mercury 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_mercury_10000",
+     "name": "Lost in Mercury",
+     "description": "Click Mercury 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Saturn Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_saturn_10",
+     "name": "Glance at Saturn",
+     "description": "Click Saturn 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_saturn_500",
+     "name": "Fixated on Saturn",
+     "description": "Click Saturn 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_saturn_10000",
+     "name": "Lost in Saturn",
+     "description": "Click Saturn 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Mira Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_mira_10",
+     "name": "Glance at Mira",
+     "description": "Click Mira 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_mira_500",
+     "name": "Fixated on Mira",
+     "description": "Click Mira 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_mira_10000",
+     "name": "Lost in Mira",
+     "description": "Click Mira 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Orion Nebula Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_orion_nebula_10",
+     "name": "Glance at Orion Nebula",
+     "description": "Click Orion Nebula 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_orion_nebula_500",
+     "name": "Fixated on Orion Nebula",
+     "description": "Click Orion Nebula 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_orion_nebula_10000",
+     "name": "Lost in Orion Nebula",
+     "description": "Click Orion Nebula 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Crab Nebula Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_crab_nebula_10",
+     "name": "Glance at Crab Nebula",
+     "description": "Click Crab Nebula 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_crab_nebula_500",
+     "name": "Fixated on Crab Nebula",
+     "description": "Click Crab Nebula 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_crab_nebula_10000",
+     "name": "Lost in Crab Nebula",
+     "description": "Click Crab Nebula 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Halley's Comet Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_halley_10",
+     "name": "Glance at Halley's Comet",
+     "description": "Click Halley's Comet 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_halley_500",
+     "name": "Fixated on Halley's Comet",
+     "description": "Click Halley's Comet 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_halley_10000",
+     "name": "Lost in Halley's Comet",
+     "description": "Click Halley's Comet 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Uranus Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_uranus_10",
+     "name": "Glance at Uranus",
+     "description": "Click Uranus 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_uranus_500",
+     "name": "Fixated on Uranus",
+     "description": "Click Uranus 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_uranus_10000",
+     "name": "Lost in Uranus",
+     "description": "Click Uranus 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Ceres Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_ceres_10",
+     "name": "Glance at Ceres",
+     "description": "Click Ceres 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_ceres_500",
+     "name": "Fixated on Ceres",
+     "description": "Click Ceres 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_ceres_10000",
+     "name": "Lost in Ceres",
+     "description": "Click Ceres 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Asteroid belt Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_asteroid_belt_10",
+     "name": "Glance at Asteroid belt",
+     "description": "Click Asteroid belt 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_asteroid_belt_500",
+     "name": "Fixated on Asteroid belt",
+     "description": "Click Asteroid belt 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_asteroid_belt_10000",
+     "name": "Lost in Asteroid belt",
+     "description": "Click Asteroid belt 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Neptune Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_neptune_10",
+     "name": "Glance at Neptune",
+     "description": "Click Neptune 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_neptune_500",
+     "name": "Fixated on Neptune",
+     "description": "Click Neptune 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_neptune_10000",
+     "name": "Lost in Neptune",
+     "description": "Click Neptune 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Eros Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_eros_10",
+     "name": "Glance at Eros",
+     "description": "Click Eros 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_eros_500",
+     "name": "Fixated on Eros",
+     "description": "Click Eros 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_eros_10000",
+     "name": "Lost in Eros",
+     "description": "Click Eros 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Cosmic rays Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_cosmic_rays_10",
+     "name": "Glance at Cosmic rays",
+     "description": "Click Cosmic rays 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_cosmic_rays_500",
+     "name": "Fixated on Cosmic rays",
+     "description": "Click Cosmic rays 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_cosmic_rays_10000",
+     "name": "Lost in Cosmic rays",
+     "description": "Click Cosmic rays 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Andromeda Galaxy Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_andromeda_10",
+     "name": "Glance at Andromeda Galaxy",
+     "description": "Click Andromeda Galaxy 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_andromeda_500",
+     "name": "Fixated on Andromeda Galaxy",
+     "description": "Click Andromeda Galaxy 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_andromeda_10000",
+     "name": "Lost in Andromeda Galaxy",
+     "description": "Click Andromeda Galaxy 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Pluto Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_pluto_10",
+     "name": "Glance at Pluto",
+     "description": "Click Pluto 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_pluto_500",
+     "name": "Fixated on Pluto",
+     "description": "Click Pluto 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_pluto_10000",
+     "name": "Lost in Pluto",
+     "description": "Click Pluto 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Cosmic microwave background Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_cmb_10",
+     "name": "Glance at Cosmic microwave background",
+     "description": "Click Cosmic microwave background 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_cmb_500",
+     "name": "Fixated on Cosmic microwave background",
+     "description": "Click Cosmic microwave background 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_cmb_10000",
+     "name": "Lost in Cosmic microwave background",
+     "description": "Click Cosmic microwave background 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Sedna Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_sedna_10",
+     "name": "Glance at Sedna",
+     "description": "Click Sedna 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_sedna_500",
+     "name": "Fixated on Sedna",
+     "description": "Click Sedna 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_sedna_10000",
+     "name": "Lost in Sedna",
+     "description": "Click Sedna 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Eris Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_eris_10",
+     "name": "Glance at Eris",
+     "description": "Click Eris 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_eris_500",
+     "name": "Fixated on Eris",
+     "description": "Click Eris 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_eris_10000",
+     "name": "Lost in Eris",
+     "description": "Click Eris 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "GW170817 kilonova Clicks",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_clicks_kilonova_10",
+     "name": "Glance at GW170817 kilonova",
+     "description": "Click GW170817 kilonova 10 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_kilonova_500",
+     "name": "Fixated on GW170817 kilonova",
+     "description": "Click GW170817 kilonova 500 times in the Cosmos"
+    },
+    {
+     "id": "cosmos_clicks_kilonova_10000",
+     "name": "Lost in GW170817 kilonova",
+     "description": "Click GW170817 kilonova 10.00K times in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Guest Stars",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "cosmos_guest_stars_1",
+     "name": "Guest Star",
+     "description": "Catch 1 guest star in the Cosmos"
+    },
+    {
+     "id": "cosmos_guest_stars_25",
+     "name": "Nova Hunter",
+     "description": "Catch 25 guest stars in the Cosmos"
+    },
+    {
+     "id": "cosmos_guest_stars_250",
+     "name": "Keeper of the Guest Stars",
+     "description": "Catch 250 guest stars in the Cosmos"
+    }
+   ]
+  },
+  {
+   "name": "Neutrinos",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "table_neutrinos_1",
+     "name": "Ghost Particle",
+     "description": "Catch a neutrino on the Periodic Table"
+    },
+    {
+     "id": "table_neutrinos_25",
+     "name": "Neutrino Detector",
+     "description": "Catch 25 neutrinos on the Periodic Table"
+    },
+    {
+     "id": "table_neutrinos_250",
+     "name": "Kamiokande",
+     "description": "Catch 250 neutrinos on the Periodic Table"
+    }
+   ]
+  },
+  {
+   "name": "Starlight",
+   "tiered": true,
+   "achievements": [
+    {
+     "id": "starlight_1000000",
+     "name": "1.00M Starlight",
+     "description": "Collect 1.00M starlight"
+    },
+    {
+     "id": "starlight_1000000000",
+     "name": "1.00B Starlight",
+     "description": "Collect 1.00B starlight"
+    },
+    {
+     "id": "starlight_1000000000000",
+     "name": "1.00T Starlight",
+     "description": "Collect 1.00T starlight"
+    },
+    {
+     "id": "starlight_100000000000000",
+     "name": "100.00T Starlight",
+     "description": "Collect 100.00T starlight"
+    }
+   ]
+  }
+ ]
+}

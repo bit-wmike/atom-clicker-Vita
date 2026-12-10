@@ -20,6 +20,8 @@ static int sAW, sAH;
 static double sClock = 1.8e9, sFrameTime;
 
 static double wallclock(void) { return sClock + sFrameTime; }
+static double sTz;
+static double tzoffset(void) { return sTz; } // TZOFF=<s> (default 0: the host runs on UTC for reproducible screenshots)
 static void log_line(const char *s) { printf("[app] %s\n", s); }
 
 static inline void unpack(uint32_t c, float *r, float *g, float *b, float *a) {
@@ -166,11 +168,12 @@ int main(int argc, char **argv) {
   const char *e;
   double dt = (e = getenv("DT")) ? atof(e) : 1.0 / 60;
   if ((e = getenv("CLOCK"))) sClock = atof(e);
+  if ((e = getenv("TZOFF"))) sTz = atof(e);
   int every = (e = getenv("SHOT_EVERY")) ? atoi(e) : 0;
   const char *shots = getenv("SHOT");
 
   audio_init("assets", NULL, NULL);
-  AppConfig cfg = { "assets", out, wallclock, log_line };
+  AppConfig cfg = { "assets", out, wallclock, log_line, tzoffset };
   if (app_init(&cfg)) { fprintf(stderr, "app_init failed\n"); return 1; }
   sAtlas = font_atlas(&sAW, &sAH);
   sSprites = sprite_atlas(&sSW, &sSH);

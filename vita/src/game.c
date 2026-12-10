@@ -47,23 +47,26 @@ double game_rand(Game *g) {
 }
 
 double game_cur(Game *g, int c) { return g->s.cur[c].amount; }
-static void cur_add(Game *g, int c, double a) {
+static int sOffline; // inside game_offline: daily quest counters stay still like the original's applyingOfflineProgress
+
+void cur_add(Game *g, int c, double a) {
   if (!(a > 0)) return;
   g->s.cur[c].amount += a;
   g->s.cur[c].earnedRun += a;
   g->s.cur[c].earnedAll += a;
 }
-static void cur_remove(Game *g, int c, double a) {
+void cur_remove(Game *g, int c, double a) {
   if (!(a > 0)) return;
   g->s.cur[c].amount = g->s.cur[c].amount - a > 0 ? g->s.cur[c].amount - a : 0;
 }
-static int spend(Game *g, int c, double a) {
+int cur_spend(Game *g, int c, double a) {
   if (!(g->s.cur[c].amount >= a)) return 0;
   cur_remove(g, c, a);
   return 1;
 }
 
 int skill_owned(Game *g, int k) { return g->s.skill[k] != 0; }
+void daily_count(Game *g, int metric, double n) { if (!sOffline && n > 0) g->s.daily[metric] += n; }
 int has_feature(Game *g, int ft) { return g->d.feature[ft]; }
 static int gen_level(const Game *g, int i) { return g->s.genCount[i] / LEVEL_UP_COST; }
 
@@ -125,6 +128,7 @@ static void effects_rebuild(Game *g) {
   }
   for (int q = 0; q < NQUARK; q++)
     if (g->s.quark[q]) for (int k = 0; k < QUARKS[q].neff; k++) bucket_push(&QUARKS[q].eff[k]);
+  late_effects(g, bucket_push); // cosmosManager/periodicManager.effectSources, Prism upgrades
   // GameManager.allEffectSources: Overdrive, live per generator
   int od = 0;
   for (int k = 0; k < NSKILL; k++) if (g->s.skill[k] && SKILLS[k].feature == FT_OVERDRIVE) od = 1;
@@ -172,6 +176,7 @@ int eff_has(Game *g, int stat, int target) {
 }
 
 /* ------------------------------------------------------------------ setup */
+static void save_defaults(Save *s);
 void game_new(Game *g, double wall) {
   memset(g, 0, sizeof *g);
   memcpy(g->s.magic, SAVE_MAGIC, 4);
@@ -182,10 +187,85 @@ void game_new(Game *g, double wall) {
   g->s.radRod = 0.5; // stats.ts default
   g->s.offlineEnabled = 1;
   g->rng = (uint32_t)(wall * 1000.0) | 1;
+  save_defaults(&g->s);
   game_fix(g);
 }
 
 static double rnd_between(Game *g, double a, double b) { return a + (b - a) * game_rand(g); }
+
+// save.bin of version 0.1.x (6 currencies, 221 achievements, 6 Quark items); same field order as Save up to pad[2]
+typedef struct {
+  char magic[4];
+  int32_t version;
+  CurState cur[6];
+  int32_t genCount[NGEN];
+  uint8_t genUnlocked[NGEN];
+  int32_t keptGen[NGEN];
+  uint8_t upg[NUPG];
+  uint8_t skill[NSKILL];
+  uint8_t photon[NPHOTON];
+  uint8_t rad[NRAD];
+  uint8_t ach[221];
+  uint8_t quark[6];
+  int32_t boosts[6];
+  double totalXP;
+  double clicksRun, clicksAll;
+  int32_t protonisesAll, protonisesRun, electronizesAll, electronizesRun, ionizesAll;
+  double genPurchasedAll, upgPurchasedAll, powerUpsCollected;
+  double inGameTime, startDate, lastSave, lastInteraction, runStartedAt, highestAPS, highestAPSRun;
+  ActivePowerUp pu[MAX_POWERUPS];
+  int32_t npu;
+  uint8_t odActive[NGEN];
+  double odPaidUntil[NGEN];
+  double radMass, radRod, radPeak;
+  int32_t radUnlocked;
+  uint8_t autoClick, autoClickPhotons, autoUpgrade, offlineEnabled;
+  uint8_t autoBuy[NGEN];
+  double quarks, colliderTotal, colliderReadyAt;
+  uint8_t realmPhotons, realmRadiation;
+  uint8_t pad[2];
+  double reserve[32];
+} SaveV1;
+
+static void save_defaults(Save *s) {
+  s->research = s->studying = s->observing = -1;
+  s->forges = 1;
+  s->tuning = 375;
+  for (int i = 0; i < 4; i++) s->themeSel[i] = -1;
+  s->bannerSel = -1;
+}
+
+int save_load(Save *dst, const void *buf, long len) {
+  const char *b = buf;
+  if (len < 8 || memcmp(b, SAVE_MAGIC, 4)) return 0;
+  int32_t ver;
+  memcpy(&ver, b + 4, 4);
+  if (ver == SAVE_VERSION && len == (long)sizeof(Save)) {
+    memcpy(dst, b, sizeof *dst);
+    return 1;
+  }
+  if (ver != 1 || len != (long)sizeof(SaveV1)) return 0;
+  static SaveV1 o;
+  memcpy(&o, b, sizeof o);
+  Save *s = dst;
+  memset(s, 0, sizeof *s);
+  memcpy(s->magic, SAVE_MAGIC, 4);
+  s->version = SAVE_VERSION;
+  for (int c = 0; c < 6; c++) { s->cur[c] = o.cur[c]; s->boosts[c] = o.boosts[c]; }
+#define CP(f) memcpy(&s->f, &o.f, sizeof o.f)
+  CP(genCount); CP(genUnlocked); CP(keptGen); CP(upg); CP(skill); CP(photon); CP(rad);
+  for (int a = 0; a < 221; a++) if (o.ach[a] && ACH_V1[a] >= 0) s->ach[ACH_V1[a]] = 1;
+  for (int q = 0; q < 6; q++) s->quark[q + 1] = o.quark[q]; // the third daily quest item comes first now
+  CP(totalXP); CP(clicksRun); CP(clicksAll); CP(protonisesAll); CP(protonisesRun); CP(electronizesAll);
+  CP(electronizesRun); CP(ionizesAll); CP(genPurchasedAll); CP(upgPurchasedAll); CP(powerUpsCollected);
+  CP(inGameTime); CP(startDate); CP(lastSave); CP(lastInteraction); CP(runStartedAt); CP(highestAPS); CP(highestAPSRun);
+  CP(pu); CP(npu); CP(odActive); CP(odPaidUntil); CP(radMass); CP(radRod); CP(radPeak); CP(radUnlocked);
+  CP(autoClick); CP(autoClickPhotons); CP(autoUpgrade); CP(offlineEnabled); CP(autoBuy); CP(quarks);
+  CP(colliderTotal); CP(colliderReadyAt); CP(realmPhotons); CP(realmRadiation);
+#undef CP
+  save_defaults(s);
+  return 2;
+}
 
 void game_fix(Game *g) {
   Save *s = &g->s;
@@ -199,6 +279,35 @@ void game_fix(Game *g) {
   if (!(s->radRod >= 0 && s->radRod <= 1)) s->radRod = 0;
   if (!(s->radMass >= 0)) s->radMass = 0;
   for (int i = 0; i < NGEN; i++) if (s->genCount[i] < 0) s->genCount[i] = 0;
+  // late game
+  if (s->aperture < 0 || s->aperture > 80) s->aperture = 0;
+  if (s->research < -1 || s->research >= NINSTR) s->research = -1;
+  if (s->studying < -1 || s->studying >= NOBJ) s->studying = -1;
+  if (s->observing < -1 || s->observing >= NOBJ) s->observing = -1;
+  if (!(s->researchLeft >= 0)) s->researchLeft = 0;
+  if (!(s->studyLeft >= 0)) s->studyLeft = 0;
+  if (!(s->wideningLeft >= 0)) s->wideningLeft = 0;
+  if (!(s->observeLeft >= 0)) s->observeLeft = 0;
+  for (int o = 0; o < NOBJ; o++) {
+    if (s->studies[o] < 0 || s->studies[o] > 1000) s->studies[o] = 0;
+    if (!(s->skyClicks[o] >= 0)) s->skyClicks[o] = 0;
+  }
+  for (int c = 0; c < 4; c++) if (!(s->kills[c] >= 0)) s->kills[c] = 0;
+  for (int z = 0; z < NELEM; z++) if (!(s->paid[z] >= 0)) s->paid[z] = 0;
+  for (int k = 0; k < NSITE; k++) {
+    if (s->sites[k].index < 0) s->sites[k].index = 0;
+    if (s->sites[k].level < 0 || s->sites[k].level > 1000) s->sites[k].level = 0;
+    if (!(s->sites[k].progress >= 0)) s->sites[k].progress = 0;
+  }
+  if (s->forges < 1 || s->forges > 5) s->forges = 1;
+  if (s->tuning < 375 || s->tuning > 875) s->tuning = 375;
+  if (s->nquests < 0 || s->nquests > 4) s->nquests = 0;
+  for (int k = 0; k < 4; k++) {
+    if (s->questIds[k] < 0 || s->questIds[k] >= NQUEST) s->questIds[k] = 0;
+    if (s->themeSel[k] < -1 || s->themeSel[k] >= NTHEME) s->themeSel[k] = -1;
+  }
+  if (s->bannerSel < -1 || s->bannerSel >= NBANNER) s->bannerSel = -1;
+  for (int q = 0; q < QM_CAP; q++) if (!(s->daily[q] >= 0)) s->daily[q] = 0;
   if (!g->rng) g->rng = 0x1234567u;
   g->effDirty = 1;
   g->higgsShownAt = -1;
@@ -211,7 +320,12 @@ void game_fix(Game *g) {
 }
 
 /* ------------------------------------------------------------------ derived values */
-static double boost_mul(Game *g, int c) { return 1 + g->s.boosts[c] * 0.1; }
+double boost_mul(Game *g, int c) { return 1 + g->s.boosts[c] * 0.1; }
+// RadiationManager.maxCpm with ChromaticManager.reactorCapBonus (Blue Coolant)
+double rad_max_cpm(Game *g) {
+  const Save *s = &g->s;
+  return (1000 * (1 + s->rad[RU_COOLANT_PUMPS] * 0.5) + s->rad[RU_FUSION_IGNITION] * 1000) * (1 + 0.1 * s->prism[PR_BLUE_COOLANT]);
+}
 
 double collider_bonus(Game *g) { return floor(g->s.colliderTotal / 1000.0) * 0.001; }
 
@@ -246,8 +360,8 @@ void game_derive(Game *g) {
   for (int p = 0; p < NPHOTON; p++) d->photonLevels += s->photon[p];
 
   // radiation (RadiationManager)
-  d->radEnrich = 1 + s->rad[RU_ISOTOPIC_ENRICHMENT] * 0.25;
-  d->radMaxCpm = 1000 * (1 + s->rad[RU_COOLANT_PUMPS] * 0.5) + s->rad[RU_FUSION_IGNITION] * 1000;
+  d->radEnrich = (1 + s->rad[RU_ISOTOPIC_ENRICHMENT] * 0.25) * (1 + 0.1 * s->prism[PR_BLUE_ENRICHMENT]); // reactorOutputBonus
+  d->radMaxCpm = rad_max_cpm(g);
   double moderator = 1 - s->rad[RU_GRAPHITE_MODERATORS] * 0.1;
   if (moderator < 0.2) moderator = 0.2;
   d->radDecayPct = BASE_DECAY_PERCENT * s->radRod * s->radRod * moderator;
@@ -323,17 +437,20 @@ void game_derive(Game *g) {
     double v = eff_value(g, ST_AUTO_UPGRADE, AUTO_BASE_MS, 0);
     d->autoUpgradeInterval = (v > AUTO_MIN_MS ? v : AUTO_MIN_MS) / 1000.0;
   }
+  late_derive(g);
 }
 
 /* ------------------------------------------------------------------ atoms, clicks */
 static void add_atoms(Game *g, double a) {
   cur_add(g, CUR_ATOMS, a);
+  daily_count(g, QM_ATOMSEARNED, a);
   if (a > 0 && has_feature(g, FT_LEVELS)) g->s.totalXP += a * XP_PER_ATOM * eff_value(g, ST_XP_GAIN, 1, 0);
 }
 
 static void increment_clicks(Game *g, int isAuto, double n) {
   g->s.clicksRun += n;
   g->s.clicksAll += n;
+  daily_count(g, QM_CLICKS, n);
   if (!has_feature(g, isAuto ? FT_STABLE_ATOM_AUTO_CLICK : FT_STABLE_ATOM_CLICK)) g->s.lastInteraction = g->now;
 }
 
@@ -359,10 +476,11 @@ double gen_max_affordable(const Game *g, int i) {
 
 int gen_buy(Game *g, int i, double amount) {
   if (!(amount >= 1) || amount > 1e9 || amount != floor(amount)) return 0;
-  if (!spend(g, CUR_ATOMS, gen_cost(g, i, amount))) return 0;
+  if (!cur_spend(g, CUR_ATOMS, gen_cost(g, i, amount))) return 0;
   g->s.genCount[i] += (int)amount;
   g->s.genUnlocked[i] = 1;
   g->s.genPurchasedAll += amount;
+  daily_count(g, QM_GENERATORSPURCHASED, amount);
   game_derive(g);
   return 1;
 }
@@ -393,6 +511,7 @@ static int upg_cond_raw(Game *g, int u, int withGate) {
   case UC_SKILL: return g->s.skill[d->condArg];
   case UC_STAR5: return g->s.genCount[G_STAR - 1] >= 5;
   case UC_DEEP_RETENTION: return g->s.ionizesAll >= 5 && g->s.upg[d->condArg];
+  case UC_IONIZES: return g->s.ionizesAll >= d->condArg;
   }
   return 1;
 }
@@ -408,9 +527,10 @@ int upg_gated(Game *g, int u, char *reason, int n) {
 }
 
 int upg_buy(Game *g, int u) {
-  if (g->s.upg[u] || !upg_visible(g, u) || !spend(g, UPGS[u].cur, UPGS[u].cost)) return 0;
+  if (g->s.upg[u] || !upg_visible(g, u) || !cur_spend(g, UPGS[u].cur, UPGS[u].cost)) return 0;
   g->s.upg[u] = 1;
   g->s.upgPurchasedAll++;
+  daily_count(g, QM_UPGRADESPURCHASED, 1);
   g->effDirty = 1;
   game_derive(g);
   return 1;
@@ -441,6 +561,7 @@ int upg_buy_all(Game *g, int currency) {
   if (!bought) return 0;
   for (int c = 0; c < CUR_COUNT; c++) cur_remove(g, c, g->s.cur[c].amount - rem[c]);
   g->s.upgPurchasedAll += bought;
+  daily_count(g, QM_UPGRADESPURCHASED, bought);
   g->effDirty = 1;
   game_derive(g);
   return bought;
@@ -466,7 +587,7 @@ int skill_can(Game *g, int k) {
 }
 
 int skill_buy(Game *g, int k) {
-  if (!skill_can(g, k) || !spend(g, SKILLS[k].cur, SKILLS[k].cost)) return 0;
+  if (!skill_can(g, k) || !cur_spend(g, SKILLS[k].cur, SKILLS[k].cost)) return 0;
   g->s.skill[k] = 1;
   g->effDirty = 1;
   // a fresh automation starts on: the original's settings default to off, but on the Vita every toggle costs a trip
@@ -497,7 +618,7 @@ int photon_visible(Game *g, int p) {
 int photon_buy(Game *g, int p) {
   int l = g->s.photon[p];
   if (l >= PHOTONS[p].maxLevel || !photon_visible(g, p)) return 0;
-  if (!spend(g, PHOTONS[p].excited ? CUR_EXCITED : CUR_PHOTONS, photon_cost(p, l))) return 0;
+  if (!cur_spend(g, PHOTONS[p].excited ? CUR_EXCITED : CUR_PHOTONS, photon_cost(p, l))) return 0;
   g->s.photon[p] = (uint8_t)(l + 1);
   g->effDirty = 1;
   game_derive(g);
@@ -510,7 +631,7 @@ int rad_visible(Game *g, int r) { return g->s.ionizesAll >= RADS[r].ionizes; }
 int rad_buy(Game *g, int r) {
   int l = g->s.rad[r];
   if (!g->s.radUnlocked || l >= RADS[r].maxLevel || !rad_visible(g, r)) return 0;
-  if (!spend(g, CUR_ELECTRONS, rad_cost(r, l))) return 0;
+  if (!cur_spend(g, CUR_ELECTRONS, rad_cost(r, l))) return 0;
   g->s.rad[r] = (uint8_t)(l + 1);
   game_derive(g);
   return 1;
@@ -519,6 +640,7 @@ int rad_inject(Game *g, double e) {
   if (!g->s.radUnlocked || !(e > 0) || g->s.cur[CUR_ELECTRONS].amount < e) return 0;
   cur_remove(g, CUR_ELECTRONS, e);
   g->s.radMass += e * g->d.radMassPerElectron;
+  daily_count(g, QM_FUELINJECTED, e * g->d.radMassPerElectron);
   game_derive(g);
   return 1;
 }
@@ -546,8 +668,10 @@ static void rad_tick(Game *g, double sec) {
 }
 
 // tickOffline: closed form of the mass over `sec`, returns the multiplier at the average mass
+static double sAvgCpm; // CPM at the average mass of the last rad_tick_offline (offlineAvgCpm)
 static double rad_tick_offline(Game *g, double sec) {
   Save *s = &g->s;
+  sAvgCpm = 0;
   if (!s->radUnlocked || s->radMass <= 0) return rad_mult_for(g, rad_cpm_for(g, s->radMass, s->radRod));
   double k = g->d.radDecayPct * (1 - 0.5 * g->d.radPreserve), R = g->d.radRegen, avg = s->radMass;
   if (sec > 0) {
@@ -561,7 +685,8 @@ static double rad_tick_offline(Game *g, double sec) {
       s->radMass = fin;
     }
   }
-  return rad_mult_for(g, rad_cpm_for(g, avg, s->radRod));
+  sAvgCpm = rad_cpm_for(g, avg, s->radRod);
+  return rad_mult_for(g, sAvgCpm);
 }
 
 /* ------------------------------------------------------------------ quark shop (offline replacement) */
@@ -646,6 +771,7 @@ int game_protonize(Game *g) {
   double gain = g->d.protonGain;
   g->s.protonisesAll++;
   g->s.protonisesRun++;
+  daily_count(g, QM_PROTONISES, 1);
   prestige(g, 1, CUR_PROTONS, gain);
   cur_add(g, CUR_ATOMS, eff_value(g, ST_START_ATOMS, 0, 0));
   game_derive(g);
@@ -658,15 +784,19 @@ int game_electronize(Game *g) {
   double gain = g->d.electronGain;
   g->s.electronizesAll++;
   g->s.electronizesRun++;
+  daily_count(g, QM_ELECTRONIZES, 1);
   prestige(g, 2, CUR_ELECTRONS, gain);
   g->events[EV_ELECTRONIZE]++;
   return 1;
 }
 
-// Layer 4. In the original it also pays Starlight and opens the Prism and the Cosmos, which this port does not have yet.
+// Layer 4 (GameManager.ionize): pays the Starlight flash sized by the run's peak CPM, opens the Cosmos and the Prism.
 int game_ionize(Game *g) {
   if (!game_ionize_ready(g)) return 0;
+  double peak = g->s.radPeak < g->d.radMaxCpm ? g->s.radPeak : g->d.radMaxCpm; // flashCpm
+  double line = game_ionize_cpm(g);
   g->s.ionizesAll++;
+  late_ionize_flash(g, peak, line);
   prestige(g, 4, -1, 0);
   cur_remove(g, CUR_ELECTRONS, g->s.cur[CUR_ELECTRONS].amount);
   g->s.electronizesRun = 0;
@@ -720,7 +850,7 @@ int overdrive_toggle(Game *g, int i) {
   if (s->odActive[i]) { s->odActive[i] = 0; game_derive(g); return 1; }
   if (!has_feature(g, FT_OVERDRIVE) || s->genCount[i] < 1) return 0;
   if (g->now >= s->odPaidUntil[i]) {
-    if (!spend(g, CUR_HIGGS, 1)) return 0;
+    if (!cur_spend(g, CUR_HIGGS, 1)) return 0;
     s->odPaidUntil[i] = g->now + OVERDRIVE_PERIOD;
   }
   s->odActive[i] = 1;
@@ -730,7 +860,7 @@ int overdrive_toggle(Game *g, int i) {
 static void overdrive_renew(Game *g, int i, double now) {
   Save *s = &g->s;
   if (!s->odActive[i] || now < s->odPaidUntil[i]) return;
-  int paid = spend(g, CUR_HIGGS, 1);
+  int paid = cur_spend(g, CUR_HIGGS, 1);
   double until = (now - s->odPaidUntil[i] > OVERDRIVE_PERIOD ? now : s->odPaidUntil[i]) + OVERDRIVE_PERIOD;
   if (paid) s->odPaidUntil[i] = until;
   else s->odActive[i] = 0;
@@ -752,6 +882,8 @@ int higgs_collect(Game *g) {
   const PowerUpDef *p = &POWERUPS[g->higgsPu];
   if (s->npu < MAX_POWERUPS) s->pu[s->npu++] = (ActivePowerUp){ p->multiplier * g->d.puEffMul, p->duration * g->d.puDurMul, g->now };
   s->powerUpsCollected++;
+  daily_count(g, QM_POWERUPSCOLLECTED, 1);
+  daily_count(g, QM_HIGGSBOSONSCOLLECTED, 1);
   if (s->cur[CUR_ATOMS].earnedRun == 0) ach_unlock(g, ACH_HIGGS_NO_ATOMS);
   cur_add(g, CUR_HIGGS, 1);
   if (!has_feature(g, FT_STABLE_BONUS_CLICK)) s->lastInteraction = g->now;
@@ -812,7 +944,15 @@ int photon_click(Game *g, int idx, int isAuto) {
   if (idx < 0 || idx >= g->ncircles) return 0;
   Circle c = g->circles[idx];
   double v = circle_value(g, &c);
-  if (c.excited) { cur_add(g, CUR_EXCITED, v * boost_mul(g, CUR_EXCITED)); g->events[EV_EXCITED]++; }
+  if (c.excited) {
+    cur_add(g, CUR_EXCITED, v * boost_mul(g, CUR_EXCITED));
+    g->events[EV_EXCITED]++;
+    // PhotonRealm.clickCircle: Prism Resonance strikes a colored photon, Prism Excitation releases one where the circle was
+    if (g->d.prismOpen) {
+      if (g->nchroma > 0 && game_rand(g) < 0.1 * g->s.prism[PR_PRISM_RESONANCE]) chroma_hit(g, (int)(game_rand(g) * g->nchroma) % g->nchroma, 0);
+      if (game_rand(g) < 0.01 * g->s.prism[PR_PRISM_EXCITATION]) chroma_spawn(g, 1, c.x, c.y);
+    }
+  }
   else { cur_add(g, CUR_PHOTONS, v * boost_mul(g, CUR_PHOTONS)); g->events[EV_PHOTON]++; }
   g->circles[idx] = g->circles[--g->ncircles];
   if (g->s.photon[PH_EXCITED_STABILIZATION] > 0 && !has_feature(g, isAuto ? FT_STABLE_PHOTON_AUTO_CLICK : FT_STABLE_PHOTON_CLICK))
@@ -841,7 +981,13 @@ static void photon_update(Game *g, double dt) {
       g->photonAutoAcc -= aiv;
       int allowEx = g->s.photon[PH_EXCITED_AUTO_CLICK] > 0, valid[MAX_CIRCLES], n = 0;
       for (int i = 0; i < g->ncircles; i++) if (allowEx || !g->circles[i].excited) valid[n++] = i;
-      if (n) photon_click(g, valid[(int)(game_rand(g) * n) % n], 1);
+      // simulateClick: colored photons share the draw with the circles, one auto-click chips at their HP
+      int targets = n + g->nchroma;
+      if (targets) {
+        int pick = (int)(game_rand(g) * targets) % targets;
+        if (pick >= n) chroma_hit(g, pick - n, 1);
+        else photon_click(g, valid[pick], 1);
+      }
     }
   } else g->photonAutoAcc = 0;
 }
@@ -850,6 +996,7 @@ static void photon_update(Game *g, double dt) {
 void ach_unlock(Game *g, int a) {
   if (g->s.ach[a]) return;
   g->s.ach[a] = 1;
+  daily_count(g, QM_ACHIEVEMENTSUNLOCKED, 1);
   g->s.quarks += 1; // QUARK_ACHIEVEMENT_REWARD, claimed at once (no server)
   g->lastAch = a;
   g->events[EV_ACH]++;
@@ -882,6 +1029,13 @@ static int ach_met(Game *g, int a) {
   case AC_SKILL_MASTER: { for (int k = 0; k < NSKILL; k++) if (!s->skill[k]) return 0; return 1; }
   case AC_PLAYTIME: return s->inGameTime >= n;
   case AC_SINCE_START: return g->now - s->startDate >= n;
+  case AC_SPECTRUM: { for (int c = 0; c < 3; c++) if (spectrum_level(g, c) < n) return 0; return 1; }
+  case AC_DISCOVERIES: return g->d.discoveredN >= n;
+  case AC_INSTRUMENT: return s->instruments[d->arg];
+  case AC_STUDIES: return g->d.studyLevels >= n;
+  case AC_SKY_CLICKS: return s->skyClicks[d->arg] >= n;
+  case AC_GUEST_STARS: return s->guestStars >= n;
+  case AC_NEUTRINOS: return s->neutrinos >= n;
   case AC_MINIMALIST: {
     double start = s->protonisesRun > 0 ? eff_value(g, ST_START_ATOMS, 0, 0) : 0;
     if (s->cur[CUR_ATOMS].earnedRun - start < n) return 0;
@@ -940,6 +1094,7 @@ void game_update(Game *g, double dt) {
   drop_expired_powerups(g);
   higgs_update(g);
   photon_update(g, dt);
+  late_tick(g, dt);
   // automation (autoBuy.svelte.ts / autoUpgrade.svelte.ts)
   game_derive(g);
   for (int i = 0; i < NGEN; i++) {
@@ -1009,7 +1164,8 @@ void game_offline(Game *g, double away, OfflineSummary *sum) {
   double ivUpg = autoUpg ? d->autoUpgradeInterval * OFFLINE_AUTO_FACTOR : 0, nextUpg = ivUpg;
   double windowStart = g->now - away;
   for (int i = 0; i < NGEN; i++) if (s->odActive[i] && has_feature(g, FT_OVERDRIVE)) overdrive_renew(g, i, windowStart);
-  double elapsed = 0, atomsGained = 0, autoClicks = 0, radSum = 0;
+  double elapsed = 0, atomsGained = 0, autoClicks = 0, radSum = 0, cpmSum = 0;
+  sOffline = 1;
   int radSteps = 0;
   const double eps = 1e-4;
   while (elapsed < applied) {
@@ -1026,6 +1182,7 @@ void game_offline(Game *g, double away, OfflineSummary *sum) {
       double prodNoRad = d->aps / d->radMult;
       double rm = rad_tick_offline(g, step);
       radSum += rm;
+      cpmSum += sAvgCpm * step;
       radSteps++;
       double income = (prodNoRad * rm + rate * d->clickPower) * OFFLINE_INCOME * step;
       if (income > 0) { atomsGained += income; cur_add(g, CUR_ATOMS, income); }
@@ -1050,6 +1207,8 @@ void game_offline(Game *g, double away, OfflineSummary *sum) {
     cur_add(g, CUR_PHOTONS, (1 - exc) * expN * clicks);
     cur_add(g, CUR_EXCITED, exc * expE * clicks);
   }
+  late_offline(g, applied, cpmSum / applied, pps);
+  sOffline = 0;
   if (atomsGained > 0 && has_feature(g, FT_LEVELS)) s->totalXP += atomsGained * XP_PER_ATOM * eff_value(g, ST_XP_GAIN, 1, 0);
   double ac = floor(autoClicks);
   if (ac > 0) { s->clicksRun += ac; s->clicksAll += ac; }
