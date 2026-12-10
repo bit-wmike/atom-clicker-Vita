@@ -57,7 +57,7 @@ make sim && build/host/sim <stunden> [klicks/s] [save.bin]   # Bot mit echter Sp
 - Erkenntnis: Die Wand bei der 2. Ionisierung (Reaktorgrenze 11.000 < 12.000 ZpM) löst nicht Sternenlicht, sondern das
   Prisma-Upgrade **Blaues Kühlmittel** (+10 % Grenze je Stufe, Blaues Licht ab Spektrum 5).
 
-## Stand 0.2.0
+## Stand 0.2.0 (0.2.1: deutsche Kommazahlen, Bannerfarben, Toast-Text; Sim `QUARKS=n` für Testspielstände)
 - Bot 600 h (6 Klicks/s): 1. Ionisieren 12 h 08, 2. 14 h 24, alle 12 Instrumente 23 h 19, 33 Entdeckungen 23 h 49,
   1. Element 17 h 17, 10/45/100/118 Elemente 24 h/94 h/266 h/431 h, alle 401 Prisma-Stufen, 435/435 Upgrades,
   312/344 Erfolge (es fehlen nur Grind-/Klick-Erfolge wie 1500 je Generator, Links, Stufe 1000), 59 Ionisierungen

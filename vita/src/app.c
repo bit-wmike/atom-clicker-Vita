@@ -73,6 +73,15 @@ static const char *fn(double v) { // number with the original's suffixes, German
   n_fmt(b[k], sizeof b[k], n_of(v));
   return b[k];
 }
+static const char *f1(double v) { // one decimal with a German comma
+  static char b[4][24];
+  static int k;
+  k = (k + 1) & 3;
+  snprintf(b[k], sizeof b[k], "%.1f", v);
+  char *p = strchr(b[k], '.');
+  if (p) *p = ',';
+  return b[k];
+}
 static const char *fint(double v) {
   static char b[8][48];
   static int k;
@@ -645,7 +654,7 @@ static int row_act(const Row *r, int dir) {
       sObsFocus = 0;
       sRealm = REALM_COSMOS;
       snd_buy();
-      toast(C_ACC, SPR_I_STARLIGHT, "Signal gefunden – im Kosmos mit [s] oder Antippen fokussieren");
+      toast(C_ACC, SPR_I_STARLIGHT, "Signal gefunden – im Kosmos antippen oder Viereck drücken");
       return 1;
     }
     snd_no();
@@ -1251,8 +1260,8 @@ static void draw_banner_pattern(int pat, uint32_t col) {
 static void draw_header(void) {
   if (G.s.bannerSel >= 0) { // Quark-shop banner: a three-colour gradient with its pattern
     const BannerDef *bd = &BANNERS[G.s.bannerSel];
-    d_grad(0, 0, SCREEN_W / 2, 50, col_mix(bd->g[0], RGBA(20, 10, 40, 255), 0.55f), col_mix(bd->g[1], RGBA(20, 10, 40, 255), 0.6f));
-    d_grad(SCREEN_W / 2, 0, SCREEN_W / 2, 50, col_mix(bd->g[1], RGBA(20, 10, 40, 255), 0.6f), col_mix(bd->g[2], RGBA(20, 10, 40, 255), 0.55f));
+    d_grad(0, 0, SCREEN_W / 2, 50, col_mix(bd->g[0], RGBA(20, 10, 40, 255), 0.15f), col_mix(bd->g[1], RGBA(20, 10, 40, 255), 0.2f));
+    d_grad(SCREEN_W / 2, 0, SCREEN_W / 2, 50, col_mix(bd->g[1], RGBA(20, 10, 40, 255), 0.2f), col_mix(bd->g[2], RGBA(20, 10, 40, 255), 0.15f));
     draw_banner_pattern(bd->pattern, bd->g[1]);
   } else d_grad(0, 0, SCREEN_W, 50, RGBA(34, 18, 62, 255), RGBA(26, 14, 48, 255));
   d_line(0, 50, SCREEN_W, 50, 1, C_LINE);
@@ -1671,9 +1680,9 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
       d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, "Kein Signal in Reichweite");
       d_wrap(F_TINY, x + 50, y + 30, w - 66, C_DIM, G.d.nextInstr >= 0 ? "Alles Sichtbare ist entdeckt: das nächste Instrument öffnet eine neue Epoche." : "Der ganze Himmel ist entdeckt.", 2);
     } else if (!G.d.canObserve) {
-      snprintf(b, sizeof b, "Signal zu schwach (Helligkeit %.1f)", OBJS[nx].magnitude);
+      snprintf(b, sizeof b, "Signal zu schwach (Helligkeit %s)", f1(OBJS[nx].magnitude));
       d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_FAINT, b);
-      snprintf(b, sizeof b, "Grenzgröße %.1f – die Blende muss weiter werden.", G.d.limit);
+      snprintf(b, sizeof b, "Grenzgröße %s – die Blende muss weiter werden.", f1(G.d.limit));
       d_wrap(F_TINY, x + 50, y + 30, w - 66, C_DIM, b, 2);
     } else {
       double c = cosmos_observe_cost(&G);
@@ -1689,7 +1698,7 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
     snprintf(b, sizeof b, "Blende erweitern (Stufe %d)", s->aperture);
     d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, b);
     if (s->wideningLeft > 0) snprintf(b, sizeof b, "wird erweitert … %s", ftime(s->wideningLeft));
-    else snprintf(b, sizeof b, "Grenzgröße %.1f von %.1f (%s)", G.d.limit, in->reach, in->name);
+    else snprintf(b, sizeof b, "Grenzgröße %s von %s (%s)", f1(G.d.limit), f1(in->reach), in->name);
     d_text(F_TINY, x + 50, y + 28, AL_LEFT, C_DIM, b);
     cost_text(x + w - 12, y + 4, AL_RIGHT, CUR_STARLIGHT, G.d.apertureCost, s->cur[CUR_STARLIGHT].amount >= G.d.apertureCost);
     break;
@@ -2177,6 +2186,7 @@ static void draw_changelog(void) {
   box(150, 40, 660, 464);
   d_text(F_BIG, 480, 52, AL_CENTER, C_TEXT, "Änderungen");
   static const char *L[] = {
+    "Vita 0.2.1 – Feinschliff: deutsche Kommazahlen, Bannerfarben, Toasts.",
     "Vita 0.2.0 – das Spätspiel",
     "• Sternenlicht und Kosmos: 35 Himmelsobjekte, 12 Instrumente, Blende,",
     "  Studien, Beobachten als Fokus-Spiel, Gaststerne, Lichtblitz beim Ionisieren.",

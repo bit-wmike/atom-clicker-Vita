@@ -308,6 +308,7 @@ int main(int argc, char **argv) {
          ins, NINSTR, G.d.discoveredN, G.d.studyLevels, ownedP, maxP, G.d.identifiedN, NELEM, G.s.forges, G.s.quarks);
   for (int a = 0; a < NACH; a++) if (!G.s.ach[a]) printf("  missing achievement %s\n", ACHS[a].id);
   G.s.lastSave = G.now;
+  if (getenv("QUARKS")) G.s.quarks = atof(getenv("QUARKS")); // test saves for the Quark shop
   if (argc > 3) { FILE *f = fopen(argv[3], "wb"); if (f) { fwrite(&G.s, sizeof G.s, 1, f); fclose(f); } }
   return 0;
 }
