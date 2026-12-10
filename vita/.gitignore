@@ -1,0 +1,9 @@
+build/
+out/
+*.vpk
+*.elf
+*.velf
+assets/atlas.raw
+assets/atlas_preview.png
+src/atlas.h
+tools/__pycache__/
