@@ -23,8 +23,8 @@ static AppConfig C;
 static Game G;
 static char sSavePath[600], sIniPath[600];
 
-typedef struct { int music, musicVol, sfxVol, fps30, seenIntro, buyMode, showStats; } Settings;
-static Settings S = { -1, 55, 75, 0, 0, 0, 0 };
+typedef struct { int music, musicVol, sfxVol, fps30, seenIntro, buyMode, showStats, hints; } Settings;
+static Settings S = { -1, 55, 75, 0, 0, 0, 0, 1 };
 static AppStats sStats = { 0, 0, -1, 0 };
 int app_target_fps(void) { return S.fps30 ? 30 : 60; }
 void app_stats(const AppStats *st) { sStats = *st; }
@@ -131,8 +131,8 @@ static void settings_apply(void) {
 static void settings_save(void) {
   FILE *f = fopen(sIniPath, "w");
   if (!f) return;
-  fprintf(f, "music=%d\nmusic_volume=%d\nsfx_volume=%d\nfps30=%d\nseen_intro=%d\nbuy_mode=%d\nshow_stats=%d\n", S.music,
-          S.musicVol, S.sfxVol, S.fps30, S.seenIntro, S.buyMode, S.showStats);
+  fprintf(f, "music=%d\nmusic_volume=%d\nsfx_volume=%d\nfps30=%d\nseen_intro=%d\nbuy_mode=%d\nshow_stats=%d\nhints=%d\n", S.music,
+          S.musicVol, S.sfxVol, S.fps30, S.seenIntro, S.buyMode, S.showStats, S.hints);
   fclose(f);
 }
 static int clampi(int v, int a, int b) { return v < a ? a : v > b ? b : v; }
@@ -150,11 +150,14 @@ static void settings_load(void) {
     else if (!strcmp(k, "seen_intro")) S.seenIntro = v != 0;
     else if (!strcmp(k, "buy_mode")) S.buyMode = v >= 2 ? 3 : clampi(v, 0, 1); // x1, x10, Max
     else if (!strcmp(k, "show_stats")) S.showStats = v != 0;
+    else if (!strcmp(k, "hints")) S.hints = v != 0;
   }
   fclose(f);
 }
 
 static double sSaveTimer;
+static int sOldSave; // an old save was set aside at the start (0.3.0)
+static int sHint = -1; // context hint on screen
 void app_save(void) {
   G.s.lastSave = wall();
   char tmp[620];
@@ -189,7 +192,17 @@ static int load_save(void) {
     logf_("spielstand unlesbar (%ld bytes), als save.bin.bad behalten", len);
     return 0;
   }
-  if (ok == 2) logf_("spielstand von 0.1.x uebernommen (version 1 -> %d)", SAVE_VERSION);
+  if (ok == 3) { // 0.3.0 changed skills, upgrades and achievements: older saves start over (kept as save.bin.old)
+    int32_t ver;
+    memcpy(&ver, buf + 4, 4);
+    char old[620];
+    snprintf(old, sizeof old, "%s.old", sSavePath);
+    remove(old);
+    rename(sSavePath, old);
+    logf_("spielstand version %d (vor 0.3.0) nicht uebernommen, als save.bin.old behalten - neues spiel", (int)ver);
+    sOldSave = 1;
+    return 0;
+  }
   double w = wall();
   game_new(&G, w);
   G.s = s;
@@ -219,20 +232,22 @@ static const int TAB_SPR[TABS + 1] = { SPR_L_FACTORY, SPR_L_ARROW_BIG_UP, SPR_L_
                                        SPR_L_LIST_CHECKS, SPR_L_TROPHY, SPR_L_SHOPPING_BAG, SPR_L_TROPHY };
 #define MAX_RTABS 8
 static const int8_t REALM_TABS[5][MAX_RTABS] = {
-  { T_GEN, T_UPG, T_SKILL, T_PRESTIGE, T_BOOST, T_AUTO, T_PROGRESS, -1 },
+  { T_GEN, T_UPG, T_SKILL, T_PRESTIGE, T_BOOST, T_PROGRESS, -1 }, // 0.3.0: no Automatik tab (bought = always on)
   { T_PHOTON, T_PRISM, T_PROGRESS, -1 },
   { T_RAD, T_PRESTIGE, T_PROGRESS, -1 },
   { T_COSMOS, T_PROGRESS, -1 },
   { T_TABLE, T_PRISM, T_PROGRESS, -1 },
 };
-static const int PROG_PAGES[3] = { T_ACH, T_QUARK, T_QUEST };
+#define NPROG 2
+static const int PROG_PAGES[NPROG] = { T_ACH, T_QUARK }; // 0.3.0: no daily quests
 static int sTab, sFocus[TABS];
 static float sScroll[TABS];
 static int sRealm, sRealmTab[5] = { T_GEN, T_PHOTON, T_RAD, T_COSMOS, T_TABLE }, sProgPage = T_ACH;
-static int is_prog(int t) { return t == T_ACH || t == T_QUARK || t == T_QUEST; }
+static int is_prog(int t) { return t == T_ACH || t == T_QUARK; }
 static double sTime;
+static float sAchX[NACH], sAchY[NACH]; // achievement cells as last drawn (raster navigation)
+static int sAchOrd[NACH];
 
-static int auto_tab_has(void);
 static int boost_tab_has(void) { return G.d.genLevels > 0 || boost_points_used(&G) > 0; }
 static int progress_open(void) { return G.s.protonisesAll > 0 || G.s.electronizesAll > 0 || G.s.ionizesAll > 0; }
 static int tab_visible(int t) {
@@ -244,11 +259,10 @@ static int tab_visible(int t) {
   case T_RAD: return s->radUnlocked;
   case T_PRESTIGE: return s->cur[CUR_ATOMS].earnedAll >= 1e8 || s->protonisesAll > 0;
   case T_BOOST: return boost_tab_has();
-  case T_AUTO: return auto_tab_has();
+  case T_AUTO: case T_QUEST: return 0;
   case T_PRISM: return G.d.prismOpen;
   case T_COSMOS: return G.d.cosmosOpen;
   case T_TABLE: return G.d.tableOpen;
-  case T_QUEST: return progress_open() && s->nquests > 0;
   default: return 1;
   }
 }
@@ -276,7 +290,7 @@ enum {
   H_TAB = 100, H_ATOM = 200, H_HIGGS, H_MENU_BTN, H_BUYMODE, H_BUYALL, H_SPLIT, H_REALM = 210, H_ROW = 1000, H_ROWL = 2000,
   H_ROWR = 3000, H_PHOTON = 4000, H_SKILL = 5000, H_ACH = 6000, H_MENU = 7000, H_YES = 7100, H_NO, H_BG, H_OK,
   H_CREDIT = 7200, H_HIDDEN = 7300, H_PANEL = 7400, H_CHROMA = 7500, H_SKY = 7600, H_SIGNAL = 7700, H_GUEST, H_NEUTRINO,
-  H_CELL = 7800, H_PROG = 7950,
+  H_CELL = 7800, H_PROG = 7950, H_HINT = 7990,
 };
 static void hit(int id, float x, float y, float w, float h) {
   if (sNHitsDraw < MAX_HITS) sHitsDraw[sNHitsDraw++] = (Hit){ id, x, y, w, h };
@@ -310,13 +324,6 @@ static int upg_cmp(const void *a, const void *b) {
   if (ga != gb) return ga - gb;
   if (x->cur != y->cur) return x->cur - y->cur;
   return x->cost < y->cost ? -1 : x->cost > y->cost;
-}
-
-static int auto_tab_has(void) {
-  if (eff_has(&G, ST_AUTO_CLICK, 0) || eff_has(&G, ST_AUTO_UPGRADE, 0) || has_feature(&G, FT_OFFLINE_PROGRESS)) return 1;
-  if (G.s.photon[PH_AUTO_CLICKER] > 0) return 1;
-  for (int i = 0; i < NGEN; i++) if (eff_has(&G, ST_AUTO_BUY, i + 1)) return 1;
-  return 0;
 }
 
 static int gen_shown(int i) { // owned/unlocked generators and the next one as a teaser
@@ -361,23 +368,12 @@ static void build_rows(int t) {
     if (s->radUnlocked) add_row(R_PRESTIGE, 2);
     break;
   case T_BOOST:
-    for (int c = 0; c < CUR_COUNT; c++) if (c == CUR_ATOMS || s->cur[c].earnedAll > 0 || s->boosts[c] > 0) add_row(R_BOOST, c);
-    if (has_feature(&G, FT_BOOST_EVEN_SPLIT)) add_row(R_SPLIT, 0);
-    if (has_feature(&G, FT_COLLIDER)) add_row(R_COLLIDER, 0);
-    if (has_feature(&G, FT_OVERDRIVE))
-      for (int i = 0; i < NGEN; i++) if (s->genCount[i] > 0) add_row(R_OD, i);
-    break;
-  case T_AUTO:
-    if (eff_has(&G, ST_AUTO_CLICK, 0)) add_row(R_TOG_CLICK, 0);
-    if (eff_has(&G, ST_AUTO_UPGRADE, 0)) add_row(R_TOG_UPG, 0);
-    if (s->photon[PH_AUTO_CLICKER] > 0) add_row(R_TOG_PHCLICK, 0);
-    if (has_feature(&G, FT_OFFLINE_PROGRESS)) add_row(R_TOG_OFFLINE, 0);
-    for (int i = 0; i < NGEN; i++) if (eff_has(&G, ST_AUTO_BUY, i + 1)) add_row(R_TOG_BUY, i);
+    if (has_feature(&G, FT_OVERDRIVE)) add_row(R_OD, 0); // one switch for all generators (0.3.0)
+    for (int c = 0; c < CUR_COUNT; c++) if (c != CUR_HIGGS && (c == CUR_ATOMS || s->cur[c].earnedAll > 0)) add_row(R_BOOST, c);
     break;
   case T_QUARK:
     for (int q = 0; q < NQUARK; q++) add_row(R_QUARK, q);
     for (int k = 0; k < NTHEME; k++) if (realm_visible(THEMES[k].realm) || s->themeOwned[k]) add_row(R_THEME, k);
-    for (int k = 0; k < NBANNER; k++) add_row(R_BANNER, k);
     break;
   case T_COSMOS:
     if (s->observing >= 0 || G.d.nextDiscovery >= 0 || G.d.nextInstr >= 0) add_row(R_OBSERVE, 0); // no dead row once all is found
@@ -398,9 +394,6 @@ static void build_rows(int t) {
     for (int z = 1; z <= NELEM; z++) if (table_forged(&G, z) && !s->identified[z - 1]) add_row(R_ELEM, z);
     for (int k = 0; k < NSITE; k++) if (table_site_open(&G, k)) add_row(R_SITE, k);
     if (s->forges < 5) add_row(R_FORGEBUY, 0);
-    break;
-  case T_QUEST:
-    for (int k = 0; k < s->nquests; k++) add_row(R_QUEST, k);
     break;
   }
 }
@@ -658,33 +651,16 @@ static int row_act(const Row *r, int dir) {
     }
     snd_no();
     return 0;
-  case R_BOOST:
-    if (dir > 0) { if (boost_add(&G, r->arg)) { snd_click(); return 1; } snd_no(); return 0; }
-    if (dir < 0) { if (boost_remove(&G, r->arg)) { snd_click(); return 1; } snd_no(); return 0; }
-    if (has_feature(&G, FT_BOOST_ASSIGN_ALL)) { boost_assign_all(&G, r->arg); snd_buy(); return 1; }
-    if (boost_add(&G, r->arg)) { snd_click(); return 1; }
-    snd_no();
-    return 0;
-  case R_SPLIT:
+  case R_BOOST: // the points distribute themselves; cross puts the focus on one currency (again: evenly)
     if (dir) return 0;
-    boost_split_even(&G);
-    snd_buy();
+    boost_focus(&G, r->arg);
+    snd_click();
     return 1;
-  case R_COLLIDER:
-    if (dir) return 0;
-    if (collider_inject(&G)) { snd_buy(); return 1; }
-    snd_no();
-    return 0;
   case R_OD:
     if (dir) return 0;
-    if (overdrive_toggle(&G, r->arg)) { snd_buy(); return 1; }
-    snd_no();
-    return 0;
-  case R_TOG_CLICK: if (dir) return 0; s->autoClick = !s->autoClick; snd_click(); return 1;
-  case R_TOG_PHCLICK: if (dir) return 0; s->autoClickPhotons = !s->autoClickPhotons; snd_click(); return 1;
-  case R_TOG_UPG: if (dir) return 0; s->autoUpgrade = !s->autoUpgrade; snd_click(); return 1;
-  case R_TOG_OFFLINE: if (dir) return 0; s->offlineEnabled = !s->offlineEnabled; snd_click(); return 1;
-  case R_TOG_BUY: if (dir) return 0; s->autoBuy[r->arg] = !s->autoBuy[r->arg]; snd_click(); return 1;
+    overdrive_set_all(&G, !s->odAll);
+    if (s->odAll || !has_feature(&G, FT_OVERDRIVE)) snd_buy(); else snd_click();
+    return 1;
   case R_OBSERVE:
     if (dir) return 0;
     if (s->observing >= 0) { if (sRealm != REALM_COSMOS) { sRealm = REALM_COSMOS; chord(659.26f); } act_observe_hit(); return 1; }
@@ -753,14 +729,6 @@ static int row_act(const Row *r, int dir) {
     snd_click();
     return 1;
   }
-  case R_BANNER: {
-    if (dir) return 0;
-    int b = r->arg;
-    if (!s->bannerOwned[b]) { if (banner_buy(&G, b)) { snd_big(); return 1; } snd_no(); return 0; }
-    s->bannerSel = s->bannerSel == b ? -1 : (int8_t)b;
-    snd_click();
-    return 1;
-  }
   }
   return 0;
 }
@@ -796,9 +764,9 @@ static void next_tab(int d) {
 }
 static void next_prog_page(void) {
   int k = 0;
-  while (k < 3 && PROG_PAGES[k] != sTab) k++;
-  for (int i = 1; i <= 3; i++) {
-    int t = PROG_PAGES[(k + i) % 3];
+  while (k < NPROG && PROG_PAGES[k] != sTab) k++;
+  for (int i = 1; i <= NPROG; i++) {
+    int t = PROG_PAGES[(k + i) % NPROG];
     if (tab_visible(t)) { set_tab(t); break; }
   }
   snd_click();
@@ -871,9 +839,9 @@ static void read_input(const Input *in, double dt) {
 }
 
 // Vita 0.2.2: seven items; music = one row (left/right volume, cross next piece); the game saves by itself
-static const char *MENU_ITEMS[] = { "Musik", "Effekte", "Bildrate", "Anzeige FPS/CPU/Akku", "Statistik", "Credits",
+static const char *MENU_ITEMS[] = { "Musik", "Effekte", "Bildrate", "Anzeige FPS/CPU/Akku", "Hinweise", "Statistik", "Credits",
                                     "Spielstand löschen" };
-#define MI_COUNT 7
+#define MI_COUNT 8
 static void menu_label(int i, char *b, size_t n) {
   switch (i) {
   case 0:
@@ -884,6 +852,7 @@ static void menu_label(int i, char *b, size_t n) {
   case 1: snprintf(b, n, "%d %%", S.sfxVol); break;
   case 2: snprintf(b, n, "%d FPS", S.fps30 ? 30 : 60); break;
   case 3: snprintf(b, n, "%s", S.showStats ? "an" : "aus"); break;
+  case 4: snprintf(b, n, "%s", S.hints ? "an" : "aus"); break;
   default: b[0] = 0;
   }
 }
@@ -896,20 +865,21 @@ static void menu_change(int i, int dir) {
   case 1: S.sfxVol = clampi(S.sfxVol + (dir ? dir : 1) * 5, 0, 100); break;
   case 2: S.fps30 = !S.fps30; logf_("[settings] bildrate %d FPS", app_target_fps()); break;
   case 3: S.showStats = !S.showStats; break;
-  case 4: if (!dir) { sOverlay = OV_STATS; sOvT = 0; } break;
-  case 5: if (!dir) { sOverlay = OV_CREDITS; sOvT = 0; sCreditFocus = 0; } break;
-  case 6: if (!dir) { sOverlay = OV_RESET; sOvT = 0; sResetFocus = 1; ach_unlock(&G, ACH_RESET_MODAL_OPENER); } break;
+  case 4: S.hints = !S.hints; break;
+  case 5: if (!dir) { sOverlay = OV_STATS; sOvT = 0; } break;
+  case 6: if (!dir) { sOverlay = OV_CREDITS; sOvT = 0; sCreditFocus = 0; } break;
+  case 7: if (!dir) { sOverlay = OV_RESET; sOvT = 0; sResetFocus = 1; } break;
   }
-  if (i >= 0 && i <= 3) { settings_apply(); settings_save(); }
+  if (i >= 0 && i <= 4) { settings_apply(); settings_save(); }
   snd_click();
 }
 
-// links of the original's credits: viewing one counts for its achievement (the Vita has no browser to open)
-static const struct { const char *name, *url; int ach; } LINKS[4] = {
-  { "Webseite von Ayfri", "ayfri.com", ACH_WEBSITE_CLICK },
-  { "Buy Me a Coffee (Kaffee spendieren)", "buymeacoffee.com/ayfri", ACH_COFFEE_CLICK },
-  { "Discord des Spiels", "discord.ayfri.com", ACH_DISCORD_CLICK },
-  { "Quelltext auf GitHub", "github.com/Ayfri/Atom-Clicker", ACH_GITHUB_CLICK },
+// links of the original's credits (the Vita has no browser to open; cross shows the address)
+static const struct { const char *name, *url; } LINKS[4] = {
+  { "Webseite von Ayfri", "ayfri.com" },
+  { "Buy Me a Coffee (Kaffee spendieren)", "buymeacoffee.com/ayfri" },
+  { "Discord des Spiels", "discord.ayfri.com" },
+  { "Quelltext auf GitHub", "github.com/Ayfri/Atom-Clicker" },
 };
 static int sLinkShown = -1;
 
@@ -945,7 +915,7 @@ static void overlay_keys(void) {
   case OV_CREDITS:
     if (r & B_UP) sCreditFocus = (sCreditFocus + 3) % 4;
     if (r & B_DOWN) sCreditFocus = (sCreditFocus + 1) % 4;
-    if (p & B_CROSS) { sLinkShown = sCreditFocus; ach_unlock(&G, LINKS[sCreditFocus].ach); snd_click(); }
+    if (p & B_CROSS) { sLinkShown = sCreditFocus; snd_click(); }
     if (p & B_SQUARE) { ach_unlock(&G, ACH_HIDDEN_ATOM_CLICKED); chord(784); }
     if (p & (B_CIRCLE | B_START)) { sOverlay = OV_MENU; sLinkShown = -1; }
     break;
@@ -1017,13 +987,24 @@ static void handle_buttons(double dt) {
     }
     return;
   }
-  if (t == T_ACH) {
-    int f = sFocus[T_ACH];
-    if (r & B_LEFT) f--;
-    if (r & B_RIGHT) f++;
-    if (r & B_UP) f -= 22;
-    if (r & B_DOWN) f += 22;
-    sFocus[T_ACH] = clampi(f, 0, NACH - 1);
+  if (t == T_ACH) { // raster by category (0.3.0): left/right in reading order, up/down to the nearest cell of the next row
+    int f = sFocus[T_ACH], k = 0;
+    while (k < NACH && sAchOrd[k] != f) k++;
+    if (k >= NACH) k = 0;
+    if (r & B_LEFT) k = k > 0 ? k - 1 : 0;
+    if (r & B_RIGHT) k = k < NACH - 1 ? k + 1 : NACH - 1;
+    if (r & (B_UP | B_DOWN)) {
+      float cx = sAchX[sAchOrd[k]], cy = sAchY[sAchOrd[k]], best = 1e9f, rowY = (r & B_UP) ? -1e9f : 1e9f;
+      for (int j = 0; j < NACH; j++) { // the next row in that direction
+        float y = sAchY[sAchOrd[j]];
+        if ((r & B_UP) ? (y < cy - 1 && y > rowY) : (y > cy + 1 && y < rowY)) rowY = y;
+      }
+      for (int j = 0; j < NACH; j++) {
+        float y = sAchY[sAchOrd[j]], dx = fabsf(sAchX[sAchOrd[j]] - cx);
+        if (fabsf(y - rowY) < 1 && dx < best) { best = dx; k = j; }
+      }
+    }
+    sFocus[T_ACH] = sAchOrd[k];
     return;
   }
   if (p & B_SELECT) {
@@ -1062,7 +1043,7 @@ static void touch_tap(int id) {
       else if (id == H_BG) sOverlay = OV_NONE;
       break;
     case OV_CREDITS:
-      if (id >= H_CREDIT && id < H_CREDIT + 4) { sCreditFocus = id - H_CREDIT; sLinkShown = sCreditFocus; ach_unlock(&G, LINKS[sCreditFocus].ach); }
+      if (id >= H_CREDIT && id < H_CREDIT + 4) { sCreditFocus = id - H_CREDIT; sLinkShown = sCreditFocus; }
       else if (id == H_HIDDEN) { ach_unlock(&G, ACH_HIDDEN_ATOM_CLICKED); chord(784); }
       else if (id == H_BG || id == H_OK) { sOverlay = OV_MENU; sLinkShown = -1; }
       break;
@@ -1081,9 +1062,10 @@ static void touch_tap(int id) {
     return;
   }
   if (id >= H_TAB && id <= H_TAB + T_PROGRESS) { set_tab(id - H_TAB); audio_sfx("select_001"); return; }
-  if (id >= H_PROG && id < H_PROG + 3) { if (tab_visible(PROG_PAGES[id - H_PROG])) { set_tab(PROG_PAGES[id - H_PROG]); snd_click(); } return; }
+  if (id >= H_PROG && id < H_PROG + NPROG) { if (tab_visible(PROG_PAGES[id - H_PROG])) { set_tab(PROG_PAGES[id - H_PROG]); snd_click(); } return; }
   if (id >= H_REALM && id < H_REALM + REALM_COUNT) { if (sRealm != id - H_REALM) { sRealm = (id - H_REALM + REALM_COUNT - 1) % REALM_COUNT; next_realm(); } return; }
   if (id == H_MENU_BTN) { sOverlay = OV_MENU; sMenuFocus = 0; return; }
+  if (id == H_HINT) { sHint = -1; return; }
   if (id == H_BUYMODE) { S.buyMode = S.buyMode == 0 ? 1 : S.buyMode == 1 ? 3 : 0; settings_save(); snd_click(); return; }
   if (id == H_BUYALL) { int n = upg_buy_all(&G, -1); if (n) { snd_buy(); toast(C_ACC, SPR_I_OVERDRIVE, "%d Upgrades gekauft", n); } else snd_no(); return; }
   if (id >= H_SKILL && id < H_SKILL + NSKILL) {
@@ -1298,43 +1280,8 @@ static uint32_t upg_tint(const UpgDef *u) {
 
 /* ------------------------------------------------------------------ header */
 // the banner patterns of the Quark shop, drawn procedurally across the header strip
-static void draw_banner_pattern(int pat, uint32_t col) {
-  uint32_t c = col_alpha(col_mix(col, RGBA(255, 255, 255, 255), 0.3f), 0.22f);
-  float t = (float)sTime;
-  switch (pat) {
-  case PAT_RAYS: for (int k = 0; k < 24; k++) d_tri(480, 60, k * 42.0f, 0, k * 42.0f + 20, 0, c); break;
-  case PAT_CELLS: for (int k = 0; k < 40; k++) d_arc(k * 26.0f + 13, (k & 1) ? 18 : 34, 11, 11, 0, 6.2832f, 1.2f, c, 6); break;
-  case PAT_WAVES: for (int k = 0; k < 3; k++) for (int i = 0; i < 48; i++) d_line(i * 20.0f, 25 + k * 10 - 12 + 6 * sinf(i * 0.6f + t + k), i * 20.0f + 20, 25 + k * 10 - 12 + 6 * sinf((i + 1) * 0.6f + t + k), 1.2f, c); break;
-  case PAT_CONSTELLATION:
-    for (int i = 0; i < 18; i++) {
-      float x0 = i * 55.0f + 10, y0 = 10 + (i * 37 % 30), x1 = (i + 1) * 55.0f + 10, y1 = 10 + ((i + 1) * 37 % 30);
-      d_line(x0, y0, x1, y1, 1, c);
-      d_disc(x0, y0, 2.5f, col_alpha(c, 3), col_alpha(c, 1));
-    }
-    break;
-  case PAT_CHEVRONS: for (int k = 0; k < 40; k++) { d_line(k * 26.0f, 10, k * 26.0f + 13, 25, 1.5f, c); d_line(k * 26.0f + 13, 25, k * 26.0f, 40, 1.5f, c); } break;
-  case PAT_HAZARD: for (int k = 0; k < 40; k++) d_quad(k * 30.0f, 50, k * 30.0f + 14, 50, k * 30.0f + 44, 0, k * 30.0f + 30, 0, c); break;
-  case PAT_LATTICE: for (int k = 0; k < 40; k++) { d_line(k * 26.0f, 0, k * 26.0f + 50, 50, 1, c); d_line(k * 26.0f + 50, 0, k * 26.0f, 50, 1, c); } break;
-  case PAT_RINGS: for (int k = 1; k < 9; k++) d_arc(480, 25, k * 40.0f, k * 22.0f, 0, 6.2832f, 1.2f, c, 48); break;
-  case PAT_AURORA: for (int k = 0; k < 3; k++) d_glow(160 + k * 320 + 40 * sinf(t * 0.3f + k), 20, 120, c); break;
-  case PAT_STRIPES: for (int k = 0; k < 6; k++) d_rect(0, k * 9.0f + 2, SCREEN_W, 3, c); break;
-  case PAT_ORBITALS: for (int k = 0; k < 3; k++) d_arc(480, 25, 300, 18, k * 1.0472f, k * 1.0472f + 6.2832f, 1.2f, c, 64); break;
-  case PAT_NUCLEUS: for (int k = 0; k < 14; k++) d_disc(480 + 18 * cosf(k * 2.4f) * (k % 3), 25 + 12 * sinf(k * 2.4f) * (k % 3), 6, col_alpha(c, 2.5f), col_alpha(c, 0.5f)); break;
-  case PAT_CLOUD: for (int k = 0; k < 30; k++) d_glow(k * 33.0f + 15, 25 + 12 * sinf(k * 1.7f), 26, c); break;
-  case PAT_BEAM: d_rect(0, 22, SCREEN_W, 6, c); d_glow(fmodf(t * 200, SCREEN_W), 25, 40, col_alpha(c, 2)); break;
-  case PAT_FACETS: for (int k = 0; k < 24; k++) d_tri(k * 40.0f, 0, k * 40.0f + 40, 0, k * 40.0f + 20, 50, (k & 1) ? c : col_alpha(c, 0.4f)); break;
-  case PAT_WEAVE: for (int k = 0; k < 48; k++) d_rect(k * 20.0f, (k & 1) ? 10 : 28, 14, 10, c); break;
-  case PAT_SPLIT: d_tri(0, 0, SCREEN_W, 0, 0, 50, c); break;
-  case PAT_GALAXY: for (int k = 0; k < 60; k++) { float a = k * 0.35f + t * 0.05f, r = k * 7.0f; d_disc(480 + cosf(a) * r, 25 + sinf(a) * r * 0.12f, 1.8f, col_alpha(c, 4), col_alpha(c, 1)); } break;
-  }
-}
 static void draw_header(void) {
-  if (G.s.bannerSel >= 0) { // Quark-shop banner: a three-colour gradient with its pattern
-    const BannerDef *bd = &BANNERS[G.s.bannerSel];
-    d_grad(0, 0, SCREEN_W / 2, 50, col_mix(bd->g[0], RGBA(20, 10, 40, 255), 0.15f), col_mix(bd->g[1], RGBA(20, 10, 40, 255), 0.2f));
-    d_grad(SCREEN_W / 2, 0, SCREEN_W / 2, 50, col_mix(bd->g[1], RGBA(20, 10, 40, 255), 0.2f), col_mix(bd->g[2], RGBA(20, 10, 40, 255), 0.15f));
-    draw_banner_pattern(bd->pattern, bd->g[1]);
-  } else d_grad(0, 0, SCREEN_W, 50, RGBA(34, 18, 62, 255), RGBA(26, 14, 48, 255));
+  d_grad(0, 0, SCREEN_W, 50, RGBA(34, 18, 62, 255), RGBA(26, 14, 48, 255));
   d_line(0, 50, SCREEN_W, 50, 1, C_LINE);
   float x = 12;
   if (G.d.level > 0 || has_feature(&G, FT_LEVELS)) {
@@ -1692,64 +1639,27 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
     } else d_text(F_SMALL, x + w / 2, y + h - 26, AL_CENTER, C_FAINT, "noch nicht bereit");
     break;
   }
-  case R_BOOST: {
-    int c = r->arg;
+  case R_BOOST: { // 0.3.0: distributed automatically, cross = focus
+    int c = r->arg, focus = s->boostFocus1 - 1 == c;
     d_sprite(CUR_SPR[c], x + 24, y + h / 2, 28, 28, 0, RGBA(255, 255, 255, 255));
     d_text(F_BODY, x + 48, y + 4, AL_LEFT, C_TEXT, CUR_NAME[c]);
-    snprintf(b, sizeof b, "+%d %% Gewinn", s->boosts[c] * 10);
+    snprintf(b, sizeof b, "+%d %% Gewinn  ·  %d Punkt%s", s->boosts[c] * 10, s->boosts[c], s->boosts[c] == 1 ? "" : "e");
     d_text(F_TINY, x + 48, y + 27, AL_LEFT, C_DIM, b);
-    float bx = x + w - 190;
-    d_text(F_BODY, bx, y + 10, AL_CENTER, C_ACC, "◀");
-    for (int k = 0; k < 20; k++) d_rect(bx + 16 + k * 7, y + 16, 5, 14, k < s->boosts[c] ? CUR_COL[c] : RGBA(40, 24, 70, 255));
-    d_text(F_BODY, bx + 170, y + 10, AL_CENTER, C_ACC, "▶");
-    hit(H_ROWL + idx, bx - 22, y, 44, h);
-    hit(H_ROWR + idx, bx + 150, y, 44, h);
+    float bx = x + w - 260;
+    for (int k = 0; k < 20; k++) d_rect(bx + k * 7, y + 16, 5, 14, k < s->boosts[c] ? CUR_COL[c] : RGBA(40, 24, 70, 255));
+    if (focus) d_text(F_SMALL, x + w - 14, y + 12, AL_RIGHT, C_GOLD, "Fokus");
+    else rich(F_TINY, x + w - 14, y + 15, AL_RIGHT, C_FAINT, "[x] Fokus", 1);
     break;
   }
-  case R_SPLIT:
-    rich(F_BODY, x + 14, y + 10, AL_LEFT, C_TEXT, "[x] Punkte gleichmäßig verteilen", 1);
-    break;
-  case R_COLLIDER: {
-    double wait = s->colliderReadyAt - G.now;
-    d_sprite(SPR_P_TWIRL_01, x + 24, y + h / 2, 30, 30, (float)sTime, RGBA(150, 200, 255, 255));
-    snprintf(b, sizeof b, "Collider: %s Teilchen (+%s %%)", fint(s->colliderTotal), fn(collider_bonus(&G) * 100));
+  case R_OD: { // 0.3.0: one switch for all generators
+    int n = 0;
+    for (int i = 0; i < NGEN; i++) n += s->odActive[i];
+    d_sprite(SPR_I_OVERDRIVE, x + 24, y + h / 2, 28, 28, 0, RGBA(255, 255, 255, 255));
+    snprintf(b, sizeof b, "Overdrive (%d Generatoren)", n);
     d_text(F_BODY, x + 48, y + 4, AL_LEFT, C_TEXT, b);
-    if (wait > 0) snprintf(b, sizeof b, "nächste Einspeisung in %s", ftime(wait));
-    else snprintf(b, sizeof b, "bereit: [x] einspeisen");
-    rich(F_TINY, x + 48, y + 27, AL_LEFT, wait > 0 ? C_DIM : C_GOOD, b, 1);
-    break;
-  }
-  case R_OD: {
-    int i = r->arg;
-    d_sprite(GEN_SPR[i], x + 24, y + h / 2, 28, 28, 0, RGBA(255, 255, 255, 255));
-    snprintf(b, sizeof b, "Overdrive: %s", GENS[i].name);
-    d_text(F_BODY, x + 48, y + 4, AL_LEFT, C_TEXT, b);
-    d_text(F_TINY, x + 48, y + 27, AL_LEFT, C_DIM, "×2 Produktion, kostet 1 Higgs-Boson je 5 min");
-    d_rrect(x + w - 74, y + 10, 60, 26, 13, s->odActive[i] ? RGBA(90, 200, 120, 255) : RGBA(60, 40, 90, 255));
-    d_text(F_SMALL, x + w - 44, y + 12, AL_CENTER, C_TEXT, s->odActive[i] ? "an" : "aus");
-    break;
-  }
-  case R_TOG_CLICK: case R_TOG_PHCLICK: case R_TOG_UPG: case R_TOG_OFFLINE: case R_TOG_BUY: {
-    int on = 0;
-    const char *name = "", *sub = "";
-    char sb[96] = "";
-    if (r->kind == R_TOG_CLICK) { on = s->autoClick; name = "Autoklicker"; snprintf(sb, sizeof sb, "%s Klicks pro Sekunde", fn(eff_value(&G, ST_AUTO_CLICK, 0, 0))); sub = sb; }
-    if (r->kind == R_TOG_PHCLICK) { on = s->autoClickPhotons; name = "Photonen-Autoklicker"; snprintf(sb, sizeof sb, "%s Photonen je 5 s", fn(eff_value(&G, ST_PHOTON_AUTO_CLICK, 0, 0))); sub = sb; }
-    if (r->kind == R_TOG_UPG) { on = s->autoUpgrade; name = "Auto-Upgrade"; snprintf(sb, sizeof sb, "kauft alle %s Upgrades", ftime(fmax(1, eff_value(&G, ST_AUTO_UPGRADE, 30000, 0) / 1000))); sub = sb; }
-    if (r->kind == R_TOG_OFFLINE) { on = s->offlineEnabled; name = "Offline-Fortschritt"; snprintf(sb, sizeof sb, "10 %% Einkommen, bis %s", ftime(offline_cap(&G))); sub = sb; }
-    if (r->kind == R_TOG_BUY) {
-      on = s->autoBuy[r->arg];
-      snprintf(b, sizeof b, "Autokauf: %s", GENS[r->arg].name);
-      name = b;
-      double v = eff_value(&G, ST_AUTO_BUY, 30000, r->arg + 1);
-      snprintf(sb, sizeof sb, "alle %s", ftime(fmax(v, 1000) / 1000 / eff_value(&G, ST_AUTO_SPEED, 1, 0)));
-      sub = sb;
-      d_sprite(GEN_SPR[r->arg], x + 24, y + h / 2, 26, 26, 0, RGBA(255, 255, 255, 255));
-    } else d_sprite(SPR_I_ATOM, x + 24, y + h / 2, 26, 26, 0, on ? RGBA(150, 255, 170, 255) : RGBA(150, 140, 180, 255));
-    d_text(F_BODY, x + 48, y + 4, AL_LEFT, C_TEXT, name);
-    d_text(F_TINY, x + 48, y + 27, AL_LEFT, C_DIM, sub);
-    d_rrect(x + w - 74, y + 10, 60, 26, 13, on ? RGBA(90, 200, 120, 255) : RGBA(60, 40, 90, 255));
-    d_disc(on ? x + w - 28 : x + w - 60, y + 23, 10, RGBA(255, 255, 255, 255), RGBA(220, 220, 240, 255));
+    d_text(F_TINY, x + 48, y + 27, AL_LEFT, C_DIM, "×2 Produktion je Generator, kostet je 1 Higgs-Boson pro 5 min");
+    d_rrect(x + w - 74, y + 10, 60, 26, 13, s->odAll ? RGBA(90, 200, 120, 255) : RGBA(60, 40, 90, 255));
+    d_disc(s->odAll ? x + w - 28 : x + w - 60, y + 23, 10, RGBA(255, 255, 255, 255), RGBA(220, 220, 240, 255));
     break;
   }
   case R_OBSERVE: {
@@ -1949,34 +1859,13 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
     d_text(F_TINY, x + w - 12, y + 34, AL_RIGHT, C_DIM, b);
     break;
   }
-  case R_QUEST: {
-    int k = r->arg, q = s->questIds[k], done = s->questDone[k];
-    double pr = quest_progress(&G, k), tg = s->questTargets[k];
-    d_sprite(SPR_P_STAR_05, x + 25, y + h / 2, 30, 30, 0, done ? C_GOOD : RGBA(255, 230, 160, 255));
-    char tgs[40];
-    snprintf(tgs, sizeof tgs, "%s", tg < 1e6 ? fint(tg) : fn(tg));
-    snprintf(b, sizeof b, QUESTS[q].desc, tgs);
-    d_fit(F_BODY, x + 50, y + 4, AL_LEFT, done ? C_GOOD : C_TEXT, b, w - 150);
-    bar(x + 50, y + 36, w - 170, 8, (float)(tg > 0 ? pr / tg : 1), done ? C_GOOD : C_ACC);
-    snprintf(b, sizeof b, "%s / %s", tg < 1e6 ? fint(floor(pr < tg ? pr : tg)) : fn(pr < tg ? pr : tg), tgs);
-    d_text(F_TINY, x + w - 12, y + 32, AL_RIGHT, C_DIM, b);
-    d_text(F_SMALL, x + w - 12, y + 6, AL_RIGHT, done ? C_GOOD : RGBA(230, 200, 255, 255), done ? "erledigt" : "+1 Quark");
-    break;
-  }
-  case R_THEME: case R_BANNER: {
+  case R_THEME: {
     int k = r->arg, own, sel, cost;
     const char *name, *desc;
-    if (r->kind == R_THEME) {
-      const ThemeDef *t = &THEMES[k];
-      own = s->themeOwned[k]; sel = s->themeSel[t->realm] == k; cost = t->cost; name = t->name; desc = t->desc;
-      d_disc(x + 25, y + h / 2, 15, t->accent2, t->accent);
-    } else {
-      const BannerDef *bd = &BANNERS[k];
-      own = s->bannerOwned[k]; sel = s->bannerSel == k; cost = bd->cost; name = bd->name; desc = bd->desc;
-      d_grad(x + 8, y + 14, 34, 12, bd->g[0], bd->g[1]);
-      d_grad(x + 8, y + 26, 34, 12, bd->g[1], bd->g[2]);
-    }
-    snprintf(b, sizeof b, "%s: %s", r->kind == R_THEME ? "Farbthema" : "Banner", name);
+    const ThemeDef *t = &THEMES[k];
+    own = s->themeOwned[k]; sel = s->themeSel[t->realm] == k; cost = t->cost; name = t->name; desc = t->desc;
+    d_disc(x + 25, y + h / 2, 15, t->accent2, t->accent);
+    snprintf(b, sizeof b, "Farbthema: %s", name);
     d_fit(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, b, w - 200);
     d_wrap(F_TINY, x + 50, y + 30, w - 180, C_DIM, desc, 2);
     if (own) rich(F_SMALL, x + w - 12, y + 6, AL_RIGHT, sel ? C_GOOD : C_DIM, sel ? "aktiv ([x] aus)" : "[x] verwenden", 1);
@@ -2075,19 +1964,33 @@ static void draw_skills(void) {
   }
 }
 
-static void draw_achievements(void) {
-  const int COLS = 22;
-  float x0 = PX + 10, y0 = CT + 30, cw = 22, ch = 17;
-  int f = sFocus[T_ACH];
-  for (int a = 0; a < NACH; a++) {
-    float x = x0 + (a % COLS) * cw, y = y0 + (a / COLS) * ch;
-    int own = G.s.ach[a];
-    d_rrect(x, y, cw - 3, ch - 3, 5, own ? RGBA(150, 110, 240, 255) : RGBA(40, 26, 70, 255));
-    if (own) d_sprite(SPR_P_STAR_06, x + (cw - 3) / 2, y + (ch - 3) / 2, 14, 14, 0, RGBA(255, 240, 200, 220));
-    if (a == f) d_rrect_line(x - 2, y - 2, cw + 1, ch + 1, 6, 2, C_GOLD);
-    hit(H_ACH + a, x, y, cw, ch);
+static void draw_achievements(void) { // one block per category, its name on the left (0.3.0)
+  float lx = PX + 10, x0 = PX + 138, y = CT + 30, cw = 22, ch = 18;
+  int cols = (int)((PX + PW - 20 - x0) / cw), f = sFocus[T_ACH], n = 0;
+  for (int c = 0; c < NACHCAT; c++) {
+    int k = 0, own = 0, tot = 0;
+    for (int a = 0; a < NACH; a++) if (ACHS[a].cat == c) { tot++; own += G.s.ach[a]; }
+    if (!tot) continue;
+    char b[48];
+    snprintf(b, sizeof b, "%d/%d", own, tot);
+    d_fit(F_TINY, lx, y, AL_LEFT, own == tot ? C_GOLD : C_DIM, ACH_CAT_NAMES[c], 124);
+    d_text(F_TINY, lx, y + 14, AL_LEFT, C_FAINT, b);
+    for (int a = 0; a < NACH; a++) {
+      if (ACHS[a].cat != c) continue;
+      float x = x0 + (k % cols) * cw, yy = y + (k / cols) * ch;
+      int o = G.s.ach[a];
+      d_rrect(x, yy, cw - 3, ch - 3, 5, o ? RGBA(150, 110, 240, 255) : RGBA(40, 26, 70, 255));
+      if (o) d_sprite(SPR_P_STAR_06, x + (cw - 3) / 2, yy + (ch - 3) / 2, 14, 14, 0, RGBA(255, 240, 200, 220));
+      if (a == f) d_rrect_line(x - 2, yy - 2, cw + 1, ch + 1, 6, 2, C_GOLD);
+      hit(H_ACH + a, x, yy, cw, ch);
+      sAchX[a] = x;
+      sAchY[a] = yy;
+      sAchOrd[n++] = a;
+      k++;
+    }
+    float bh = ((k + cols - 1) / cols) * ch;
+    y += (bh > 30 ? bh : 30) + 5;
   }
-  float y = y0 + ((NACH + COLS - 1) / COLS) * ch + 6;
   card(PX + 6, y, PW - 18, CB - y, C_CARD2);
   d_text(F_HEAD, PX + 20, y + 6, AL_LEFT, G.s.ach[f] ? C_GOLD : C_TEXT, ACHS[f].name);
   d_wrap(F_SMALL, PX + 20, y + 36, PW - 50, C_DIM, ACHS[f].desc, 2);
@@ -2127,7 +2030,7 @@ static void draw_panel(void) {
   char b[96];
   if (is_prog(sTab)) { // the pages of the shared tab, SELECT switches
     float px = PX + 8;
-    for (int k = 0; k < 3; k++) {
+    for (int k = 0; k < NPROG; k++) {
       int t = PROG_PAGES[k];
       if (!tab_visible(t)) continue;
       int on = t == sTab;
@@ -2153,7 +2056,7 @@ static void draw_panel(void) {
     d_text(F_SMALL, PX + PW - 18, CT, AL_RIGHT, C_DIM, b);
     hit(H_BUYALL, PX + PW - 18 - bw - 10, CT - 8, bw + 18, 34);
   } else if (sTab == T_BOOST) {
-    snprintf(b, sizeof b, "Punkte %d / %d (1 je Generator-Rang)", boost_points_used(&G), boost_points_total(&G));
+    snprintf(b, sizeof b, "%d Punkte (1 je Generator-Rang), %s", boost_points_total(&G), G.s.boostFocus1 ? "Fokus + Rest gleichmäßig" : "gleichmäßig verteilt");
     d_text(F_SMALL, PX + PW - 18, CT + 2, AL_RIGHT, C_DIM, b);
   } else if (sTab == T_QUARK) {
     snprintf(b, sizeof b, "%s", fint(G.s.quarks));
@@ -2169,10 +2072,6 @@ static void draw_panel(void) {
   } else if (sTab == T_PRISM) {
     snprintf(b, sizeof b, "Spektrum %d / %d / %d", spectrum_level(&G, 0), spectrum_level(&G, 1), spectrum_level(&G, 2));
     d_text(F_SMALL, PX + PW - 18, CT + 2, AL_RIGHT, C_DIM, b);
-  } else if (sTab == T_QUEST) {
-    int dk = G.s.dayKey;
-    snprintf(b, sizeof b, "%02d.%02d.", dk % 100, dk / 100 % 100);
-    d_text(F_SMALL, PX + PW - 18, CT + 2, AL_RIGHT, C_DIM, b);
   } else if (sTab == T_SKILL) {
     int own = 0;
     for (int k = 0; k < NSKILL; k++) own += G.s.skill[k];
@@ -2185,7 +2084,8 @@ static void draw_panel(void) {
   // footer: at most three hints, one size up (Vita 0.2.2)
   d_rect(PX - 8, CB + 6, SCREEN_W - PX + 8, SCREEN_H - CB - 6, RGBA(26, 14, 48, 255));
   const char *h = sTab == T_PRESTIGE ? "[x] kurz halten: ausführen    ↑↓ wählen"
-                  : sTab == T_BOOST || sTab == T_RAD ? "[x] wählen    ◀▶ ändern    ↑↓ Zeile"
+                  : sTab == T_BOOST ? "[x] Fokus / Overdrive an-aus    ↑↓ Zeile"
+                  : sTab == T_RAD ? "[x] wählen    ◀▶ ändern    ↑↓ Zeile"
                   : sTab == T_TABLE ? "[x] bestimmen / Schmiede    ▶ Quelle ausbauen"
                   : sTab == T_COSMOS ? "[x] kaufen / beobachten    [s] Himmel antippen"
                   : sTab == T_QUEST ? "Aufgaben zählen von selbst    SELECT Seite"
@@ -2239,7 +2139,7 @@ static void box(float x, float y, float w, float h) {
 
 static void draw_menu(void) {
   dim();
-  float x = 270, y = 90, w = 420, h = 360;
+  float x = 270, y = 72, w = 420, h = 396;
   box(x, y, w, h);
   d_sprite(SPR_C_ATOM, x + 36, y + 32, 34, 34, (float)sTime * 0.3f, RGBA(255, 255, 255, 255));
   d_text(F_BIG, x + 62, y + 12, AL_LEFT, C_TEXT, "Atom Clicker");
@@ -2391,14 +2291,80 @@ static void draw_intro(void) {
   d_text(F_BIG, 480, 166, AL_CENTER, C_TEXT, "Atom Clicker");
   static const char *L[] = {
     "[s] oder Atom antippen: Atome erzeugen",
-    "[x] kaufen  ·  Steuerkreuz wählen  ·  L/R Reiter",
+    "[x] kaufen  ·  Steuerkreuz wählen  ·  L/R Reiter des Reichs",
     "[o] Higgs-Boson fangen (Bonus für kurze Zeit)",
     "[t] Reich wechseln (Photonen, Strahlung, Kosmos …)",
-    "SELECT Kaufmenge / alle Upgrades  ·  START Menü",
+    "SELECT Kaufmenge / alle Upgrades / Seite  ·  START Menü",
     "Alles geht auch per Touch.",
   };
   for (int i = 0; i < 6; i++) rich(F_BODY, 480, 220 + i * 34, AL_CENTER, i == 5 ? C_DIM : C_TEXT, L[i], 1);
+  if (sOldSave) // 0.3.0 does not take over older saves
+    d_text(F_SMALL, 480, 408, AL_CENTER, C_GOLD, "Neu in 0.3.0: neuer Spielstand (der alte liegt als save.bin.old daneben).");
   d_text(F_SMALL, 480, 434, AL_CENTER, C_FAINT, "Original von Ayfri (GPLv3) · Vita-Fassung " VERSION_STR);
+}
+
+/* ------------------------------------------------------------------ context hints (0.3.0, the original's hints.ts) */
+// one sentence per system at its first appearance; shown once (bit in the save), switchable in the menu
+static int hint_due(int k) {
+  Save *s = &G.s;
+  switch (k) {
+  case 0: return G.d.genTotal == 0 && s->protonisesAll == 0;
+  case 1: return s->cur[CUR_ATOMS].amount >= 10 && G.d.genTotal == 0;
+  case 2: return tab_visible(T_UPG) && s->cur[CUR_ATOMS].earnedAll >= 300;
+  case 3: return tab_visible(T_PRESTIGE);
+  case 4: return progress_open();
+  case 5: return tab_visible(T_SKILL) && s->cur[CUR_PROTONS].amount >= 1;
+  case 6: return tab_visible(T_BOOST);
+  case 7: return has_feature(&G, FT_STABILITY_FIELD);
+  case 8: return has_feature(&G, FT_OVERDRIVE);
+  case 9: return s->electronizesAll == 0 && G.d.electronGain >= 1;
+  case 10: return s->realmPhotons;
+  case 11: return s->realmRadiation;
+  case 12: return s->radUnlocked && G.d.radCpm >= game_ionize_cpm(&G) * 0.5;
+  case 13: return G.d.cosmosOpen;
+  case 14: return G.d.prismOpen;
+  case 15: return G.d.tableOpen;
+  case 16: return upg_visible(&G, U_ELECTRON_AUTO_PROTONISE) || s->upg[U_ELECTRON_AUTO_PROTONISE];
+  }
+  return 0;
+}
+static const char *const HINTS[17][2] = {
+  { "Willkommen!", "Tippe das Atom an oder drücke Viereck: jeder Klick bringt Atome." },
+  { "Generatoren", "Generatoren erzeugen Atome von selbst – kaufe mit Kreuz dein erstes Molekül." },
+  { "Upgrades", "Upgrades (Reiter mit R) vervielfachen die Produktion bis zum nächsten Prestige." },
+  { "Prestige", "Protonisieren setzt Atome und Generatoren zurück und gibt Protonen – der nächste Lauf geht viel schneller." },
+  { "Fortschritt", "Unter „Fortschritt“ stehen die Erfolge (je 1 Quark) und der Quark-Laden." },
+  { "Fertigkeiten", "Fertigkeiten kosten Protonen und schalten Systeme frei: Stufen, Automatik, neue Reiche." },
+  { "Boosts", "Jeder Generator-Rang (100 Stück) gibt einen Boost-Punkt; sie verteilen sich selbst, Kreuz setzt einen Fokus." },
+  { "Stabilitätsfeld", "Das Feld wächst mit der Zeit seit dem letzten Prestige und vervielfacht die Produktion." },
+  { "Overdrive", "Overdrive (Reiter Boosts) verdoppelt alle Generatoren, kostet aber je Generator 1 Higgs-Boson pro 5 min." },
+  { "Elektronisieren", "Elektronisieren setzt auch die Protonen zurück und gibt Elektronen für Automatik und Reaktor." },
+  { "Photonenreich", "Mit Dreieck wechselst du ins Photonenreich: Photonen antippen, goldene (angeregte) sind mehr wert." },
+  { "Strahlungsreich", "Der Reaktor macht aus eingespeisten Elektronen Masse; der Steuerstab tauscht Leistung gegen Abbrand." },
+  { "Ionisieren", "Hält der Reaktor die Ionisierungslinie 60 s lang, kannst du ionisieren – das öffnet den Kosmos." },
+  { "Kosmos", "Sternenlicht kauft Blende, Instrumente und Studien; beobachten findet neue Himmelsobjekte." },
+  { "Prisma", "Farbige Photonen geben Licht fürs Prisma; seine Upgrades heben u. a. die Reaktorgrenze." },
+  { "Periodensystem", "Quellen schmieden Elemente; bestimme sie mit Kreuz – jedes stärkt einen Generator." },
+  { "Auto-Protonisieren", "Dieses Elektronen-Upgrade protonisiert selbst, sobald der Gewinn das Dreifache des letzten beträgt." },
+};
+static double sHintT;
+static void draw_hint(double dt) {
+  if (sHint < 0) {
+    if (!S.hints || sOverlay != OV_NONE) return;
+    for (int k = 0; k < 17; k++)
+      if (!(G.s.hintsSeen >> k & 1) && hint_due(k)) { sHint = k; sHintT = 0; G.s.hintsSeen |= 1u << k; break; }
+    if (sHint < 0) return;
+  }
+  sHintT += dt;
+  if (sHintT > 11 || !S.hints) { sHint = -1; return; }
+  float a = sHintT < 0.3 ? (float)(sHintT / 0.3) : sHintT > 10.4 ? (float)((11 - sHintT) / 0.6) : 1;
+  float x = PX + 2, w = PW - 16, h = 84, y = CB - 90; // above the footer of the right panel (toasts use the scene)
+  d_rrect(x, y, w, h, 12, RGBA(30, 18, 58, (int)(252 * a)));
+  d_rrect_line(x, y, w, h, 12, 1.5f, col_alpha(C_GOLD, 0.8f * a));
+  d_text(F_SMALL, x + 14, y + 6, AL_LEFT, col_alpha(C_GOLD, a), HINTS[sHint][0]);
+  d_text(F_TINY, x + w - 12, y + 9, AL_RIGHT, col_alpha(C_FAINT, a), "Hinweis (Menü: aus)");
+  d_wrap(F_TINY, x + 14, y + 32, w - 28, col_alpha(C_TEXT, a), HINTS[sHint][1], 3);
+  hit(H_HINT, x, y, w, h);
 }
 
 /* ------------------------------------------------------------------ events */
@@ -2411,7 +2377,6 @@ static void handle_events(void) {
   }
   if (e[EV_LEVEL] && (G.d.level % (G.d.level < 100 ? 10 : 50) == 0)) { toast(RGBA(150, 255, 170, 255), SPR_I_OVERDRIVE, "Stufe %d erreicht", G.d.level); audio_tone(1046.5f, 0.2f, 0.10f, 0, 0); }
   if (e[EV_HIGGS_SPAWN]) audio_tone(1567.98f, 0.3f, 0.10f, 0, 0);
-  if (e[EV_AUTOUPGRADE] && G.lastAutoUpgrades > 0) toast(C_ACC, SPR_I_OVERDRIVE, "Auto-Upgrade: %d gekauft", G.lastAutoUpgrades);
   if (e[EV_DISCOVER]) {
     const ObjDef *o = &OBJS[G.lastDiscover];
     toast(o->color, SPR_I_STARLIGHT, "Entdeckt: %s (%s, %s)", o->name, o->discoverer, o->year);
@@ -2434,11 +2399,7 @@ static void handle_events(void) {
     logf_("[tabelle] bestimmt (%d/%d)", G.d.identifiedN, NELEM);
     toast(C_GOOD, SPR_P_WINDOW_04, "Element bestimmt (%d/%d)", G.d.identifiedN, NELEM);
   }
-  if (e[EV_QUEST]) {
-    toast(RGBA(230, 200, 255, 255), SPR_P_STAR_05, "Tagesaufgabe erledigt: +1 Quark");
-    logf_("[aufgabe] erledigt %s", QUESTS[G.s.questIds[G.lastQuest]].id);
-    chord(587.33f);
-  }
+  if (e[EV_AUTOPROTON]) logf_("[prestige] auto-protonisiert (%d)", G.s.protonisesAll);
   if (e[EV_GUEST] == 0 && G.guestShownAt >= 0 && G.now - G.guestShownAt < 0.05) audio_tone(1760, 0.4f, 0.08f, 0, 0);
   memset(G.events, 0, sizeof G.events);
 }
@@ -2494,7 +2455,7 @@ int app_init(const AppConfig *cfg) {
   }
   G.fieldW = PF_W;
   G.fieldH = PF_H;
-  if (!S.seenIntro && sOverlay == OV_NONE) { sOverlay = OV_INTRO; sOvT = 0; }
+  if ((!S.seenIntro || sOldSave) && sOverlay == OV_NONE) { sOverlay = OV_INTRO; sOvT = 0; }
   logf_("[settings] musik %d, lautstaerke %d/%d, %d FPS, kaufmenge %d, eckanzeige %d", S.music, S.musicVol, S.sfxVol,
         app_target_fps(), S.buyMode, S.showStats);
   log_status("start");
@@ -2537,6 +2498,7 @@ void app_frame(const Input *in, double dt) {
   draw_header();
   scene_draw_fx();
   draw_toasts(dt);
+  draw_hint(dt);
   draw_corner_stats();
   switch (sOverlay) {
   case OV_MENU: draw_menu(); break;

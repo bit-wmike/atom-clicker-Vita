@@ -47,7 +47,6 @@ double game_rand(Game *g) {
 }
 
 double game_cur(Game *g, int c) { return g->s.cur[c].amount; }
-static int sOffline; // inside game_offline: daily quest counters stay still like the original's applyingOfflineProgress
 
 void cur_add(Game *g, int c, double a) {
   if (!(a > 0)) return;
@@ -66,7 +65,6 @@ int cur_spend(Game *g, int c, double a) {
 }
 
 int skill_owned(Game *g, int k) { return g->s.skill[k] != 0; }
-void daily_count(Game *g, int metric, double n) { if (!sOffline && n > 0) g->s.daily[metric] += n; }
 int has_feature(Game *g, int ft) { return g->d.feature[ft]; }
 static int gen_level(const Game *g, int i) { return g->s.genCount[i] / LEVEL_UP_COST; }
 
@@ -150,7 +148,7 @@ static double dyn_value(Game *g, const DynRef *r) {
   case DY_QUANTUM: return 1 + floor(g->d.genTotal / 100) * 0.2;
   case DY_ACCELERATOR: return 1 + s->protonisesRun * 0.25;
   case DY_SYNERGY: return 1 + g->d.typesOwned * 0.05;
-  case DY_COLLIDER: return 1 + collider_bonus(g);
+  case DY_COLLIDER: return 1; // the Collider is gone since Vita 0.3.0
   case DY_PHOTON_LEVELS: return 1 + g->d.photonLevels * 0.01;
   case DY_STAB_SHARE: return 1 + (g->d.stability - 1) * r->param;
   case DY_OVERDRIVE: return s->odActive[r->target - 1] ? 2.0 : 1.0;
@@ -193,46 +191,11 @@ void game_new(Game *g, double wall) {
 
 static double rnd_between(Game *g, double a, double b) { return a + (b - a) * game_rand(g); }
 
-// save.bin of version 0.1.x (6 currencies, 221 achievements, 6 Quark items); same field order as Save up to pad[2]
-typedef struct {
-  char magic[4];
-  int32_t version;
-  CurState cur[6];
-  int32_t genCount[NGEN];
-  uint8_t genUnlocked[NGEN];
-  int32_t keptGen[NGEN];
-  uint8_t upg[NUPG];
-  uint8_t skill[NSKILL];
-  uint8_t photon[NPHOTON];
-  uint8_t rad[NRAD];
-  uint8_t ach[221];
-  uint8_t quark[6];
-  int32_t boosts[6];
-  double totalXP;
-  double clicksRun, clicksAll;
-  int32_t protonisesAll, protonisesRun, electronizesAll, electronizesRun, ionizesAll;
-  double genPurchasedAll, upgPurchasedAll, powerUpsCollected;
-  double inGameTime, startDate, lastSave, lastInteraction, runStartedAt, highestAPS, highestAPSRun;
-  ActivePowerUp pu[MAX_POWERUPS];
-  int32_t npu;
-  uint8_t odActive[NGEN];
-  double odPaidUntil[NGEN];
-  double radMass, radRod, radPeak;
-  int32_t radUnlocked;
-  uint8_t autoClick, autoClickPhotons, autoUpgrade, offlineEnabled;
-  uint8_t autoBuy[NGEN];
-  double quarks, colliderTotal, colliderReadyAt;
-  uint8_t realmPhotons, realmRadiation;
-  uint8_t pad[2];
-  double reserve[32];
-} SaveV1;
-
 static void save_defaults(Save *s) {
   s->research = s->studying = s->observing = -1;
   s->forges = 1;
   s->tuning = 375;
   for (int i = 0; i < 4; i++) s->themeSel[i] = -1;
-  s->bannerSel = -1;
 }
 
 int save_load(Save *dst, const void *buf, long len) {
@@ -244,27 +207,7 @@ int save_load(Save *dst, const void *buf, long len) {
     memcpy(dst, b, sizeof *dst);
     return 1;
   }
-  if (ver != 1 || len != (long)sizeof(SaveV1)) return 0;
-  static SaveV1 o;
-  memcpy(&o, b, sizeof o);
-  Save *s = dst;
-  memset(s, 0, sizeof *s);
-  memcpy(s->magic, SAVE_MAGIC, 4);
-  s->version = SAVE_VERSION;
-  for (int c = 0; c < 6; c++) { s->cur[c] = o.cur[c]; s->boosts[c] = o.boosts[c]; }
-#define CP(f) memcpy(&s->f, &o.f, sizeof o.f)
-  CP(genCount); CP(genUnlocked); CP(keptGen); CP(upg); CP(skill); CP(photon); CP(rad);
-  for (int a = 0; a < 221; a++) if (o.ach[a] && ACH_V1[a] >= 0) s->ach[ACH_V1[a]] = 1;
-  for (int q = 0; q < 6; q++) s->quark[q + 1] = o.quark[q]; // the third daily quest item comes first now
-  CP(totalXP); CP(clicksRun); CP(clicksAll); CP(protonisesAll); CP(protonisesRun); CP(electronizesAll);
-  CP(electronizesRun); CP(ionizesAll); CP(genPurchasedAll); CP(upgPurchasedAll); CP(powerUpsCollected);
-  CP(inGameTime); CP(startDate); CP(lastSave); CP(lastInteraction); CP(runStartedAt); CP(highestAPS); CP(highestAPSRun);
-  CP(pu); CP(npu); CP(odActive); CP(odPaidUntil); CP(radMass); CP(radRod); CP(radPeak); CP(radUnlocked);
-  CP(autoClick); CP(autoClickPhotons); CP(autoUpgrade); CP(offlineEnabled); CP(autoBuy); CP(quarks);
-  CP(colliderTotal); CP(colliderReadyAt); CP(realmPhotons); CP(realmRadiation);
-#undef CP
-  save_defaults(s);
-  return 2;
+  return ver >= 1 && ver < SAVE_VERSION ? 3 : 0; // 3 = a save of an older version (not taken over since 0.3.0)
 }
 
 void game_fix(Game *g) {
@@ -301,13 +244,9 @@ void game_fix(Game *g) {
   }
   if (s->forges < 1 || s->forges > 5) s->forges = 1;
   if (s->tuning < 375 || s->tuning > 875) s->tuning = 375;
-  if (s->nquests < 0 || s->nquests > 4) s->nquests = 0;
-  for (int k = 0; k < 4; k++) {
-    if (s->questIds[k] < 0 || s->questIds[k] >= NQUEST) s->questIds[k] = 0;
-    if (s->themeSel[k] < -1 || s->themeSel[k] >= NTHEME) s->themeSel[k] = -1;
-  }
-  if (s->bannerSel < -1 || s->bannerSel >= NBANNER) s->bannerSel = -1;
-  for (int q = 0; q < QM_CAP; q++) if (!(s->daily[q] >= 0)) s->daily[q] = 0;
+  for (int k = 0; k < 4; k++) if (s->themeSel[k] < -1 || s->themeSel[k] >= NTHEME) s->themeSel[k] = -1;
+  if (s->boostFocus1 > CUR_COUNT) s->boostFocus1 = 0;
+  if (!(s->autoProtonLast >= 0)) s->autoProtonLast = 0;
   if (!g->rng) g->rng = 0x1234567u;
   g->effDirty = 1;
   g->higgsShownAt = -1;
@@ -320,6 +259,7 @@ void game_fix(Game *g) {
 }
 
 /* ------------------------------------------------------------------ derived values */
+static void boost_auto(Game *g);
 double boost_mul(Game *g, int c) { return 1 + g->s.boosts[c] * 0.1; }
 // RadiationManager.maxCpm with ChromaticManager.reactorCapBonus (Blue Coolant)
 double rad_max_cpm(Game *g) {
@@ -327,7 +267,6 @@ double rad_max_cpm(Game *g) {
   return (1000 * (1 + s->rad[RU_COOLANT_PUMPS] * 0.5) + s->rad[RU_FUSION_IGNITION] * 1000) * (1 + 0.1 * s->prism[PR_BLUE_COOLANT]);
 }
 
-double collider_bonus(Game *g) { return floor(g->s.colliderTotal / 1000.0) * 0.001; }
 
 static double rad_cpm_for(Game *g, double mass, double rod) {
   if (mass <= 0 || rod <= 0) return 0;
@@ -356,6 +295,10 @@ void game_derive(Game *g) {
     d->genLevels += gen_level(g, i);
     d->typesOwned += s->genCount[i] > 0;
   }
+  boost_auto(g);
+  // Vita 0.3.0: automation that was bought is always on (no switches)
+  s->autoClick = s->autoClickPhotons = s->autoUpgrade = s->offlineEnabled = 1;
+  memset(s->autoBuy, 1, sizeof s->autoBuy);
   d->photonLevels = 0;
   for (int p = 0; p < NPHOTON; p++) d->photonLevels += s->photon[p];
 
@@ -445,15 +388,13 @@ void game_derive(Game *g) {
 /* ------------------------------------------------------------------ atoms, clicks */
 static void add_atoms(Game *g, double a) {
   cur_add(g, CUR_ATOMS, a);
-  daily_count(g, QM_ATOMSEARNED, a);
   if (a > 0 && has_feature(g, FT_LEVELS)) g->s.totalXP += a * XP_PER_ATOM * eff_value(g, ST_XP_GAIN, 1, 0);
 }
 
 static void increment_clicks(Game *g, int isAuto, double n) {
   g->s.clicksRun += n;
   g->s.clicksAll += n;
-  daily_count(g, QM_CLICKS, n);
-  if (!has_feature(g, isAuto ? FT_STABLE_ATOM_AUTO_CLICK : FT_STABLE_ATOM_CLICK)) g->s.lastInteraction = g->now;
+  (void)isAuto; // Vita 0.3.0: clicks never reset the Stability Field (the five "calm" skills are rules now)
 }
 
 void game_click_atom(Game *g) {
@@ -482,7 +423,6 @@ int gen_buy(Game *g, int i, double amount) {
   g->s.genCount[i] += (int)amount;
   g->s.genUnlocked[i] = 1;
   g->s.genPurchasedAll += amount;
-  daily_count(g, QM_GENERATORSPURCHASED, amount);
   game_derive(g);
   return 1;
 }
@@ -532,7 +472,6 @@ int upg_buy(Game *g, int u) {
   if (g->s.upg[u] || !upg_visible(g, u) || !cur_spend(g, UPGS[u].cur, UPGS[u].cost)) return 0;
   g->s.upg[u] = 1;
   g->s.upgPurchasedAll++;
-  daily_count(g, QM_UPGRADESPURCHASED, 1);
   g->effDirty = 1;
   game_derive(g);
   return 1;
@@ -563,7 +502,6 @@ int upg_buy_all(Game *g, int currency) {
   if (!bought) return 0;
   for (int c = 0; c < CUR_COUNT; c++) cur_remove(g, c, g->s.cur[c].amount - rem[c]);
   g->s.upgPurchasedAll += bought;
-  daily_count(g, QM_UPGRADESPURCHASED, bought);
   g->effDirty = 1;
   game_derive(g);
   return bought;
@@ -592,11 +530,6 @@ int skill_buy(Game *g, int k) {
   if (!skill_can(g, k) || !cur_spend(g, SKILLS[k].cur, SKILLS[k].cost)) return 0;
   g->s.skill[k] = 1;
   g->effDirty = 1;
-  // a fresh automation starts on: the original's settings default to off, but on the Vita every toggle costs a trip
-  // to the Automatik tab, so the first purchase switches it on (it can be turned off there)
-  if (k == SK_autoClicker) g->s.autoClick = 1;
-  if (k == SK_autoUpgrade) g->s.autoUpgrade = 1;
-  for (int i = 0; i < NGEN; i++) if (k == SK_moleculeAutoBuy + i) g->s.autoBuy[i] = 1;
   sync_unlocks(g);
   return 1;
 }
@@ -642,7 +575,6 @@ int rad_inject(Game *g, double e) {
   if (!g->s.radUnlocked || !(e > 0) || g->s.cur[CUR_ELECTRONS].amount < e) return 0;
   cur_remove(g, CUR_ELECTRONS, e);
   g->s.radMass += e * g->d.radMassPerElectron;
-  daily_count(g, QM_FUELINJECTED, e * g->d.radMassPerElectron);
   game_derive(g);
   return 1;
 }
@@ -713,21 +645,20 @@ int quark_refund(Game *g, int q) { // the original refunds boosts in full
 // resetLayer: stats of layer 1..layer go back to their defaults (stats.ts), currencies of those layers too
 static void reset_layer(Game *g, int layer) {
   Save *s = &g->s;
-  int keepBoosts = s->quark[QK_CONVENIENCE_KEEP_CURRENCY_BOOSTS];
   if (layer >= 1) { // PROTONIZER
     s->npu = 0;
-    if (!keepBoosts) memset(s->boosts, 0, sizeof s->boosts);
     memset(s->genCount, 0, sizeof s->genCount);
     memset(s->genUnlocked, 0, sizeof s->genUnlocked);
     memset(s->keptGen, 0, sizeof s->keptGen);
     memset(s->odActive, 0, sizeof s->odActive);
-    memset(s->odPaidUntil, 0, sizeof s->odPaidUntil);
+    // odPaidUntil stays: Overdrive time that was paid for is not lost by a prestige (Vita 0.3.0, one switch for all)
     s->clicksRun = 0;
     s->totalXP = 0;
     memset(s->upg, 0, sizeof s->upg);
     s->cur[CUR_ATOMS].amount = s->cur[CUR_ATOMS].earnedRun = 0;
   }
   if (layer >= 2) { // ELECTRONIZE
+    s->autoProtonLast = 0;
     s->highestAPSRun = 0;
     s->protonisesRun = 0;
     s->cur[CUR_PROTONS].amount = s->cur[CUR_PROTONS].earnedRun = 0;
@@ -771,9 +702,9 @@ static void prestige(Game *g, int layer, int gainCur, double gain) {
 int game_protonize(Game *g) {
   if (g->s.cur[CUR_ATOMS].amount < PROTONS_ATOMS_REQUIRED) return 0;
   double gain = g->d.protonGain;
+  g->s.autoProtonLast = gain;
   g->s.protonisesAll++;
   g->s.protonisesRun++;
-  daily_count(g, QM_PROTONISES, 1);
   prestige(g, 1, CUR_PROTONS, gain);
   cur_add(g, CUR_ATOMS, eff_value(g, ST_START_ATOMS, 0, 0));
   game_derive(g);
@@ -786,7 +717,6 @@ int game_electronize(Game *g) {
   double gain = g->d.electronGain;
   g->s.electronizesAll++;
   g->s.electronizesRun++;
-  daily_count(g, QM_ELECTRONIZES, 1);
   prestige(g, 2, CUR_ELECTRONS, gain);
   g->events[EV_ELECTRONIZE]++;
   return 1;
@@ -824,29 +754,40 @@ int boost_remove(Game *g, int c) {
   game_derive(g);
   return 1;
 }
-void boost_assign_all(Game *g, int c) {
-  int free = boost_points_total(g) - boost_points_used(g), room = MAX_BOOST_POINTS - g->s.boosts[c];
-  int add = free < room ? free : room;
-  if (add > 0) g->s.boosts[c] += add;
-  game_derive(g);
-}
-// splitCurrencyBoostsEvenly over the currencies the player has earned
-void boost_split_even(Game *g) {
-  int list[CUR_COUNT], n = 0;
-  for (int c = 0; c < CUR_COUNT; c++) if (c != CUR_HIGGS && g->s.cur[c].earnedAll > 0) list[n++] = c;
-  if (!n) return;
-  int b[CUR_COUNT] = { 0 }, rem = boost_points_total(g);
-  for (int i = 0; rem > 0 && i < n * MAX_BOOST_POINTS; i++) {
+// Vita 0.3.0: the points distribute themselves - evenly over the earned currencies, or as many as possible on the
+// focus currency (boostFocus1 - 1) and the rest evenly
+static void boost_auto(Game *g) {
+  Save *s = &g->s;
+  int list[CUR_COUNT], n = 0, focus = s->boostFocus1 - 1, rem = g->d.genLevels;
+  for (int c = 0; c < CUR_COUNT; c++) if (c != CUR_HIGGS && c != focus && s->cur[c].earnedAll > 0) list[n++] = c;
+  int b[CUR_COUNT] = { 0 };
+  if (focus >= 0 && focus < CUR_COUNT) { b[focus] = rem < MAX_BOOST_POINTS ? rem : MAX_BOOST_POINTS; rem -= b[focus]; }
+  for (int i = 0; rem > 0 && n > 0 && i < n * MAX_BOOST_POINTS; i++) {
     int c = list[i % n];
     if (b[c] >= MAX_BOOST_POINTS) continue;
     b[c]++;
     rem--;
   }
-  memcpy(g->s.boosts, b, sizeof b);
+  for (int c = 0; c < CUR_COUNT; c++) s->boosts[c] = b[c];
+}
+void boost_focus(Game *g, int c) {
+  g->s.boostFocus1 = (uint8_t)(g->s.boostFocus1 == c + 1 ? 0 : c + 1);
   game_derive(g);
 }
 
 /* ------------------------------------------------------------------ overdrive */
+// Vita 0.3.0: one switch for all generators; owned generators join while it is on
+void overdrive_set_all(Game *g, int on) {
+  Save *s = &g->s;
+  s->odAll = (uint8_t)(on && has_feature(g, FT_OVERDRIVE));
+  if (!s->odAll) memset(s->odActive, 0, sizeof s->odActive);
+  game_derive(g);
+}
+static void overdrive_join(Game *g) {
+  Save *s = &g->s;
+  if (!s->odAll || !has_feature(g, FT_OVERDRIVE)) return;
+  for (int i = 0; i < NGEN; i++) if (!s->odActive[i] && s->genCount[i] > 0) overdrive_toggle(g, i);
+}
 int overdrive_toggle(Game *g, int i) {
   Save *s = &g->s;
   if (s->odActive[i]) { s->odActive[i] = 0; game_derive(g); return 1; }
@@ -868,15 +809,6 @@ static void overdrive_renew(Game *g, int i, double now) {
   else s->odActive[i] = 0;
 }
 
-/* ------------------------------------------------------------------ collider (offline ring) */
-int collider_inject(Game *g) {
-  if (!has_feature(g, FT_COLLIDER) || g->now < g->s.colliderReadyAt) return 0;
-  g->s.colliderTotal += COLLIDER_PER_INJECT;
-  g->s.colliderReadyAt = g->now + COLLIDER_COOLDOWN;
-  game_derive(g);
-  return 1;
-}
-
 /* ------------------------------------------------------------------ power-ups (Bonus.svelte) */
 int higgs_collect(Game *g) {
   Save *s = &g->s;
@@ -884,8 +816,6 @@ int higgs_collect(Game *g) {
   const PowerUpDef *p = &POWERUPS[g->higgsPu];
   if (s->npu < MAX_POWERUPS) s->pu[s->npu++] = (ActivePowerUp){ p->multiplier * g->d.puEffMul, p->duration * g->d.puDurMul, g->now };
   s->powerUpsCollected++;
-  daily_count(g, QM_POWERUPSCOLLECTED, 1);
-  daily_count(g, QM_HIGGSBOSONSCOLLECTED, 1);
   if (s->cur[CUR_ATOMS].earnedRun == 0) ach_unlock(g, ACH_HIGGS_NO_ATOMS);
   cur_add(g, CUR_HIGGS, 1);
   // Vita 0.2.2: catching a boson never resets the Stability Field (the original's "Calm catch" rule always applies)
@@ -957,8 +887,6 @@ int photon_click(Game *g, int idx, int isAuto) {
   }
   else { cur_add(g, CUR_PHOTONS, v * boost_mul(g, CUR_PHOTONS)); g->events[EV_PHOTON]++; }
   g->circles[idx] = g->circles[--g->ncircles];
-  if (g->s.photon[PH_EXCITED_STABILIZATION] > 0 && !has_feature(g, isAuto ? FT_STABLE_PHOTON_AUTO_CLICK : FT_STABLE_PHOTON_CLICK))
-    g->s.lastInteraction = g->now;
   return 1;
 }
 
@@ -998,7 +926,6 @@ static void photon_update(Game *g, double dt) {
 void ach_unlock(Game *g, int a) {
   if (g->s.ach[a]) return;
   g->s.ach[a] = 1;
-  daily_count(g, QM_ACHIEVEMENTSUNLOCKED, 1);
   g->s.quarks += 1; // QUARK_ACHIEVEMENT_REWARD, claimed at once (no server)
   g->lastAch = a;
   g->events[EV_ACH]++;
@@ -1092,6 +1019,7 @@ void game_update(Game *g, double dt) {
     g->radAcc -= 1.0;
     rad_tick(g, 1.0);
     for (int i = 0; i < NGEN; i++) if (s->odActive[i] && has_feature(g, FT_OVERDRIVE)) overdrive_renew(g, i, g->now);
+    overdrive_join(g);
   }
   drop_expired_powerups(g);
   higgs_update(g);
@@ -1116,6 +1044,10 @@ void game_update(Game *g, double dt) {
       g->autoUpgradeNext = g->now + d->autoUpgradeInterval;
     }
   } else g->autoUpgradeNext = 0;
+  // Auto-Protonize (Vita 0.3.0, gap 2 of the review): once the gain is 3x the last protonize, after 30 s of run
+  if (g->s.upg[U_ELECTRON_AUTO_PROTONISE] && g->now - g->s.runStartedAt > 30 && g->d.protonGain >= 1 &&
+      g->d.protonGain >= 3 * g->s.autoProtonLast && game_protonize(g))
+    g->events[EV_AUTOPROTON]++;
   // achievements, once per second like the original sweep
   g->achAcc += dt;
   if (g->achAcc >= 1.0) {
@@ -1172,7 +1104,6 @@ void game_offline(Game *g, double away, OfflineSummary *sum) {
   memset(s->odActive, 0, sizeof s->odActive);
   sum->radMassBefore = s->radMass;
   double elapsed = 0, atomsGained = 0, autoClicks = 0, radSum = 0, cpmSum = 0;
-  sOffline = 1;
   int radSteps = 0;
   const double eps = 1e-4;
   while (elapsed < applied) {
@@ -1211,13 +1142,9 @@ void game_offline(Game *g, double away, OfflineSummary *sum) {
     cur_add(g, CUR_EXCITED, exc * expE * clicks);
   }
   late_offline(g, applied, cpmSum / applied, pps);
-  sOffline = 0;
   if (atomsGained > 0 && has_feature(g, FT_LEVELS)) s->totalXP += atomsGained * XP_PER_ATOM * eff_value(g, ST_XP_GAIN, 1, 0);
   double ac = floor(autoClicks);
   if (ac > 0) { s->clicksRun += ac; s->clicksAll += ac; }
-  if ((atomAuto && !has_feature(g, FT_STABLE_ATOM_AUTO_CLICK)) ||
-      (photonAuto && d->photonAutoPer5 > 0 && !has_feature(g, FT_STABLE_PHOTON_AUTO_CLICK)))
-    s->lastInteraction = g->now;
   memcpy(s->odActive, odKeep, sizeof odKeep);
   sum->radMassAfter = s->radMass;
   game_derive(g);

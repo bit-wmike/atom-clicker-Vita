@@ -9,8 +9,9 @@
 // cosmos.ts
 #define IONIZE_STARLIGHT_STEP 0.15
 #define IONIZE_FLASH_SECONDS 600.0
-#define APERTURE_STEP 0.5
+#define APERTURE_STEP 3.5 // Vita 0.3.0: 7 of the original 0.5 steps per widening (gen_ext.py APERTURE_GROUP)
 #define APERTURE_WIDEN_S 10.0
+#define FORGE_SPEED 5.0
 #define STUDY_S 10.0
 #define OBSERVE_APS_SECONDS 60.0
 #define STUDY_COST_GROWTH 2.5
@@ -93,7 +94,6 @@ double cosmos_observe_cost(Game *g) { return g->d.aps * OBSERVE_APS_SECONDS; } /
 static void starlight_add(Game *g, double a) {
   if (!(a > 0)) return;
   cur_add(g, CUR_STARLIGHT, a);
-  daily_count(g, QM_STARLIGHTEARNED, a);
 }
 
 int cosmos_start_observe(Game *g) {
@@ -136,7 +136,6 @@ int cosmos_study(Game *g, int o) {
   if (!cur_spend(g, CUR_STARLIGHT, cosmos_study_cost(o, cosmos_level(g, o)))) return 0;
   g->s.studying = o;
   g->s.studyLeft = STUDY_S;
-  daily_count(g, QM_COSMOSSTUDIES, 1);
   return 1;
 }
 
@@ -293,8 +292,6 @@ static void chroma_collect(Game *g, int c, double drop, int half) {
   cur_add(g, COL_CUR[c], light);
   if (!half) {
     g->s.kills[c] += 1;
-    daily_count(g, QM_CHROMATICBREAKS, 1);
-    g->s.dailyColor[c] += 1;
   }
 }
 
@@ -439,7 +436,8 @@ static double reactor_factor(Game *g, double cpm) {
   return f < MAX_REACTOR_FACTOR ? f : MAX_REACTOR_FACTOR;
 }
 static double rate_with(Game *g, int site, double reactor) {
-  return SITES[site].baseRate * (1 + g->s.sites[site].level) * (site == SITE_REACTOR ? reactor : 1);
+  // Vita 0.3.0: the forges and decay events run 5x faster (the original waits ~340 of 431 bot hours here; all 118 elements stay)
+  return FORGE_SPEED * SITES[site].baseRate * (1 + g->s.sites[site].level) * (site == SITE_REACTOR ? reactor : 1);
 }
 double table_rate(Game *g, int site) { return rate_with(g, site, reactor_factor(g, g->d.radCpm)); }
 
@@ -637,7 +635,7 @@ void late_derive(Game *g) {
   }
   d->decayPS = 0;
   for (int k = 0; k < NSITE; k++)
-    if (SITES[k].decaySite && table_site_open(g, k)) d->decayPS += DECAY_EVENTS_PER_S * (1 + s->sites[k].level);
+    if (SITES[k].decaySite && table_site_open(g, k)) d->decayPS += FORGE_SPEED * DECAY_EVENTS_PER_S * (1 + s->sites[k].level); // 0.3.0: decay events as fast as the forges
   double fc = ceil(d->starlightBase * d->starlightMul * FORGE_COST_SECONDS * (d->cosmosOpen ? 1 : 0));
   d->forgeCost = fc > 1 ? fc : 1;
   double peak = s->radPeak < d->radMaxCpm ? s->radPeak : d->radMaxCpm, line = game_ionize_cpm(g);
@@ -686,104 +684,6 @@ void late_effects(Game *g, void (*push)(const Eff *)) {
   }
 }
 
-/* ================================================================== daily quests (offline, local calendar day) */
-static uint32_t simple_hash(const char *str) {
-  int32_t h = 0;
-  for (; *str; str++) h = (int32_t)((uint32_t)h * 31u + (uint8_t)*str); // ((h << 5) - h) + c
-  return h < 0 ? (uint32_t)(-(int64_t)h) : (uint32_t)h;
-}
-static int quest_available(Game *g, int q) {
-  Save *s = &g->s;
-  switch (q) {
-  case Q_CHROMATIC_BREAKS: case Q_CHROMATIC_EACH_COLOR: return s->ionizesAll > 0;
-  case Q_ACHIEVEMENTS_TEN: return NACH - g->d.achCount > 10;
-  case Q_ELECTRONIZE_THREE_TIMES: return s->electronizesAll > 0;
-  case Q_FUEL_INJECTED: return s->realmRadiation;
-  case Q_HIGGS_BOSONS_COLLECTED: return s->realmPhotons;
-  case Q_COMPLETE_OTHER_DAILY_QUESTS: return s->quark[QK_CONVENIENCE_THIRD_DAILY_QUEST];
-  case Q_STARLIGHT_EARNED: case Q_COSMOS_STUDIES: return g->d.cosmosOpen;
-  }
-  return 1;
-}
-// CosmosManager.studyLevelsWithin
-static double study_levels_within(Game *g, double budget) {
-  int lv[NOBJ];
-  for (int o = 0; o < NOBJ; o++) lv[o] = g->s.studies[o];
-  int count = 0;
-  for (;;) {
-    int best = -1;
-    double cost = INFINITY;
-    for (int o = 0; o < NOBJ; o++) {
-      if (!cosmos_visible(g, o)) continue;
-      double c = cosmos_study_cost(o, lv[o]);
-      if (c < cost) { cost = c; best = o; }
-    }
-    if (best < 0 || cost > budget || count > 10000) return count;
-    budget -= cost;
-    lv[best]++;
-    count++;
-  }
-}
-static double quest_target(Game *g, int q) {
-  Derived *d = &g->d;
-  double t = 0;
-  switch (q) {
-  case Q_ATOMS_EARNED: t = g->s.highestAPSRun * 10800; break;
-  case Q_CHROMATIC_EACH_COLOR: t = 20 * (CHROMA_BASE_SPAWN / d->chromaSpawn); break;
-  case Q_FUEL_INJECTED: t = (g->s.cur[CUR_ELECTRONS].amount + d->electronGain) * d->radMassPerElectron / 2; break;
-  case Q_STARLIGHT_EARNED: t = d->starlightPS * COSMOS_QUEST_SECONDS; break;
-  case Q_COSMOS_STUDIES: t = study_levels_within(g, d->starlightPS * COSMOS_QUEST_SECONDS); break;
-  }
-  t = round(t);
-  return t > QUESTS[q].floor ? t : QUESTS[q].floor;
-}
-void quests_roll(Game *g, int dayKey) {
-  Save *s = &g->s;
-  if (s->dayKey == dayKey && s->nquests > 0) return;
-  s->dayKey = dayKey;
-  memset(s->daily, 0, sizeof s->daily);
-  memset(s->dailyColor, 0, sizeof s->dailyColor);
-  memset(s->questDone, 0, sizeof s->questDone);
-  char key[16];
-  int y = dayKey / 10000, m = dayKey / 100 % 100, dd = dayKey % 100;
-  key[0] = (char)('0' + y / 1000 % 10); key[1] = (char)('0' + y / 100 % 10); key[2] = (char)('0' + y / 10 % 10); key[3] = (char)('0' + y % 10);
-  key[4] = '-'; key[5] = (char)('0' + m / 10); key[6] = (char)('0' + m % 10); key[7] = '-'; key[8] = (char)('0' + dd / 10);
-  key[9] = (char)('0' + dd % 10); key[10] = 0;
-  uint32_t seed = simple_hash(key);
-  int pool[NQUEST], n = 0;
-  for (int q = 0; q < NQUEST; q++) if (quest_available(g, q)) pool[n++] = q;
-  for (int i = n - 1; i > 0; i--) { // pickDailyQuests: xorshift32 shuffle
-    seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
-    int j = (int)floor(seed / 4294967296.0 * (i + 1));
-    int t = pool[i]; pool[i] = pool[j]; pool[j] = t;
-  }
-  int count = s->quark[QK_CONVENIENCE_THIRD_DAILY_QUEST] ? 3 : 2;
-  if (count > n) count = n;
-  s->nquests = count;
-  for (int k = 0; k < count; k++) { s->questIds[k] = pool[k]; s->questTargets[k] = quest_target(g, pool[k]); }
-}
-double quest_progress(Game *g, int k) {
-  Save *s = &g->s;
-  int q = s->questIds[k], m = QUESTS[q].metric;
-  if (m == QM_CHROMATICCOLORBREAKS) {
-    double v = s->dailyColor[0];
-    for (int c = 1; c < 3; c++) if (s->dailyColor[c] < v) v = s->dailyColor[c];
-    return v;
-  }
-  return s->daily[m];
-}
-static void quests_check(Game *g) {
-  Save *s = &g->s;
-  for (int k = 0; k < s->nquests; k++) {
-    if (s->questDone[k] || quest_progress(g, k) < s->questTargets[k]) continue;
-    s->questDone[k] = 1;
-    s->quarks += QUESTS[s->questIds[k]].reward;
-    g->lastQuest = k;
-    g->events[EV_QUEST]++;
-    for (int j = 0; j < s->nquests; j++) if (j != k && s->questIds[j] == Q_COMPLETE_OTHER_DAILY_QUESTS) s->daily[QM_OTHERDAILYQUESTSCOMPLETED] += 1;
-  }
-}
-
 /* ================================================================== cosmetics */
 int theme_buy(Game *g, int t) {
   if (g->s.themeOwned[t] || g->s.quarks < THEMES[t].cost) return 0;
@@ -792,27 +692,7 @@ int theme_buy(Game *g, int t) {
   g->s.themeSel[THEMES[t].realm] = (int8_t)t;
   return 1;
 }
-int banner_buy(Game *g, int b) {
-  if (g->s.bannerOwned[b] || g->s.quarks < BANNERS[b].cost) return 0;
-  g->s.quarks -= BANNERS[b].cost;
-  g->s.bannerOwned[b] = 1;
-  g->s.bannerSel = (int8_t)b;
-  return 1;
-}
-
 /* ================================================================== ticks */
-static int day_key(Game *g) {
-  long days = (long)floor((g->now + g->tzOffset) / 86400.0);
-  // civil_from_days (Howard Hinnant)
-  long z = days + 719468, era = (z >= 0 ? z : z - 146096) / 146097;
-  unsigned doe = (unsigned)(z - era * 146097), yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
-  long y = (long)yoe + era * 400;
-  unsigned doy = doe - (365 * yoe + yoe / 4 - yoe / 100), mp = (5 * doy + 2) / 153, d = doy - (153 * mp + 2) / 5 + 1,
-           m = mp < 10 ? mp + 3 : mp - 9;
-  if (m <= 2) y++;
-  return (int)(y * 10000 + m * 100 + d);
-}
-
 void late_tick(Game *g, double dt) {
   Save *s = &g->s;
   Derived *d = &g->d;
@@ -857,13 +737,6 @@ void late_tick(Game *g, double dt) {
       g->neutrinoShownAt = g->now;
       g->neutrinoY = (float)rnd(g, 0.15, 0.85);
     }
-  }
-  // daily quests: roll at the local day change, check once per second
-  g->questAcc += dt;
-  if (g->questAcc >= 1) {
-    g->questAcc = 0;
-    if (g->now > 1e9 && g->s.protonisesAll > 0) quests_roll(g, day_key(g)); // Vita 0.2.2: not before the first protonize
-    quests_check(g);
   }
 }
 

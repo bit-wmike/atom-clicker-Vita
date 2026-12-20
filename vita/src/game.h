@@ -8,7 +8,7 @@
 #include "extdata.h"
 
 #define SAVE_MAGIC "ATCL"
-#define SAVE_VERSION 2
+#define SAVE_VERSION 3 // 0.3.0: new tables (skills, upgrades, achievements); older saves are not taken over
 // capacities of saved arrays, larger than the tables so that new table entries need no migration
 #define CUR_CAP 16
 #define ACH_CAP 400
@@ -18,9 +18,7 @@
 #define PRISM_CAP 32
 #define ELEM_CAP 128
 #define SITE_CAP 12
-#define QM_CAP 20
 #define THEME_CAP 32
-#define BANNER_CAP 32
 #define MAX_CHROMA 24
 #define MAX_POWERUPS 12
 #define MAX_CIRCLES 100
@@ -63,8 +61,7 @@ typedef struct {
   uint8_t autoClick, autoClickPhotons, autoUpgrade, offlineEnabled;
   uint8_t autoBuy[NGEN];
   double quarks;           // offline replacement for the server-side Quark balance
-  double colliderTotal;    // particles in the local Collider ring
-  double colliderReadyAt;  // game clock
+  double autoProtonLast;   // proton gain of the last protonize (Auto-Protonize waits for 3x that)
   uint8_t realmPhotons, realmRadiation; // realms unlocked (sticky)
   uint8_t pad[2];
   // --- version 2: Cosmos (CosmosManager), kept through every prestige
@@ -82,16 +79,11 @@ typedef struct {
   SiteForge sites[SITE_CAP];
   uint8_t active[SITE_CAP];
   int32_t forges, tuning, neutrinos, tableIntro;
-  // daily quests (offline: local calendar day)
-  int32_t dayKey, nquests;
-  int32_t questIds[4];
-  double questTargets[4];
-  uint8_t questDone[4];
-  double daily[QM_CAP];
-  double dailyColor[4];
-  // cosmetics (Quark shop themes and banners)
-  uint8_t themeOwned[THEME_CAP], bannerOwned[BANNER_CAP];
-  int8_t themeSel[4], bannerSel, pad2[3];
+  // cosmetics (Quark shop colour themes)
+  uint8_t themeOwned[THEME_CAP];
+  int8_t themeSel[4];
+  uint32_t hintsSeen;      // context hints already shown (bit per HINT_*)
+  uint8_t odAll, boostFocus1, pad2[2]; // Overdrive switch for all generators; boost focus currency + 1 (0 = even)
   int32_t observing;       // object being observed (paid) or -1
   double observeLeft;      // s
   double reserve[32];
@@ -150,7 +142,7 @@ typedef struct {
 // one-shot events for the front end (sounds, toasts), cleared by the front end
 enum { EV_ACH, EV_LEVEL, EV_HIGGS_SPAWN, EV_POWERUP, EV_AUTOBUY, EV_AUTOUPGRADE, EV_PROTONIZE, EV_ELECTRONIZE, EV_IONIZE,
        EV_PHOTON, EV_EXCITED, EV_CHROMA_BREAK, EV_CHROMA_HIT, EV_DISCOVER, EV_INSTRUMENT, EV_STUDY, EV_GUEST, EV_FORGED,
-       EV_IDENTIFIED, EV_NEUTRINO, EV_QUEST, EV_COUNT };
+       EV_IDENTIFIED, EV_NEUTRINO, EV_AUTOPROTON, EV_COUNT };
 
 typedef struct {
   Save s;
@@ -228,15 +220,13 @@ double game_ionize_cpm(Game *g);
 double game_ionize_hold(Game *g);
 int boost_add(Game *g, int cur);
 int boost_remove(Game *g, int cur);
-void boost_assign_all(Game *g, int cur);
-void boost_split_even(Game *g);
+void boost_focus(Game *g, int cur); // toggles the focus currency (all points that fit there, rest evenly)
 int boost_points_total(Game *g);
 int boost_points_used(Game *g);
 int overdrive_toggle(Game *g, int i);
+void overdrive_set_all(Game *g, int on);
 int rad_inject(Game *g, double electrons);
 void rad_set_rod(Game *g, double level);
-int collider_inject(Game *g);
-double collider_bonus(Game *g);
 int photon_click(Game *g, int idx, int isAuto);
 int higgs_collect(Game *g);
 void ach_unlock(Game *g, int a);
@@ -252,7 +242,6 @@ void cur_remove(Game *g, int c, double a);
 int cur_spend(Game *g, int c, double a);
 double boost_mul(Game *g, int c);
 double rad_max_cpm(Game *g);
-void daily_count(Game *g, int metric, double n);
 
 // late game (late.c)
 void late_derive(Game *g);               // called by game_derive
@@ -307,9 +296,5 @@ void table_set_tuning(Game *g, int nm);
 int table_best_tuning(int z);
 int table_unread(Game *g, int site);
 int table_catch_neutrino(Game *g);
-// daily quests
-void quests_roll(Game *g, int dayKey);   // yyyymmdd of the local calendar day
-double quest_progress(Game *g, int k);
 // cosmetics
 int theme_buy(Game *g, int t);
-int banner_buy(Game *g, int b);

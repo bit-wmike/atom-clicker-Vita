@@ -192,20 +192,14 @@ static void manage(void) {
   for (int pass = 0; pass < 3; pass++)
     for (int k = 0; k < NSKILL; k++)
       if (skill_can(g, k)) {
-        // keep enough protons for the Proton Power line early on: skip the collider until rich
-        if (k == SK_collider && g->s.cur[CUR_PROTONS].amount < 2e6) continue;
         if (skill_buy(g, k)) printf("%s skill %-28s (%d/%d)\n", tm(g->now - T0), SKILLS[k].name, pass, k);
       }
   upg_buy_all(g, -1);
   buy_generators();
   for (int p = 0; p < NPHOTON; p++) while (photon_buy(g, p)) {}
-  for (int q = 0; q < NQUARK; q++) if (q != QK_CONVENIENCE_KEEP_CURRENCY_BOOSTS || g->s.quarks > 200) quark_buy(g, q);
-  // boosts: atoms first, then split when the balancer exists
-  if (skill_owned(g, SK_boostEvenSplit)) boost_split_even(g);
-  else while (boost_add(g, CUR_ATOMS) || boost_add(g, CUR_PROTONS)) {}
-  if (has_feature(g, FT_OVERDRIVE))
-    for (int i = 0; i < NGEN; i++) if (!g->s.odActive[i] && g->s.genCount[i] > 0 && g->s.cur[CUR_HIGGS].amount > 3) overdrive_toggle(g, i);
-  if (has_feature(g, FT_COLLIDER)) collider_inject(g);
+  for (int q = 0; q < NQUARK; q++) quark_buy(g, q);
+  // boosts distribute themselves (0.3.0); Overdrive: one switch, on while Higgs bosons are left
+  if (has_feature(g, FT_OVERDRIVE) && !g->s.odAll && g->s.cur[CUR_HIGGS].amount > 3) overdrive_set_all(g, 1);
   late_manage();
   // reactor: keep half the electrons for upgrades, the rest is fuel; power at the cap or the stable level
   if (g->s.radUnlocked) {

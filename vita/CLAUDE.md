@@ -44,18 +44,33 @@ make sim && build/host/sim <stunden> [klicks/s] [save.bin]   # Bot mit echter Sp
 
 ## Spätspiel (seit 0.2.0)
 - `src/late.c` – Kosmos (CosmosManager), Prisma (ChromaticManager/ChromaticField), Periodensystem (PeriodicManager.tick
-  mit Uhren je Quelle), Tagesaufgaben (offline, Tag = lokale Uhr über `AppConfig.tzoffset`; Vita: sceRtc), Themen/Banner.
+  mit Uhren je Quelle), Farbthemen (seit 0.3.0 ohne Tagesaufgaben/Banner).
   Hooks in `game.c`: `late_effects` (Effektquellen), `late_derive`, `late_tick`, `late_offline`, `late_ionize_flash`,
-  `daily_count`; Blaues Kühlmittel in `rad_max_cpm`.
+  Blaues Kühlmittel in `rad_max_cpm`.
 - `src/extdata.c/.h` – **generiert**: `bun --preload ./tests/preload.ts vita/tools/dump_ext.ts` (Wurzel, nach `bun install`)
   → `data/ext.json` → `tools/gen_ext.py` (deutsche Texte in `tools/de_ext.py`). `gen_tables.py` liest ext.json für die
-  neuen Erfolge und erzeugt `ACH_V1` (Index-Abbildung alter Spielstände).
-- Spielstand Version 2 (Kapazitäten `CUR_CAP`, `ACH_CAP` … in `game.h`); `save_load()` übernimmt Version 1 (`SaveV1`).
+ neuen Erfolge.
+- Spielstand Version 3 (Kapazitäten `CUR_CAP`, `ACH_CAP` … in `game.h`); ältere Stände: `save_load()` liefert 3, `app.c`
+  benennt sie in `save.bin.old` um, schreibt eine Logzeile und zeigt beim Intro einen Hinweis (keine Übernahme).
 - Original-Simulation: `bun --preload ./tests/preload.ts vita/tools/orig_sim.ts balanced <stunden>` (Meilensteine des
   Originals). Der Original-Bot „Balanced“ prestigt höchstens 2× pro Stunde und tankt max. 20 Elektronen je Tick –
   deshalb ist unser Bot (durchgehend, aggressiv) 2–3× schneller. `ORIGBOT=1 build/host/sim …` ahmt Tank-/Stabregel nach.
 - Erkenntnis: Die Wand bei der 2. Ionisierung (Reaktorgrenze 11.000 < 12.000 ZpM) löst nicht Sternenlicht, sondern das
   Prisma-Upgrade **Blaues Kühlmittel** (+10 % Grenze je Stufe, Blaues Licht ab Spektrum 5).
+
+## Stand 0.3.0 (Umbau nach Durchsicht, neues Spielstandformat)
+- Datenumbau in den Generatoren: `vita_030()` in `tools/gen_tables.py` (Upgradeketten zusammengefasst: 250 Upgrades,
+  69 Familien; Gemeinschaftskraft entfernt; Auto-Kauf 3 Stufen; 14 Fertigkeiten ohne Boost-Verteilung/Collider/
+  „Ruhig“-Zweig; 175 Erfolge mit Kategorie `cat`, Raster in „Fortschritt“; neues Upgrade „Auto-Protonisieren“ nach
+  der 1. Ionisierung), `tools/gen_ext.py` (Blende 12 Stufen, Zerfallspreise max. ×1,15, 5 Farbthemen à 15 Quarks,
+  keine Tagesaufgaben/Banner). Quark-Laden 5 Artikel.
+- Entfernt: Tagesaufgaben, Banner, Collider, Reiter „Automatik“ (Automatik immer an), Boost-Zuweisung (automatisch
+  gleich verteilt, ✕ setzt einen Fokus), Overdrive ein Schalter für alle (`overdrive_set_all`).
+- `late.c`: `APERTURE_STEP 3.5`, `FORGE_SPEED 5.0` (Schmieden + Zerfälle); Kühlmittelpumpen Kostenfaktor 1,3.
+- Auto-Protonisieren (`game_update`): Lauf > 30 s, Gewinn ≥ 1 und ≥ 3× letzter Gewinn (`autoProtonLast`).
+- Kontext-Hinweise (17, `HINTS`, Bits in `hintsSeen`, Menü „Hinweise“, ini `hints`), Karte rechts über der Fußzeile.
+- Bot 200 h: Protonisieren 0 h 53, Elektronisieren 4 h 09, Ionisieren 8 h 02/10 h 17, alle Instrumente 18 h 47,
+  Elemente 1/10/45/100/118 bei 13 h 31/16 h 11/42 h 03/112 h 51/136 h 35 (größte Lücke 4,7 h), 163/175 Erfolge.
 
 ## Stand 0.2.2 (Feinschliff nach Durchsicht, Spielstand kompatibel)
 - Reiter je Reich (`REALM_TABS`, Lucide-Symbole `SPR_L_*` + Namen), Seite „Fortschritt“ (Erfolge/Quark-Laden/

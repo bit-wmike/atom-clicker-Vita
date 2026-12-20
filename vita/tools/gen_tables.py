@@ -13,6 +13,89 @@ from de_ext import OBJ_DE, INSTR_DE  # noqa
 src, out_c, out_h = sys.argv[1:4]
 D = json.load(open(src))
 
+
+# ------------------------------------------------------------------ Vita 0.3.0: trimmed and compressed tables
+# (plan "Durchsicht": fewer, more noticeable purchases; the original's balance otherwise stays)
+def vita_030(D):
+    ups = D["upgrades"]
+    # Community Power (a faked online community) goes
+    ups[:] = [u for u in ups if u["id"] != "proton_community_power"]
+
+    # chains of small steps are merged: k consecutive tiers become one (effects combined, cost of the last)
+    def merge(fam, k):
+        members = [u for u in ups if u["family"] == fam]
+        first = ups.index(members[0])
+        out = []
+        for j in range(0, len(members), k):
+            grp = members[j:j + k]
+            last = dict(grp[-1])
+            effs = []
+            for e in grp[0]["effects"]:
+                e = dict(e)
+                for o in grp[1:]:
+                    oe = [x for x in o["effects"] if x["stat"] == e["stat"] and x["target"] == e["target"]][0]
+                    if e["kind"] == "mul":
+                        e["amount"] = round(e["amount"] * oe["amount"], 6)
+                    else:
+                        e["amount"] = round(e["amount"] + oe["amount"], 6)
+                effs.append(e)
+            last["effects"] = effs
+            last["name"] = re.sub(r"\d+$", str(j // k + 1), last["name"])
+            out.append(last)
+        ups[first:first + len(members)] = out
+    merge("global_boost", 5)          # 50 -> 10
+    for g in GENS:
+        merge(g.lower(), 2)           # 22 -> 11 per generator
+    merge("click_power_mul", 2)       # 20 -> 10
+    merge("click_power_val", 3)       # 15 -> 5
+    merge("power_up_interval", 3)     # 15 -> 5
+    merge("level_boost", 2)           # 10 -> 5
+    merge("stability_speed", 2)       # 10 -> 5
+    # 9 "Faster Auto-..." upgrades -> 3 (one per auto-buy skill, three generators each)
+    trio = [GENS[0:3], GENS[3:6], GENS[6:9]]
+    for t in trio:
+        keep = next(u for u in ups if u["id"] == "electron_auto_buy_speed_" + t[0])
+        keep["effects"] = [dict(keep["effects"][0], target=x) for x in t]
+        keep["cost"] = next(u for u in ups if u["id"] == "electron_auto_buy_speed_" + t[2])["cost"]
+        for x in t[1:]:
+            ups[:] = [u for u in ups if u["id"] != "electron_auto_buy_speed_" + x]
+    # fewer achievements -> each one counts double for Atom Soup
+    for u in ups:
+        for e in u["effects"]:
+            if e["kind"] == "sum" and e["per"] == "achievementCount":
+                e["amount"] = round(e["amount"] * 2, 6)
+    # gap 2: Auto-Protonize as a late Electron upgrade (after the first ionize)
+    ups.append({"id": "electron_auto_protonise", "name": "Auto-Protonize", "family": "electron_auto_protonise",
+                "familyName": "Auto-Protonize", "category": "Automation", "cost": 5000, "currency": "Electrons",
+                "icon": "proton", "description": "", "effects": [], "gated": False})
+
+    sk = D["skills"]
+    drop = {"boostAssignAll", "boostEvenSplit", "collider", "stableAutomation", "stableManipulation", "stableQuantumFlux",
+            "stableInteraction", "stableAnomalies"}
+    # 9 auto-buy skills -> 3
+    by = {s["id"]: s for s in sk}
+    for t in trio:
+        head = by[t[0] + "AutoBuy"]
+        head["effects"] = [dict(by[x + "AutoBuy"]["effects"][0]) for x in t]
+        drop.update(x + "AutoBuy" for x in t[1:])
+    by[GENS[3] + "AutoBuy"]["requires"] = [GENS[0] + "AutoBuy"]
+    by[GENS[6] + "AutoBuy"]["requires"] = [GENS[3] + "AutoBuy"]
+    by["higgsOverdrive"]["requires"] = ["unlockLevels"]
+    sk[:] = [s for s in sk if s["id"] not in drop]
+    for s in sk:
+        assert all(r in by and r not in drop for r in s["requires"]), s["id"]
+
+    # Quark shop: no daily quests, boosts distribute themselves; prices follow the smaller achievement income
+    D["quarkShop"] = [q for q in D["quarkShop"] if q["id"] not in ("convenience_third_daily_quest", "convenience_keep_currency_boosts")]
+    for q in D["quarkShop"]:
+        q["cost"] = {"boost_click_power": 35, "boost_global_production": 65, "boost_xp_gain": 30,
+                     "convenience_auto_buy_speed": 45, "convenience_power_up_duration": 40}[q["id"]]
+    # the reactor wall before the first ionize: cheaper coolant pumps
+    for r in D["radiationUpgrades"]:
+        if r["id"] == "coolant_pumps":
+            r["costMultiplier"] = 1.3
+
+
 GENS = [g["id"] for g in D["generators"]]
 GEN_DE = {
     "molecule": "Molekül", "crystal": "Kristall", "nanostructure": "Nanostruktur", "microorganism": "Mikroorganismus",
@@ -99,7 +182,9 @@ for g in GENS:
     FAM_DE["Faster Auto " + en] = "Schneller Auto-" + de
 SPECIAL_NAME = {
     "proton_electron_boost_1": "Doppelte Elektronen", "proton_electron_boost_2": "Doppelte Elektronen II",
-    "proton_electron_boost_3": "Dreifache Elektronen",
+    "proton_electron_boost_3": "Dreifache Elektronen", "electron_auto_protonise": "Auto-Protonisieren",
+    "electron_auto_buy_speed_molecule": "Schnellerer Auto-Kauf I", "electron_auto_buy_speed_microorganism": "Schnellerer Auto-Kauf II",
+    "electron_auto_buy_speed_star": "Schnellerer Auto-Kauf III",
 }
 OFFLINE_CAP_HOURS = {"offline_cap_12h": 12, "offline_cap_1d": 24, "offline_cap_1_5d": 36, "offline_cap_2d": 48, "offline_cap_3d": 72}
 
@@ -180,11 +265,11 @@ def upg_desc(u):
         k = int(i.rsplit("_", 1)[1])
         return "+%d %% Stabilitätsfeld-Bonus" % (25 * k)
     if fam == "Field Coherence":
-        return "Stabilitätsfeld wächst 10 % schneller"
+        return "Stabilitätsfeld wächst %d %% schneller" % round(e[0]["amount"] * 100)
     if fam == "Temporal Expansion":
         return "+220 % Feld-Maximum, füllt sich 220 % langsamer"
     if i.startswith("electron_auto_buy_speed_"):
-        return "Auto-%s: Abstand −5 Sekunden" % GEN_DE[e[0]["target"]]
+        return "Auto-Kauf %s: Abstand −5 Sekunden" % gen_list_de(tgt())
     if fam == "Faster Auto Upgrade":
         return "Auto-Upgrade: Abstand −5 Sekunden"
     if fam == "Faster Power-ups":
@@ -196,6 +281,8 @@ def upg_desc(u):
         return "Generatoren bleiben beim Protonisieren"
     if i == "electron_keep_generators_deep":
         return "Generatoren bleiben auch beim Elektronisieren"
+    if i == "electron_auto_protonise":
+        return "Protonisiert selbst, sobald es sich lohnt (3× letzter Gewinn)"
     raise SystemExit("no German description for " + i)
 
 
@@ -256,6 +343,8 @@ def upg_cond(u, ids):
         return ("UC_NONE", 0, 0) if n == 1 else ("UC_OWNS", 0, ids.index("electron_power_up_interval_%d" % (n - 1)))
     if i == "electron_keep_generators_deep":
         return "UC_DEEP_RETENTION", 0, ids.index("electron_keep_generators")
+    if i == "electron_auto_protonise":
+        return "UC_IONIZES", 0, 1
     return "UC_NONE", 0, 0
 
 
@@ -314,12 +403,12 @@ SKILL_DE = {
     "stableInteraction": ("Ruhige Photonenhände", "Photonen-Klicks setzen das Feld nicht zurück"),
     "stableAnomalies": ("Ruhiger Fang", "Higgs-Fang setzt das Feld nicht zurück (seit Vita 0.2.2 immer so)"),
 }
-for g in GENS:
-    SKILL_DE[g + "AutoBuy"] = ("Auto-" + GEN_DE[g], "Kauft alle 30 s %s" % GEN_DE_PL[g])
-FEATURES = {"boost_assign_all", "boost_even_split", "collider", "hover_collection", "levels", "offline_auto_click",
-            "offline_auto_upgrade", "offline_progress", "overdrive", "purple_realm", "radiation_realm", "stability_field",
-            "stable_atom_auto_click", "stable_atom_click", "stable_bonus_click", "stable_photon_auto_click",
-            "stable_photon_click"}
+for k, g in enumerate(GENS):  # Vita 0.3.0: three auto-buy skills for three generators each
+    t = GENS[k:k + 3]
+    SKILL_DE[g + "AutoBuy"] = ("Auto-Kauf " + "I" * (k // 3 + 1) if k < 6 else "Auto-Kauf III",
+                               "Kauft %s automatisch" % gen_list_de(t))
+FEATURES = {"hover_collection", "levels", "offline_auto_click", "offline_auto_upgrade", "offline_progress", "overdrive",
+            "purple_realm", "radiation_realm", "stability_field"}
 BRANCH = {"core": 0, "boosts": 1, "realms": 2, "automation": 3, "idle": 4}
 
 # ------------------------------------------------------------------ photon / radiation upgrades
@@ -365,13 +454,11 @@ RAD_DE = {
     "neutron_reflector": ("Neutronenreflektor", lambda l: "Jedes Elektron gibt %d %% mehr Brennstoff" % (25 * l)),
 }
 QUARK_DE = {
-    "convenience_third_daily_quest": ("Dritte Tagesaufgabe", "Eine dritte Tagesaufgabe pro Tag"),
     "boost_click_power": ("Schwerer Klick", "Verdoppelt die Klickkraft"),
     "boost_global_production": ("Produktionsschub", "+10 % gesamte Produktion"),
     "boost_xp_gain": ("Erfahrungsschub", "+25 % Erfahrung"),
     "convenience_auto_buy_speed": ("Schnellere Auto-Käufer", "Auto-Kauf 20 % schneller"),
     "convenience_power_up_duration": ("Längere Power-ups", "Power-ups halten 20 % länger"),
-    "convenience_keep_currency_boosts": ("Bleibende Boosts", "Währungsboosts bleiben beim Prestige"),
 }
 
 # ------------------------------------------------------------------ achievements
@@ -379,14 +466,78 @@ SKIP_GROUPS = {"Spectrum", "Red Light", "Green Light", "Blue Light", "White Ligh
                "Guest Stars", "Neutrinos", "Starlight"}
 
 
+ACH_GROUP = {}
+# Vita 0.3.0: about half of the achievements (grind tiers, menu/link flags, sky clicks go), shown by category
+ACH_CATS = ["Generatoren", "Atome und Klicks", "Prestige", "Photonen und Higgs", "Reaktor und Licht", "Kosmos", "Besonderes"]
+ACH_KEEP = {
+    "Generators Owned": {50, 250, 1000, 3000, 6000, 10000}, "Generator Levels": {1, 10, 30, 75, 150},
+    "Clicks": {1, 1000, 10000, 100000, 1000000, 10000000}, "Player Level": {1, 10, 50, 100, 200, 300, 500},
+    "Protonizes": {1, 5, 20, 100, 500}, "Electronizes": {1, 5, 20, 100, 500}, "Ionizes": {1, 5, 10, 20, 50},
+    "Higgs Boson": {1, 10, 64, 512}, "Photons": {1, 1000, 1000000, 1000000000},
+}
+ACH_DROP = {"reset_modal_opener", "website_click", "coffee_click", "discord_click", "github_click", "changelog_modal_opener",
+            "red_light_10000", "green_light_10000", "blue_light_10000", "white_light_100"}
+
+
+def ach_cat(name):
+    if name in EN_GEN.values() or name in ("Generators Owned", "Generator Levels"):
+        return 0
+    if name in ("Atoms per Second", "Clicks", "Player Level", "Atoms"):
+        return 1
+    if name in ("Protonizes", "Electronizes", "Ionizes"):
+        return 2
+    if name in ("Excited Photons", "Higgs Boson", "Photons", "Currency Boosts", "Photon Upgrades"):
+        return 3
+    if name in ("Reactor", "Spectrum") or name in LATE_CUR and name != "Starlight":
+        return 4
+    if name in ("Discoveries", "Instruments", "Studies", "Guest Stars", "Starlight"):
+        return 5
+    return 6
+
+
+def ach_keep(name, i, k, n):
+    if i in ACH_DROP or name.endswith(" Clicks"):
+        return False
+    if name in EN_GEN.values():
+        return int(i.split("_")[0]) in (1, 50, 100, 500, 1000)
+    if name == "Atoms per Second":
+        return k % 2 == 0
+    if name == "Atoms":
+        return k in (0, 2, 4, 6, 8, 10, 11)
+    if name in ACH_KEEP:
+        return round(n) in ACH_KEEP[name]
+    return True
+
+
 def ach_rows():
+    rows = ach_rows_all()
+    out = []
+    for r in rows:
+        name, k = ACH_GROUP[r[0]]
+        if ach_keep(name, r[0], k, r[5]):
+            out.append(r)
+    return out
+
+
+def ach_rows_all():
     rows = []
     gname = {EN_GEN[g]: g for g in GENS}
     for grp in D["achievementGroups"]:
         name = grp["name"]
+        n0 = len(rows)
         if name in LATE_CUR or name in LATE_GROUPS or name.endswith(" Clicks"):
             late_rows(name, grp, rows)
+            for k, r in enumerate(rows[n0:]):
+                ACH_GROUP[r[0]] = (name, k)
             continue
+        ach_group(grp, name, gname, rows)
+        for k, r in enumerate(rows[n0:]):
+            ACH_GROUP[r[0]] = (name, k)
+    return rows
+
+
+def ach_group(grp, name, gname, rows):
+    if True:
         for a in grp["achievements"]:
             i = a["id"]
             num = lambda: float(re.findall(r"[\d.]+(?:e\d+)?", i.split("_", 1)[1] if "_" in i else i)[-1])
@@ -523,6 +674,7 @@ GROUP_DE = {}
 
 
 def main():
+    vita_030(D)
     ups = D["upgrades"]
     ids = [u["id"] for u in ups]
     fams = []
@@ -554,10 +706,10 @@ def main():
     H.append("typedef struct { const char *name, *desc; double cost, rate; } GenDef;\n")
     H.append("typedef struct { const char *id, *name, *desc; double cost; short family, tier; uint8_t cat, cur, cond, condGen, icon, neff; int condArg; Eff eff[3]; } UpgDef;\n")
     H.append("typedef struct { const char *name; short first, count; uint8_t cat; } FamDef;\n")
-    H.append("typedef struct { const char *id, *name, *desc, *requirement; double cost; float x, y; uint8_t cur, feature, branch, icon, neff, nreq; short req[2]; Eff eff[1]; } SkillDef;\n")
+    H.append("typedef struct { const char *id, *name, *desc, *requirement; double cost; float x, y; uint8_t cur, feature, branch, icon, neff, nreq; short req[2]; Eff eff[3]; } SkillDef;\n")
     H.append("typedef struct { const char *id, *name; const char *const *desc; double baseCost, costMul; uint8_t maxLevel, excited, cond; short effFirst; uint8_t effPerLevel; } PhotonDef;\n")
     H.append("typedef struct { const char *id, *name; const char *const *desc; double baseCost, costMul; uint8_t maxLevel, ionizes; } RadDef;\n")
-    H.append("typedef struct { const char *id, *name, *desc; uint8_t kind, arg; double n; } AchDef;\n")
+    H.append("typedef struct { const char *id, *name, *desc; uint8_t kind, arg, cat; double n; } AchDef;\n")
     H.append("typedef struct { const char *id, *name, *desc; int cost; uint8_t neff; Eff eff[2]; } QuarkDef;\n")
     H.append("typedef struct { const char *name; double duration, multiplier; } PowerUpDef;\n")
     rows = ach_rows()
@@ -572,7 +724,7 @@ def main():
     H.append("extern const GenDef GENS[NGEN];\nextern const UpgDef UPGS[NUPG];\nextern const FamDef FAMS[NFAM];\n"
              "extern const SkillDef SKILLS[NSKILL];\nextern const PhotonDef PHOTONS[NPHOTON];\nextern const Eff PHOTON_EFFS[];\n"
              "extern const RadDef RADS[NRAD];\nextern const AchDef ACHS[NACH];\nextern const QuarkDef QUARKS[NQUARK];\n"
-             "extern const short ACH_V1[221];\nextern const PowerUpDef POWERUPS[NPOWERUP];\nextern const char *const CAT_NAMES[7];\n")
+             "#define NACHCAT 7\nextern const char *const ACH_CAT_NAMES[NACHCAT];\nextern const PowerUpDef POWERUPS[NPOWERUP];\nextern const char *const CAT_NAMES[7];\n")
 
     C = ['// generated by tools/gen_tables.py from data/gamedata.json - do not edit\n#include "gamedata.h"\n#include <stddef.h>\n']
     C.append("const char *const CAT_NAMES[7] = { %s };\n" % ", ".join(cstr(c) for c in CAT_DE))
@@ -650,12 +802,9 @@ def main():
     C.append("};\n")
     C.append("const AchDef ACHS[NACH] = {\n")
     for (i, nm, ds, code, arg, n, _) in rows:
-        C.append("  { %s, %s, %s, %s, %s, %r },\n" % (cstr(i), cstr(nm), cstr(ds), code, arg, float(n)))
+        C.append("  { %s, %s, %s, %s, %s, %d, %r },\n" % (cstr(i), cstr(nm), cstr(ds), code, arg, ach_cat(ACH_GROUP[i][0]), float(n)))
     C.append("};\n")
-    late = set(x["id"] for g in D["achievementGroups"] if g["name"] in LATE_CUR or g["name"] in LATE_GROUPS or g["name"].endswith(" Clicks")
-               for x in g["achievements"])
-    v1 = [k for k, r in enumerate(rows) if r[0] not in late]
-    C.append("const short ACH_V1[%d] = { %s };\n" % (len(v1), ", ".join(map(str, v1))))
+    C.append("const char *const ACH_CAT_NAMES[NACHCAT] = { %s };\n" % ", ".join(cstr(c) for c in ACH_CATS))
     C.append("const QuarkDef QUARKS[NQUARK] = {\n")
     qs = {q["id"]: q for q in D["quarkShop"]}
     for qid, (nm, ds) in QUARK_DE.items():
