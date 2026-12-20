@@ -87,7 +87,7 @@ FAM_DE = {
     "Community Power": "Gemeinschaftskraft", "Electron Harvester": "Elektronenernter", "Proton Collector": "Protonensammler",
     "Prestige Bonus": "Prestige-Bonus", "Quantum Resonance": "Quantenresonanz", "Stellar Core": "Stellarkern",
     "Particle Accelerator": "Teilchenbeschleuniger", "Field Strength": "Feldstärke", "Field Coherence": "Feldkohärenz",
-    "Temporal Expansion": "Zeitdehnung", "Faster Auto Upgrade": "Schnellere Auto-Verbesserung",
+    "Temporal Expansion": "Zeitdehnung", "Faster Auto Upgrade": "Schnelleres Auto-Upgrade",
     "Faster Power-ups": "Schnellere Power-ups", "Cosmic Synergy": "Kosmische Synergie", "Matter Retention": "Materie-Erhalt",
     "Deep Retention": "Tiefer Erhalt",
 }
@@ -95,7 +95,7 @@ for g in GENS:
     en, de = EN_GEN[g], GEN_DE[g]
     FAM_DE[en + " Boost"] = de + "-Boost"
     FAM_DE[en + " Multiplier"] = de + "-Multiplikator"
-    FAM_DE[en + " Level Mastery"] = de + "-Stufenmeister"
+    FAM_DE[en + " Level Mastery"] = de + "-Rangmeister"
     FAM_DE["Faster Auto " + en] = "Schneller Auto-" + de
 SPECIAL_NAME = {
     "proton_electron_boost_1": "Doppelte Elektronen", "proton_electron_boost_2": "Doppelte Elektronen II",
@@ -126,7 +126,7 @@ def upg_desc(u):
         return "×2 Produktion: %s (ab 100 %s)" % (GEN_DE[g], GEN_DE_PL[g])
     if i.endswith("_level_mastery"):
         g = e[0]["target"]
-        return "+10 %% Produktion je %s-Stufe" % GEN_DE[g]
+        return "+10 %% Produktion je %s-Rang (100 Stück)" % GEN_DE[g]
     if e and all(x["stat"] == "generator" for x in e) and len(e) >= 1:
         return "%s Produktion: %s" % (mul_txt(e[0]["amount"]), gen_list_de(tgt()))
     if fam == "Click Power":
@@ -186,7 +186,7 @@ def upg_desc(u):
     if i.startswith("electron_auto_buy_speed_"):
         return "Auto-%s: Abstand −5 Sekunden" % GEN_DE[e[0]["target"]]
     if fam == "Faster Auto Upgrade":
-        return "Auto-Verbesserung: Abstand −5 Sekunden"
+        return "Auto-Upgrade: Abstand −5 Sekunden"
     if fam == "Faster Power-ups":
         k = int(i.rsplit("_", 1)[1])
         return "Power-ups erscheinen %d %% öfter" % (10 * k)
@@ -297,22 +297,22 @@ SKILL_DE = {
     "unlockLevels": ("Stufen freischalten", "Schaltet das Stufensystem frei"),
     "boostAssignAll": ("Boost-Abwurf", "Knopf: alle freien Punkte auf eine Währung"),
     "boostEvenSplit": ("Boost-Ausgleich", "Knopf: Punkte gleichmäßig auf alle Währungen"),
-    "collider": ("Collider", "Ring: jede Minute ein Teilchen einspeisen, je 1.000 Teilchen +0,1 % Produktion"),
+    "collider": ("Collider", "Ring: jede Minute 100 Teilchen einspeisen, je 1.000 Teilchen +0,1 % Produktion"),
     "higgsOverdrive": ("Higgs-Overdrive", "Generator ×2, kostet 1 Higgs-Boson je 5 Minuten"),
     "purpleRealm": ("Photonenreich", "Schaltet das geheimnisvolle Photonenreich frei"),
     "hoverCollection": ("Quantenmagnetismus", "Photonen per Wischen über den Bildschirm sammeln"),
     "radiationRealm": ("Strahlungsreich", "Schaltet das Strahlungsreich mit Reaktor frei"),
     "autoClicker": ("Autoklicker", "Klickt das Atom einmal pro Sekunde"),
-    "autoUpgrade": ("Auto-Verbesserung", "Kauft alle 30 s die günstigsten Verbesserungen"),
+    "autoUpgrade": ("Auto-Upgrade", "Kauft alle 30 s die günstigsten Upgrades"),
     "offlineProgress": ("Offline-Fortschritt", "Atome entstehen auch, während du weg bist"),
-    "offlineAutoUpgrades": ("Offline-Auto-Verbesserung", "Auto-Verbesserung kauft offline weiter (1/120 Tempo)"),
+    "offlineAutoUpgrades": ("Offline-Auto-Upgrade", "Auto-Upgrade kauft offline weiter (1/120 Tempo)"),
     "offlineAutoClick": ("Offline-Autoklick", "Autoklicker klickt offline weiter (1/120 Tempo)"),
     "stabilityField": ("Stabilitätsfeld", "Produktionsbonus wächst, solange du nicht klickst"),
     "stableAutomation": ("Ruhiger Autoklicker", "Autoklicker im Atomreich setzt das Feld nicht zurück"),
     "stableManipulation": ("Ruhige Hände", "Atom-Klicks setzen das Feld nicht mehr zurück"),
     "stableQuantumFlux": ("Ruhiger Photonen-Autoklick", "Photonen-Autoklicker setzt das Feld nicht zurück"),
     "stableInteraction": ("Ruhige Photonenhände", "Photonen-Klicks setzen das Feld nicht zurück"),
-    "stableAnomalies": ("Ruhiger Fang", "Higgs-Fang setzt das Feld nicht mehr zurück"),
+    "stableAnomalies": ("Ruhiger Fang", "Higgs-Fang setzt das Feld nicht zurück (seit Vita 0.2.2 immer so)"),
 }
 for g in GENS:
     SKILL_DE[g + "AutoBuy"] = ("Auto-" + GEN_DE[g], "Kauft alle 30 s %s" % GEN_DE_PL[g])
@@ -337,7 +337,7 @@ PH_DE = {
     "photon_proton_boost": ("Photonenkatalysator", lambda l: "+1 % Protonen je Photonen-Stufe"),
     "photon_spawn_rate": ("Schnellere Kreise", lambda l: "Kreise erscheinen %d %% schneller" % (4 * l)),
     "photon_stability": ("Stabile Photonen", lambda l: "Photonen erhalten %d %% des Feldbonus" % [20, 50, 100][l - 1]),
-    "photon_value": ("Photonenwert", lambda l: "+%d Photonen pro Kreis" % l),
+    "photon_value": ("Photonenwert", lambda l: "+%d Photon%s pro Kreis" % (l, "" if l == 1 else "en")),
     "proton_boost": ("Protonen-Multiplikator", lambda l: "+%d %% Protonen beim Protonisieren" % (15 * l)),
     "proton_super_boost": ("Protonen-Overdrive", lambda l: "+%d %% Protonen beim Protonisieren" % (40 * l)),
     "energetic_decay": ("Energischer Zerfall", lambda l: "Angeregte bleiben %d %% länger" % (20 * l)),
@@ -357,7 +357,7 @@ RAD_DE = {
     "breeder_reactor": ("Brutreaktor", lambda l: "+%s u Brennstoff pro Sekunde" % de_num(round(0.2 * l, 1))),
     "cherenkov_glow": ("Tscherenkow-Leuchten", lambda l: "+%d %% Reaktor-Multiplikator" % (5 * l)),
     "coolant_pumps": ("Kühlmittelpumpen", lambda l: "Leistungsgrenze +%d %%" % (50 * l)),
-    "fusion_ignition": ("Fusionszündung", lambda l: "Leistungsgrenze +%s CPM" % de_num(1000 * l)),
+    "fusion_ignition": ("Fusionszündung", lambda l: "Leistungsgrenze +%s ZpM" % de_num(1000 * l)),
     "graphite_moderators": ("Graphit-Moderatoren", lambda l: "Brennstoff brennt %d %% langsamer" % (10 * l)),
     "ion_lattice": ("Ionengitter", lambda l: "+%d %% Reaktor-Multiplikator" % (20 * l)),
     "isotopic_enrichment": ("Isotopenanreicherung", lambda l: "+%d %% Leistung aus gleichem Brennstoff" % (25 * l)),
@@ -400,7 +400,7 @@ def ach_rows():
                 continue
             simple = {
                 "Generators Owned": ("total_", "%s Generatoren", "Besitze insgesamt %s Generatoren", "AC_TOTAL_GENS"),
-                "Generator Levels": ("buildings_levels_", "%s Generatorstufen", "Insgesamt %s Generatorstufen", "AC_GEN_LEVELS"),
+                "Generator Levels": ("buildings_levels_", "%s Generator-Ränge", "Insgesamt %s Generator-Ränge (je 100 Stück)", "AC_GEN_LEVELS"),
                 "Clicks": ("clicks_", "%s Klicks", "Klicke %s-mal", "AC_CLICKS"),
                 "Player Level": ("levels_", "Stufe %s", "Erreiche Spielerstufe %s", "AC_LEVEL"),
                 "Protonizes": ("protonises_", "%s× Protonisiert", "Protonisiere %s-mal", "AC_PROTONISES"),
@@ -410,7 +410,12 @@ def ach_rows():
             if name in simple:
                 pre, nm, ds, code = simple[name]
                 n = float(i[len(pre):])
-                rows.append((i, nm % de_num(n), ds % de_num(n), code, 0, n, 0))
+                one = {"Clicks": ("Erster Klick", "Klicke das Atom einmal an"),
+                       "Generator Levels": ("Erster Generator-Rang", "Erreiche den ersten Generator-Rang (100 Stück)")}
+                if n == 1 and name in one:
+                    rows.append((i, one[name][0], one[name][1], code, 0, n, 0))
+                else:
+                    rows.append((i, nm % de_num(n), ds % de_num(n), code, 0, n, 0))
                 continue
             if name == "Atoms per Second":
                 n = APS[len([r for r in rows if r[3] == "AC_APS"])]
@@ -428,6 +433,8 @@ def ach_rows():
                     k = len([r for r in rows if r[4] == "CUR_EXCITED"])
                     nm = "Angeregt" + ("" if k == 0 else " %d" % (k + 1))
                     ds = "Sammle %s angeregte%s Photon%s" % (de_num(n), "s" if n == 1 else "", "" if n == 1 else "en")
+                elif n == 1 and c == "CUR_PHOTONS":
+                    nm, ds = "Erstes Photon", "Sammle 1 Photon"
                 else:
                     nm, ds = "%s %s" % (de_num(n), label), "Sammle %s %s" % (de_num(n), label)
                 rows.append((i, nm, ds, "AC_EARNED", c, n, 0))
@@ -435,11 +442,11 @@ def ach_rows():
             fixed = {
                 "first_boost": ("Kraftverstärker", "Vergib deinen ersten Boost-Punkt", "AC_FIRST_BOOST", 0),
                 "max_single_boost": ("Laserfokus", "Bringe einen Währungsboost auf 20 Punkte", "AC_MAX_BOOST", 0),
-                "photon_collector": ("Photonensammler", "Kaufe insgesamt 50 Photonen-Stufen", "AC_PHOTON_LEVELS", 50),
+                "photon_collector": ("Photonensammler", "Kaufe insgesamt 50 Photonen-Upgrade-Stufen", "AC_PHOTON_LEVELS", 50),
                 "radiation_mass_500": ("Kritische Masse", "Sammle 500 Masse im Reaktor", "AC_RAD_MASS", 500),
                 "radiation_power_100": ("Volle Leistung", "Reaktor auf 100 % Leistung", "AC_RAD_POWER", 1),
-                "radiation_cpm_1000": ("Radioaktiv", "Erreiche 1.000 CPM", "AC_RAD_CPM", 1000),
-                "radiation_upgrades_20": ("Kerntechniker", "Kaufe 20 Reaktor-Verbesserungen", "AC_RAD_UPGRADES", 20),
+                "radiation_cpm_1000": ("Radioaktiv", "Erreiche 1.000 ZpM (Zerfälle pro Minute)", "AC_RAD_CPM", 1000),
+                "radiation_upgrades_20": ("Kerntechniker", "Kaufe 20 Reaktor-Upgrades", "AC_RAD_UPGRADES", 20),
                 "hidden_atom_clicked": ("Atom-Entdecker", "Fand das versteckte Atom in den Credits", "AC_FLAG", 0),
                 "skill_tree_master": ("Meister des Baums", "Alle Fertigkeiten gekauft", "AC_SKILL_MASTER", 0),
                 "reset_modal_opener": ("Neugieriger Forscher", "Fand den Zurücksetzen-Knopf, drückte ihn aber nicht", "AC_FLAG", 0),
@@ -455,7 +462,7 @@ def ach_rows():
                 "github_click": ("Open-Source-Fan", "GitHub-Seite in den Credits angesehen", "AC_FLAG", 0),
                 "changelog_modal_opener": ("Änderungsleser", "Die Änderungsliste gelesen", "AC_FLAG", 0),
                 "higgs_no_atoms": ("Reines Glück", "Fange ein Higgs-Boson vor dem ersten Atom eines Laufs", "AC_FLAG", 0),
-                "atoms_1000_no_upgrades": ("Minimalist", "1.000 Atome im Lauf ohne Atom-Verbesserung", "AC_MINIMALIST", 1000),
+                "atoms_1000_no_upgrades": ("Minimalist", "1.000 Atome im Lauf ohne Atom-Upgrade", "AC_MINIMALIST", 1000),
             }
             if i in fixed:
                 nm, ds, code, n = fixed[i]
@@ -494,7 +501,7 @@ def late_rows(name, grp, rows):
             nm = INSTR_DE[iid][0]
             rows.append((i, nm, "Baue: %s" % nm, "AC_INSTRUMENT", idx, 0, 0))
         elif name == "Studies":
-            rows.append((i, "%d Studienstufen" % n, "Erreiche %d Studienstufen im Kosmos" % n, "AC_STUDIES", 0, n, 0))
+            rows.append((i, "%d Studien" % n, "Schließe %d Studien im Kosmos ab" % n, "AC_STUDIES", 0, n, 0))
         elif name == "Guest Stars":
             nm = ["Gaststern", "Nova-Jäger", "Hüter der Gaststerne"][k]
             rows.append((i, nm, "Fange %d Gastst%s im Kosmos" % (n, "ern" if n == 1 else "erne"), "AC_GUEST_STARS", 0, n, 0))
@@ -602,7 +609,7 @@ def main():
         req = [sids.index(r) for r in s["requires"]] + [-1, -1]
         effs = ", ".join(eff_c(e, s["id"]) for e in s["effects"]) or "{ 0 }"
         ft = "FT_" + s["feature"].upper() if s["feature"] else "FT_COUNT"
-        reqtxt = cstr("Benötigt 1 Photonen-Verbesserung") if s["requirement"] else "NULL"
+        reqtxt = cstr("Benötigt 1 Photonen-Upgrade") if s["requirement"] else "NULL"
         C.append("  { %s, %s, %s, %s, %r, %rf, %rf, %s, %s, %d, IC_%s, %d, %d, { %d, %d }, { %s } },\n" % (
             cstr(s["id"]), cstr(nm), cstr(ds), reqtxt, float(s["cost"]), s["x"] / 550.0, s["y"] / 264.0, CUR[s["currency"]], ft,
             BRANCH[s["branch"]], s["icon"].upper(), len(s["effects"]), len(s["requires"]), req[0], req[1], effs))

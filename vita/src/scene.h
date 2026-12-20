@@ -20,6 +20,7 @@ void scene_init(void);
 void scene_update(double dt);
 void scene_burst(float x, float y, uint32_t c, int n, float speed);  // particles
 void scene_float(float x, float y, uint32_t c, const char *text);      // rising number
+int scene_float_merge(uint32_t c, const char *text);                    // 1 = merged into the last young float
 float scene_atom_pulse(void);
 void scene_atom_hit(void);                                             // bounce the atom
 void scene_draw_bg(int realm, double t, uint32_t accent); // accent: theme colour (0 = the realm's own)

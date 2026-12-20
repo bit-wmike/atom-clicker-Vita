@@ -7,6 +7,7 @@
 Usage: make_atlas.py <repo root> <out.raw> <out.h>   (raw = "PRAW", w, h as uint32 LE, then RGBA rows)"""
 import io, os, re, struct, sys
 import cairosvg
+import json
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -18,6 +19,10 @@ CURRENCIES = ["atom", "electron", "proton", "photon", "excited-photon", "higgs-b
 ICONS = ["Atom", "Electron", "Overdrive", "Electronize", "Protonise", "Ionize", "Quark", "Starlight", "WhiteLight",
          "GitHub", "Discord"]
 GENS = ["Molecule", "Crystal", "Nanostructure", "Microorganism", "Rock", "Planet", "Star", "NeutronStar", "BlackHole"]
+# Lucide line icons (ISC, the original's icon set) for the tab bar and the achievement categories
+LUCIDE = ["factory", "arrow-big-up", "network", "rotate-ccw", "sliders-horizontal", "bot", "trophy", "sparkles", "rainbow",
+          "radiation", "telescope", "grid-3x3", "shopping-bag", "list-checks", "lightbulb", "mouse-pointer-click", "clock",
+          "zap", "star", "atom", "orbit"]
 PARTICLES = ["circle_02", "circle_05", "star_06", "star_07", "star_08", "star_05", "magic_03", "twirl_01",
              "trace_06", "flare_01", "light_01", "window_04"]
 
@@ -38,6 +43,14 @@ def svelte_svg(path):
     svg = re.sub(r"\{[^}]*\}", '"0"', svg)
     svg = svg.replace("currentColor", "#ffffff")
     return svg
+
+
+def lucide_svg(root, name):
+    src = open(os.path.join(root, "node_modules", "@lucide", "svelte", "dist", "icons", name + ".svelte")).read()
+    data = json.loads(re.search(r"__iconData = (\{.*?\});", src).group(1))
+    body = "".join("<%s %s/>" % (tag, " ".join('%s="%s"' % kv for kv in attrs.items())) for tag, attrs in data["node"])
+    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" '
+            'stroke-linecap="round" stroke-linejoin="round">' + body + "</svg>")
 
 
 def render(svg, size):
@@ -78,6 +91,8 @@ def main(root, out_raw, out_h):
         put("I_" + i.upper(), render(svelte_svg(os.path.join(icons, i + ".svelte")), 64))
     for g in GENS:
         put("G_" + g.upper(), render(svelte_svg(os.path.join(icons, "generators", g + ".svelte")), 64))
+    for n in LUCIDE:
+        put("L_" + n.upper().replace("-", "_"), render(lucide_svg(root, n), 64))
     cur[0] = W  # new row
     for p in PARTICLES:
         put("P_" + p.upper(), particle(p, 124))

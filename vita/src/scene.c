@@ -61,6 +61,12 @@ void scene_float(float x, float y, uint32_t c, const char *text) {
   snprintf(f->s, sizeof f->s, "%s", text);
 }
 
+int scene_float_merge(uint32_t c, const char *text) { // replace the text of a young float of the same colour
+  if (sNF <= 0 || sF[sNF - 1].c != c || sF[sNF - 1].life > 0.45f) return 0;
+  snprintf(sF[sNF - 1].s, sizeof sF[sNF - 1].s, "%s", text);
+  return 1;
+}
+
 float scene_atom_pulse(void) { return sPulse; }
 void scene_atom_hit(void) { sPulse = 1; }
 
@@ -146,9 +152,9 @@ void scene_draw_photons(Game *g, double t, int sel) {
     float lf = (float)(c->life / c->maxLife);
     float fade = lf < 0.1f ? lf / 0.1f : lf > 0.8f ? (1 - lf) / 0.2f : 1;
     if (fade < 0) fade = 0;
-    float sz = c->size * (0.85f + 0.15f * fade) * (1 + 0.05f * sinf((float)t * 3 + c->phase));
+    float sz = c->size * 0.8f * (0.85f + 0.15f * fade) * (1 + 0.04f * sinf((float)t * 3 + c->phase)); // 0.2.2: 80 % size
     uint32_t tint = c->excited ? RGBA(255, 225, 120, (int)(255 * fade)) : RGBA(255, 255, 255, (int)(255 * fade));
-    d_glow(x, y, sz * 0.95f, c->excited ? RGBA(255, 210, 80, (int)(90 * fade)) : RGBA(190, 120, 255, (int)(40 * fade)));
+    if (c->excited) d_glow(x, y, sz * 0.95f, RGBA(255, 210, 80, (int)(90 * fade))); // only excited photons glow
     d_sprite(c->excited ? SPR_C_EXCITED_PHOTON : SPR_PHOTON_BIG, x, y, sz, sz, c->rot, tint);
     if (c->excited) d_sprite(SPR_P_STAR_06, x, y, sz * 1.4f, sz * 1.4f, (float)t, RGBA(255, 240, 180, (int)(160 * fade)));
     if (i == sel) {

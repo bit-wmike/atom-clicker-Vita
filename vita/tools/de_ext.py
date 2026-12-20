@@ -90,16 +90,16 @@ NEUTRINO_DE = [
 ]
 
 PRISM_DE = {
-    "blue_focus": ("Blauer Fokus", lambda l: "Tipps machen %d Schaden an blauen Photonen" % (1 + l)),
+    "blue_focus": ("Blauer Fokus", lambda l: "Antippen macht %d Schaden an blauen Photonen" % (1 + l)),
     "blue_yield": ("Blaue Ausbeute", lambda l: "+%d %% Blaues Licht pro Bruch" % (25 * l)),
-    "green_focus": ("Grüner Fokus", lambda l: "Tipps machen %d Schaden an grünen Photonen" % (1 + l)),
+    "green_focus": ("Grüner Fokus", lambda l: "Antippen macht %d Schaden an grünen Photonen" % (1 + l)),
     "green_yield": ("Grüne Ausbeute", lambda l: "+%d %% Grünes Licht pro Bruch" % (25 * l)),
-    "red_focus": ("Roter Fokus", lambda l: "Tipps machen %d Schaden an roten Photonen" % (1 + l)),
+    "red_focus": ("Roter Fokus", lambda l: "Antippen macht %d Schaden an roten Photonen" % (1 + l)),
     "red_yield": ("Rote Ausbeute", lambda l: "+%d %% Rotes Licht pro Bruch" % (25 * l)),
     "prism_frequency": ("Prisma-Frequenz", lambda l: "Farbige Photonen erscheinen %d %% öfter" % round((1 / 0.92 ** l - 1) * 100)),
     "prism_persistence": ("Prisma-Ausdauer", lambda l: "Farbige Photonen bleiben %d s länger" % l),
     "prism_afterglow": ("Nachglühen", lambda l: "Farbige Photonen bleiben %s s länger" % fmt1(0.5 * l)),
-    "prism_autofocus": ("Prisma-Autofokus", lambda l: "Der Photonen-Autoklicker trifft farbige Photonen mit %d %% eines Tipps" % (25 + 15 * l)),
+    "prism_autofocus": ("Prisma-Autofokus", lambda l: "Der Photonen-Autoklicker trifft farbige Photonen mit %d %% der Antipp-Wirkung" % (25 + 15 * l)),
     "prism_excitation": ("Prisma-Anregung", lambda l: "%d %% Chance, dass ein angeregtes Photon ein farbiges freisetzt" % l),
     "prism_excited_chance": ("Angeregtes Spektrum", lambda l: "+%s %% Chance auf angeregte Photonen" % fmt1(0.5 * l)),
     "prism_resonance": ("Prisma-Resonanz", lambda l: "%d %% Chance, dass ein angeregtes Photon ein farbiges trifft" % (10 * l)),
@@ -164,9 +164,9 @@ QUEST_DE = {
     "higgs_bosons_collected": "Fange heute %s Higgs-Bosonen.",
     "complete_other_daily_quests": "Erledige die anderen 2 Tagesaufgaben.",
     "protonise_once": "Protonisiere heute mindestens einmal.",
-    "upgrades_purchased": "Kaufe heute %s Verbesserungen.",
+    "upgrades_purchased": "Kaufe heute %s Upgrades.",
     "starlight_earned": "Sammle heute %s Sternenlicht.",
-    "cosmos_studies": "Studiere heute %s Stufen von Kosmos-Objekten.",
+    "cosmos_studies": "Schließe heute %s Studien im Kosmos ab.",
 }
 
 THEME_DE = {

@@ -143,6 +143,8 @@ typedef struct {
   double autoClicks, xp;
   int levels, upgradesBought, gensBought;
   double radAvgMult;
+  int odPaused;                       // Overdrive switches paused while away (no Higgs Bosons spent)
+  double radMassBefore, radMassAfter; // reactor fuel burnt while away
 } OfflineSummary;
 
 // one-shot events for the front end (sounds, toasts), cleared by the front end

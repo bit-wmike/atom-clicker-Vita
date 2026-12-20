@@ -48,6 +48,8 @@ static const uint32_t CUR_COL[CUR_COUNT] = {
   RGBAC(255, 244, 200, 255), RGBAC(100, 160, 255, 255), RGBAC(110, 235, 130, 255), RGBAC(255, 110, 100, 255),
   RGBAC(240, 240, 255, 255), RGBAC(190, 255, 120, 255),
 };
+static const char *const CUR_SHORT[CUR_COUNT] = { "Atome", "Protonen", "Elektronen", "Photonen", "Angeregt", "Higgs",
+                                                   "Sternenlicht", "Blau", "Grün", "Rot", "Weiß", "Zerfälle" };
 static const char *const CUR_NAME[CUR_COUNT] = { "Atome", "Protonen", "Elektronen", "Photonen", "Angeregte Photonen", "Higgs-Bosonen",
                                                  "Sternenlicht", "Blaues Licht", "Grünes Licht", "Rotes Licht", "Weißes Licht", "Zerfälle" };
 static const int CUR_SPR[CUR_COUNT] = { SPR_C_ATOM, SPR_C_PROTON, SPR_C_ELECTRON, SPR_C_PHOTON, SPR_C_EXCITED_PHOTON, SPR_C_HIGGS_BOSON,
@@ -88,6 +90,9 @@ static const char *fint(double v) {
   k = (k + 1) & 7;
   n_fmt_int(b[k], sizeof b[k], n_of(v));
   return b[k];
+}
+static const char *fcur(double v) { // currency amounts: whole numbers below 1000 (no "5,00 Atome")
+  return v < 1000 ? fint(floor(v)) : fn(v);
 }
 static const char *ftime(double s) {
   static char b[4][40];
@@ -143,7 +148,7 @@ static void settings_load(void) {
     else if (!strcmp(k, "sfx_volume")) S.sfxVol = clampi(v, 0, 100);
     else if (!strcmp(k, "fps30")) S.fps30 = v != 0;
     else if (!strcmp(k, "seen_intro")) S.seenIntro = v != 0;
-    else if (!strcmp(k, "buy_mode")) S.buyMode = clampi(v, 0, 3);
+    else if (!strcmp(k, "buy_mode")) S.buyMode = v >= 2 ? 3 : clampi(v, 0, 1); // x1, x10, Max
     else if (!strcmp(k, "show_stats")) S.showStats = v != 0;
   }
   fclose(f);
@@ -194,39 +199,56 @@ static int load_save(void) {
 }
 
 /* ------------------------------------------------------------------ overlays, tabs */
-enum { OV_NONE, OV_MENU, OV_STATS, OV_CHANGELOG, OV_CREDITS, OV_RESET, OV_OFFLINE, OV_INTRO };
+enum { OV_NONE, OV_MENU, OV_STATS, OV_CREDITS, OV_RESET, OV_OFFLINE, OV_INTRO };
 static int sOverlay, sMenuFocus, sCreditFocus, sResetFocus;
 static double sOvT;
 static OfflineSummary sOff;
 
-enum { T_GEN, T_UPG, T_SKILL, T_PHOTON, T_PRISM, T_RAD, T_COSMOS, T_TABLE, T_PRESTIGE, T_BOOST, T_AUTO, T_QUEST, T_ACH, T_QUARK, TABS };
+// pages of the right panel; the tab bar shows the pages of the current realm (Vita 0.2.2) and one shared tab
+// "Fortschritt" (T_PROGRESS) whose pages (achievements, Quark shop, daily quests) switch with SELECT
+enum { T_GEN, T_UPG, T_SKILL, T_PHOTON, T_PRISM, T_RAD, T_COSMOS, T_TABLE, T_PRESTIGE, T_BOOST, T_AUTO, T_QUEST, T_ACH, T_QUARK, TABS,
+       T_PROGRESS = TABS };
 static const char *const TAB_NAME[TABS] = { "Generatoren", "Upgrades", "Fertigkeiten", "Photonen-Upgrades", "Prisma", "Reaktor",
                                             "Kosmos", "Periodensystem", "Prestige", "Boosts", "Automatik", "Tagesaufgaben",
                                             "Erfolge", "Quark-Laden" };
-static const int TAB_SPR[TABS] = { SPR_G_MOLECULE, SPR_I_OVERDRIVE, SPR_P_MAGIC_03, SPR_C_PHOTON, SPR_I_WHITELIGHT, SPR_C_DECAY_EVENTS,
-                                   SPR_I_STARLIGHT, SPR_P_WINDOW_04, SPR_I_PROTONISE, SPR_C_RED_LIGHT, SPR_I_ATOM, SPR_P_STAR_05,
-                                   SPR_P_STAR_08, SPR_I_QUARK };
+static const char *const TAB_SHORT[TABS + 1] = { "Generatoren", "Upgrades", "Fertigkeiten", "Upgrades", "Prisma", "Reaktor", "Kosmos",
+                                                 "Elemente", "Prestige", "Boosts", "Automatik", "Aufgaben", "Erfolge", "Quarks",
+                                                 "Fortschritt" };
+static const int TAB_SPR[TABS + 1] = { SPR_L_FACTORY, SPR_L_ARROW_BIG_UP, SPR_L_NETWORK, SPR_L_SPARKLES, SPR_L_RAINBOW, SPR_L_RADIATION,
+                                       SPR_L_TELESCOPE, SPR_L_GRID_3X3, SPR_L_ROTATE_CCW, SPR_L_SLIDERS_HORIZONTAL, SPR_L_BOT,
+                                       SPR_L_LIST_CHECKS, SPR_L_TROPHY, SPR_L_SHOPPING_BAG, SPR_L_TROPHY };
+#define MAX_RTABS 8
+static const int8_t REALM_TABS[5][MAX_RTABS] = {
+  { T_GEN, T_UPG, T_SKILL, T_PRESTIGE, T_BOOST, T_AUTO, T_PROGRESS, -1 },
+  { T_PHOTON, T_PRISM, T_PROGRESS, -1 },
+  { T_RAD, T_PRESTIGE, T_PROGRESS, -1 },
+  { T_COSMOS, T_PROGRESS, -1 },
+  { T_TABLE, T_PRISM, T_PROGRESS, -1 },
+};
+static const int PROG_PAGES[3] = { T_ACH, T_QUARK, T_QUEST };
 static int sTab, sFocus[TABS];
 static float sScroll[TABS];
-static int sRealm;
+static int sRealm, sRealmTab[5] = { T_GEN, T_PHOTON, T_RAD, T_COSMOS, T_TABLE }, sProgPage = T_ACH;
+static int is_prog(int t) { return t == T_ACH || t == T_QUARK || t == T_QUEST; }
 static double sTime;
 
 static int auto_tab_has(void);
 static int boost_tab_has(void) { return G.d.genLevels > 0 || boost_points_used(&G) > 0; }
+static int progress_open(void) { return G.s.protonisesAll > 0 || G.s.electronizesAll > 0 || G.s.ionizesAll > 0; }
 static int tab_visible(int t) {
   Save *s = &G.s;
   switch (t) {
+  case T_PROGRESS: case T_ACH: case T_QUARK: return progress_open();
   case T_SKILL: return s->protonisesAll > 0 || s->cur[CUR_PROTONS].earnedAll > 0 || G.d.level >= 1 || s->cur[CUR_ATOMS].amount >= 10000;
   case T_PHOTON: return s->realmPhotons;
   case T_RAD: return s->radUnlocked;
   case T_PRESTIGE: return s->cur[CUR_ATOMS].earnedAll >= 1e8 || s->protonisesAll > 0;
   case T_BOOST: return boost_tab_has();
   case T_AUTO: return auto_tab_has();
-  case T_QUARK: return s->quarks > 0 || G.d.achCount > 0;
   case T_PRISM: return G.d.prismOpen;
   case T_COSMOS: return G.d.cosmosOpen;
   case T_TABLE: return G.d.tableOpen;
-  case T_QUEST: return s->nquests > 0;
+  case T_QUEST: return progress_open() && s->nquests > 0;
   default: return 1;
   }
 }
@@ -254,7 +276,7 @@ enum {
   H_TAB = 100, H_ATOM = 200, H_HIGGS, H_MENU_BTN, H_BUYMODE, H_BUYALL, H_SPLIT, H_REALM = 210, H_ROW = 1000, H_ROWL = 2000,
   H_ROWR = 3000, H_PHOTON = 4000, H_SKILL = 5000, H_ACH = 6000, H_MENU = 7000, H_YES = 7100, H_NO, H_BG, H_OK,
   H_CREDIT = 7200, H_HIDDEN = 7300, H_PANEL = 7400, H_CHROMA = 7500, H_SKY = 7600, H_SIGNAL = 7700, H_GUEST, H_NEUTRINO,
-  H_CELL = 7800,
+  H_CELL = 7800, H_PROG = 7950,
 };
 static void hit(int id, float x, float y, float w, float h) {
   if (sNHitsDraw < MAX_HITS) sHitsDraw[sNHitsDraw++] = (Hit){ id, x, y, w, h };
@@ -321,13 +343,17 @@ static void build_rows(int t) {
     }
     qsort(sRows, sNRows, sizeof(Row), upg_cmp);
     break;
-  case T_PHOTON:
-    for (int p = 0; p < NPHOTON; p++) if (photon_visible(&G, p)) add_row(R_PHOTON, p);
+  case T_PHOTON: // fully built rows go to the end (Vita 0.2.2)
+    for (int pass = 0; pass < 2; pass++)
+      for (int p = 0; p < NPHOTON; p++)
+        if (photon_visible(&G, p) && (s->photon[p] >= PHOTONS[p].maxLevel) == pass) add_row(R_PHOTON, p);
     break;
   case T_RAD:
     add_row(R_ROD, 0);
     add_row(R_INJECT, 0);
-    for (int r = 0; r < NRAD; r++) if (rad_visible(&G, r)) add_row(R_RAD, r);
+    for (int pass = 0; pass < 2; pass++)
+      for (int r = 0; r < NRAD; r++)
+        if (rad_visible(&G, r) && (s->rad[r] >= RADS[r].maxLevel) == pass) add_row(R_RAD, r);
     break;
   case T_PRESTIGE:
     add_row(R_PRESTIGE, 0);
@@ -354,17 +380,18 @@ static void build_rows(int t) {
     for (int k = 0; k < NBANNER; k++) add_row(R_BANNER, k);
     break;
   case T_COSMOS:
-    add_row(R_OBSERVE, 0);
+    if (s->observing >= 0 || G.d.nextDiscovery >= 0 || G.d.nextInstr >= 0) add_row(R_OBSERVE, 0); // no dead row once all is found
     if (!G.d.apertureMaxed) add_row(R_APERTURE, 0);
     if (G.d.nextInstr >= 0) add_row(R_INSTR, G.d.nextInstr);
     for (int o = 0; o < NOBJ; o++) if (cosmos_visible(&G, o)) add_row(R_STUDY, o);
     break;
   case T_PRISM:
     add_row(R_LIGHT, 0);
-    for (int p = 0; p < NPRISM; p++) {
-      if (PRISMS[p].table && !G.d.tableOpen) continue;
-      add_row(R_PRISM, p);
-    }
+    for (int pass = 0; pass < 2; pass++)
+      for (int p = 0; p < NPRISM; p++) {
+        if (PRISMS[p].table && !G.d.tableOpen) continue;
+        if ((s->prism[p] >= PRISMS[p].maxLevel) == pass) add_row(R_PRISM, p);
+      }
     break;
   case T_TABLE:
     if (s->prism[PR_PRISM_TUNING]) add_row(R_TUNING, 0);
@@ -425,8 +452,14 @@ static void act_click_atom(void) {
   float a = (float)(game_rand(&G) * 6.2832);
   scene_burst(ATOM_CX + cosf(a) * 40, ATOM_CY + sinf(a) * 40, RGBA(140, 190, 255, 255), 5, 260);
   char b[48];
-  snprintf(b, sizeof b, "+%s", fn(got));
-  scene_float(ATOM_CX, ATOM_CY - ATOM_R - 10, RGBA(200, 225, 255, 255), b);
+  static double sum; // quick clicks add up in one rising number instead of a stack
+  snprintf(b, sizeof b, "+%s", fn(sum + got));
+  if (scene_float_merge(RGBA(200, 225, 255, 255), b)) sum += got;
+  else {
+    sum = got;
+    snprintf(b, sizeof b, "+%s", fn(got));
+    scene_float(ATOM_CX, ATOM_CY - ATOM_R - 10, RGBA(200, 225, 255, 255), b);
+  }
   snd_click();
 }
 
@@ -601,10 +634,15 @@ static int row_act(const Row *r, int dir) {
     if (rad_buy(&G, r->arg)) { snd_buy(); return 1; }
     snd_no();
     return 0;
-  case R_QUARK:
-    if (dir) return 0;
-    if (s->quark[r->arg]) { if (quark_refund(&G, r->arg)) { snd_buy(); toast(C_DIM, SPR_I_QUARK, "%s zurückgegeben", QUARKS[r->arg].name); return 1; } }
-    else if (quark_buy(&G, r->arg)) { snd_big(); return 1; }
+  case R_QUARK: // cross buys, left (or the small button) gives it back: never both on one button
+    if (dir > 0) return 0;
+    if (dir < 0) {
+      if (s->quark[r->arg] && quark_refund(&G, r->arg)) { snd_buy(); toast(C_DIM, SPR_I_QUARK, "%s zurückgegeben", QUARKS[r->arg].name); return 1; }
+      snd_no();
+      return 0;
+    }
+    if (s->quark[r->arg]) { snd_no(); return 0; }
+    if (quark_buy(&G, r->arg)) { snd_big(); return 1; }
     snd_no();
     return 0;
   case R_ROD:
@@ -727,12 +765,43 @@ static int row_act(const Row *r, int dir) {
   return 0;
 }
 
+// the visible tabs of the current realm (T_PROGRESS stands for the shared tab)
+static int realm_tabs(int *out) {
+  int n = 0;
+  for (int k = 0; k < MAX_RTABS && REALM_TABS[sRealm][k] >= 0; k++)
+    if (tab_visible(REALM_TABS[sRealm][k])) out[n++] = REALM_TABS[sRealm][k];
+  return n;
+}
+static int tab_of_page(int t) { return is_prog(t) ? T_PROGRESS : t; }
+static void set_tab(int t) { // t: a page or T_PROGRESS
+  if (t == T_PROGRESS) t = tab_visible(sProgPage) ? sProgPage : T_ACH;
+  sTab = t;
+  if (is_prog(t)) sProgPage = t;
+  sRealmTab[sRealm] = t;
+}
+// keeps sTab on a visible page of the current realm
+static void fix_tab(void) {
+  int list[MAX_RTABS], n = realm_tabs(list);
+  for (int k = 0; k < n; k++) if (list[k] == tab_of_page(sTab) && tab_visible(sTab)) return;
+  int want = tab_of_page(sRealmTab[sRealm]);
+  for (int k = 0; k < n; k++) if (list[k] == want) { set_tab(is_prog(sRealmTab[sRealm]) ? sRealmTab[sRealm] : want); if (tab_visible(sTab)) return; }
+  set_tab(n ? list[0] : T_GEN);
+}
 static void next_tab(int d) {
-  for (int k = 0; k < TABS; k++) {
-    sTab = (sTab + d + TABS) % TABS;
-    if (tab_visible(sTab)) break;
-  }
+  int list[MAX_RTABS], n = realm_tabs(list), cur = 0;
+  if (n < 2) { snd_no(); return; }
+  for (int k = 0; k < n; k++) if (list[k] == tab_of_page(sTab)) cur = k;
+  set_tab(list[(cur + d + n) % n]);
   audio_sfx("select_001");
+}
+static void next_prog_page(void) {
+  int k = 0;
+  while (k < 3 && PROG_PAGES[k] != sTab) k++;
+  for (int i = 1; i <= 3; i++) {
+    int t = PROG_PAGES[(k + i) % 3];
+    if (tab_visible(t)) { set_tab(t); break; }
+  }
+  snd_click();
 }
 static void next_realm(void) {
   for (int k = 0; k < REALM_COUNT; k++) {
@@ -741,11 +810,8 @@ static void next_realm(void) {
   }
   static const char *RL[REALM_COUNT] = { "atome", "photonen", "strahlung", "kosmos", "periodensystem" };
   logf_("[reich] %s", RL[sRealm]);
-  if (sRealm == REALM_PHOTONS && tab_visible(T_PHOTON)) sTab = sTab == T_PRISM ? T_PRISM : T_PHOTON;
-  else if (sRealm == REALM_RADIATION && tab_visible(T_RAD)) sTab = T_RAD;
-  else if (sRealm == REALM_COSMOS) sTab = T_COSMOS;
-  else if (sRealm == REALM_TABLE) sTab = T_TABLE;
-  else if (sRealm == REALM_ATOMS && (sTab == T_PHOTON || sTab == T_RAD || sTab == T_PRISM || sTab == T_COSMOS || sTab == T_TABLE)) sTab = T_GEN;
+  sTab = sRealmTab[sRealm];
+  fix_tab();
   chord(659.26f);
 }
 
@@ -785,6 +851,7 @@ static void skill_nav(uint32_t dirb) {
 }
 
 /* ------------------------------------------------------------------ input */
+#define PRESTIGE_HOLD 0.4 // s (Vita 0.2.2; was 1.2 s)
 static uint32_t sPrevHeld, sPressed, sRepeat;
 static double sRepeatT, sXHoldT, sHoldPrestige;
 static void read_input(const Input *in, double dt) {
@@ -803,39 +870,37 @@ static void read_input(const Input *in, double dt) {
   sPrevHeld = held;
 }
 
-static const char *MENU_ITEMS[] = { "Weiterspielen", "Musik", "Musik-Lautstärke", "Effekt-Lautstärke", "Bildrate",
-                                    "Anzeige FPS/CPU/Akku", "Statistik", "Änderungen", "Credits", "Jetzt speichern",
+// Vita 0.2.2: seven items; music = one row (left/right volume, cross next piece); the game saves by itself
+static const char *MENU_ITEMS[] = { "Musik", "Effekte", "Bildrate", "Anzeige FPS/CPU/Akku", "Statistik", "Credits",
                                     "Spielstand löschen" };
-#define MI_COUNT 11
+#define MI_COUNT 7
 static void menu_label(int i, char *b, size_t n) {
   switch (i) {
-  case 1:
-    if (S.music == -2) snprintf(b, n, "Aus");
-    else if (S.music == -1) snprintf(b, n, "Alle Stücke");
-    else snprintf(b, n, "Stück %d", S.music + 1);
+  case 0:
+    if (S.music == -2) snprintf(b, n, "aus");
+    else if (S.music == -1) snprintf(b, n, "alle Stücke · %d %%", S.musicVol);
+    else snprintf(b, n, "Stück %d · %d %%", S.music + 1, S.musicVol);
     break;
-  case 2: snprintf(b, n, "%d %%", S.musicVol); break;
-  case 3: snprintf(b, n, "%d %%", S.sfxVol); break;
-  case 4: snprintf(b, n, "%d FPS", S.fps30 ? 30 : 60); break;
-  case 5: snprintf(b, n, "%s", S.showStats ? "an" : "aus"); break;
+  case 1: snprintf(b, n, "%d %%", S.sfxVol); break;
+  case 2: snprintf(b, n, "%d FPS", S.fps30 ? 30 : 60); break;
+  case 3: snprintf(b, n, "%s", S.showStats ? "an" : "aus"); break;
   default: b[0] = 0;
   }
 }
 static void menu_change(int i, int dir) {
   switch (i) {
-  case 0: if (!dir) sOverlay = OV_NONE; break;
-  case 1: S.music = S.music + (dir ? dir : 1); if (S.music > 2) S.music = -2; if (S.music < -2) S.music = 2; break;
-  case 2: S.musicVol = clampi(S.musicVol + (dir ? dir : 1) * 5, 0, 100); break;
-  case 3: S.sfxVol = clampi(S.sfxVol + (dir ? dir : 1) * 5, 0, 100); break;
-  case 4: S.fps30 = !S.fps30; logf_("[settings] bildrate %d FPS", app_target_fps()); break;
-  case 5: S.showStats = !S.showStats; break;
-  case 6: if (!dir) { sOverlay = OV_STATS; sOvT = 0; } break;
-  case 7: if (!dir) { sOverlay = OV_CHANGELOG; sOvT = 0; ach_unlock(&G, ACH_CHANGELOG_MODAL_OPENER); } break;
-  case 8: if (!dir) { sOverlay = OV_CREDITS; sOvT = 0; sCreditFocus = 0; } break;
-  case 9: if (!dir) { app_save(); toast(C_GOOD, SPR_C_ATOM, "Gespeichert"); sOverlay = OV_NONE; } break;
-  case 10: if (!dir) { sOverlay = OV_RESET; sOvT = 0; sResetFocus = 1; ach_unlock(&G, ACH_RESET_MODAL_OPENER); } break;
+  case 0:
+    if (dir) S.musicVol = clampi(S.musicVol + dir * 5, 0, 100);
+    else { S.music++; if (S.music > 2) S.music = -2; }
+    break;
+  case 1: S.sfxVol = clampi(S.sfxVol + (dir ? dir : 1) * 5, 0, 100); break;
+  case 2: S.fps30 = !S.fps30; logf_("[settings] bildrate %d FPS", app_target_fps()); break;
+  case 3: S.showStats = !S.showStats; break;
+  case 4: if (!dir) { sOverlay = OV_STATS; sOvT = 0; } break;
+  case 5: if (!dir) { sOverlay = OV_CREDITS; sOvT = 0; sCreditFocus = 0; } break;
+  case 6: if (!dir) { sOverlay = OV_RESET; sOvT = 0; sResetFocus = 1; ach_unlock(&G, ACH_RESET_MODAL_OPENER); } break;
   }
-  if (i >= 1 && i <= 5) { settings_apply(); settings_save(); }
+  if (i >= 0 && i <= 3) { settings_apply(); settings_save(); }
   snd_click();
 }
 
@@ -855,6 +920,7 @@ static void do_reset(void) {
   G.fieldH = PF_H;
   sRealm = REALM_ATOMS;
   sTab = T_GEN;
+  for (int r = 0; r < 5; r++) sRealmTab[r] = REALM_TABS[r][0];
   memset(sFocus, 0, sizeof sFocus);
   memset(sScroll, 0, sizeof sScroll);
   app_save();
@@ -873,7 +939,7 @@ static void overlay_keys(void) {
     if (p & B_CROSS) menu_change(sMenuFocus, 0);
     if (p & (B_CIRCLE | B_START)) sOverlay = OV_NONE;
     break;
-  case OV_STATS: case OV_CHANGELOG:
+  case OV_STATS:
     if (p & (B_CIRCLE | B_CROSS | B_START)) sOverlay = OV_MENU;
     break;
   case OV_CREDITS:
@@ -941,6 +1007,7 @@ static void handle_buttons(double dt) {
     } else act_click_atom(); // the reactor view keeps the atom button working
   }
   int t = sTab;
+  if ((p & B_SELECT) && is_prog(t)) { next_prog_page(); return; }
   if (t == T_SKILL) {
     if (r & (B_UP | B_DOWN | B_LEFT | B_RIGHT)) skill_nav(r);
     if (p & B_CROSS) {
@@ -960,7 +1027,7 @@ static void handle_buttons(double dt) {
     return;
   }
   if (p & B_SELECT) {
-    if (t == T_GEN) { S.buyMode = (S.buyMode + 1) % 4; settings_save(); snd_click(); }
+    if (t == T_GEN) { S.buyMode = S.buyMode == 0 ? 1 : S.buyMode == 1 ? 3 : 0; settings_save(); snd_click(); }
     else if (t == T_UPG) { int n = upg_buy_all(&G, -1); if (n) { snd_buy(); toast(C_ACC, SPR_I_OVERDRIVE, "%d Upgrades gekauft", n); } else snd_no(); }
   }
   build_rows(t);
@@ -975,8 +1042,11 @@ static void handle_buttons(double dt) {
   if (row.kind == R_PRESTIGE) {
     if (sPrevHeld & B_CROSS) {
       sHoldPrestige += dt;
-      if (sHoldPrestige >= 1.2) { do_prestige(row.arg); sHoldPrestige = -10; }
+      if (sHoldPrestige >= PRESTIGE_HOLD) { do_prestige(row.arg); sHoldPrestige = -10; }
     } else sHoldPrestige = 0;
+  } else if (row.kind == R_QUARK || row.kind == R_THEME || row.kind == R_BANNER || row.kind == R_TOG_CLICK || row.kind == R_TOG_PHCLICK ||
+             row.kind == R_TOG_UPG || row.kind == R_TOG_OFFLINE || row.kind == R_TOG_BUY || row.kind == R_OD || row.kind == R_SITE) {
+    if (p & B_CROSS) row_act(&row, 0); // switches never repeat while the button is held (a held cross flipped them back and forth)
   } else if (r & B_CROSS) row_act(&row, 0);
   if (r & (B_UP | B_DOWN)) ensure_visible(t);
 }
@@ -1000,7 +1070,7 @@ static void touch_tap(int id) {
       if (id == H_YES && sOvT > 1.0) { do_reset(); sOverlay = OV_NONE; }
       else if (id == H_NO || id == H_BG) sOverlay = OV_MENU;
       break;
-    case OV_STATS: case OV_CHANGELOG: if (id == H_BG || id == H_OK) sOverlay = OV_MENU; break;
+    case OV_STATS: if (id == H_BG || id == H_OK) sOverlay = OV_MENU; break;
     case OV_OFFLINE: case OV_INTRO:
       if (sOvT > 0.4) {
         if (sOverlay == OV_INTRO && !S.seenIntro) { S.seenIntro = 1; settings_save(); }
@@ -1010,10 +1080,11 @@ static void touch_tap(int id) {
     }
     return;
   }
-  if (id >= H_TAB && id < H_TAB + TABS) { sTab = id - H_TAB; audio_sfx("select_001"); return; }
+  if (id >= H_TAB && id <= H_TAB + T_PROGRESS) { set_tab(id - H_TAB); audio_sfx("select_001"); return; }
+  if (id >= H_PROG && id < H_PROG + 3) { if (tab_visible(PROG_PAGES[id - H_PROG])) { set_tab(PROG_PAGES[id - H_PROG]); snd_click(); } return; }
   if (id >= H_REALM && id < H_REALM + REALM_COUNT) { if (sRealm != id - H_REALM) { sRealm = (id - H_REALM + REALM_COUNT - 1) % REALM_COUNT; next_realm(); } return; }
   if (id == H_MENU_BTN) { sOverlay = OV_MENU; sMenuFocus = 0; return; }
-  if (id == H_BUYMODE) { S.buyMode = (S.buyMode + 1) % 4; settings_save(); snd_click(); return; }
+  if (id == H_BUYMODE) { S.buyMode = S.buyMode == 0 ? 1 : S.buyMode == 1 ? 3 : 0; settings_save(); snd_click(); return; }
   if (id == H_BUYALL) { int n = upg_buy_all(&G, -1); if (n) { snd_buy(); toast(C_ACC, SPR_I_OVERDRIVE, "%d Upgrades gekauft", n); } else snd_no(); return; }
   if (id >= H_SKILL && id < H_SKILL + NSKILL) {
     int k = id - H_SKILL;
@@ -1086,7 +1157,7 @@ static void handle_touch(const Input *in, double dt) {
         if (row.kind == R_PRESTIGE) {
           sFocus[sTab] = sTouchId - H_ROW;
           sHoldPrestige = sTouchHoldT;
-          if (sTouchHoldT >= 1.2f) { do_prestige(row.arg); sTouchId = -1; sHoldPrestige = 0; }
+          if (sTouchHoldT >= PRESTIGE_HOLD) { do_prestige(row.arg); sTouchId = -1; sHoldPrestige = 0; }
         } else if (sTouchHoldT > 0.5f && (row.kind == R_GEN || row.kind == R_UPG || row.kind == R_PHOTON || row.kind == R_RAD ||
                                           row.kind == R_PRISM || row.kind == R_STUDY || row.kind == R_LIGHT)) {
           sTouchHoldT -= 0.09f;
@@ -1188,7 +1259,7 @@ static int d_wrap(int font, float x, float y, float w, uint32_t c, const char *s
 }
 static void cost_text(float x, float y, int al, int cur, double cost, int afford) {
   char b[64];
-  snprintf(b, sizeof b, "%s", fn(cost));
+  snprintf(b, sizeof b, "%s", cost < 1000 ? fint(ceil(cost - 1e-9)) : fn(cost)); // whole prices below 1000
   float w = text_width(F_NUM, b);
   float x0 = al == AL_RIGHT ? x - w - 24 : x;
   d_sprite(CUR_SPR[cur], x0 + 9, y + 11, 20, 20, 0, RGBA(255, 255, 255, 255));
@@ -1274,19 +1345,27 @@ static void draw_header(void) {
     bar(x, 34, 120, 8, f, RGBA(120, 235, 150, 255));
     x += 150;
   }
-  int shown = 0;
-  for (int c = CUR_PROTONS; c <= CUR_STARLIGHT; c++) shown += G.s.cur[c].earnedAll > 0 || G.s.cur[c].amount > 0;
-  float maxw = shown > 5 ? 74 : 110;
-  for (int c = CUR_PROTONS; c <= CUR_STARLIGHT; c++) {
-    if (G.s.cur[c].earnedAll <= 0 && G.s.cur[c].amount <= 0) continue;
+  // only the currencies of the current realm (Vita 0.2.2; the Atoms realm shows its atoms in the scene)
+  static const int RC[REALM_COUNT][4] = {
+    { CUR_PROTONS, CUR_ELECTRONS, CUR_HIGGS, -1 },
+    { CUR_ATOMS, CUR_PHOTONS, CUR_EXCITED, -1 },
+    { CUR_ATOMS, CUR_ELECTRONS, CUR_HIGGS, -1 },
+    { CUR_ATOMS, CUR_STARLIGHT, -1, -1 },
+    { CUR_ATOMS, CUR_STARLIGHT, -1, -1 },
+  };
+  for (int k = 0; k < 4; k++) {
+    int c = RC[sRealm][k];
+    if (c < 0 || (G.s.cur[c].earnedAll <= 0 && G.s.cur[c].amount <= 0)) continue;
     d_sprite(CUR_SPR[c], x + 13, 25, 26, 26, 0, RGBA(255, 255, 255, 255));
-    float w = d_fit(F_NUMM, x + 30, 10, AL_LEFT, CUR_COL[c], fn(G.s.cur[c].amount), maxw);
-    x += 30 + w + (shown > 5 ? 12 : 22);
+    float w = d_fit(F_NUMM, x + 30, 2, AL_LEFT, CUR_COL[c], fcur(G.s.cur[c].amount), 130);
+    float lw = d_text(F_TINY, x + 31, 32, AL_LEFT, C_FAINT, CUR_SHORT[c]);
+    x += 30 + (w > lw ? w : lw) + 22;
   }
-  if (G.s.quarks > 0 || G.d.achCount > 0) {
+  if (progress_open()) { // Quarks belong to the progress page, shown once it is open
     d_sprite(SPR_I_QUARK, x + 13, 25, 24, 24, 0, RGBA(230, 200, 255, 255));
-    float w = d_text(F_NUMM, x + 30, 10, AL_LEFT, RGBA(230, 200, 255, 255), fint(G.s.quarks));
-    x += 30 + w + 22;
+    float w = d_text(F_NUMM, x + 30, 2, AL_LEFT, RGBA(230, 200, 255, 255), fint(G.s.quarks));
+    float lw = d_text(F_TINY, x + 31, 32, AL_LEFT, C_FAINT, "Quarks");
+    x += 30 + (w > lw ? w : lw) + 22;
   }
   // power-ups
   float rx = SCREEN_W - 96;
@@ -1309,7 +1388,7 @@ static void draw_scene(void) {
   if (sRealm == REALM_ATOMS) {
     scene_draw_atom(&G, sTime);
     hit(H_ATOM, ATOM_CX - ATOM_R * 1.1f, ATOM_CY - ATOM_R * 1.1f, ATOM_R * 2.2f, ATOM_R * 2.2f);
-    d_fit(F_NUML, ATOM_CX, SC_Y + 14, AL_CENTER, C_TEXT, fn(G.s.cur[CUR_ATOMS].amount), SC_W - 40);
+    d_fit(F_NUML, ATOM_CX, SC_Y + 14, AL_CENTER, C_TEXT, fcur(G.s.cur[CUR_ATOMS].amount), SC_W - 40);
     snprintf(b, sizeof b, "Atome  ·  %s pro Sekunde", fn(G.d.aps));
     d_text(F_BODY, ATOM_CX, SC_Y + 70, AL_CENTER, C_DIM, b);
     snprintf(b, sizeof b, "Klick: +%s", fn(G.d.clickPower));
@@ -1445,6 +1524,8 @@ static void draw_scene(void) {
     snprintf(b, sizeof b, "Masse %s  ·  Steuerstab %d %%  ·  Abbrand %s %%/s", fn(G.s.radMass), (int)(G.s.radRod * 100 + 0.5),
              fn(G.d.radDecayPct * 100));
     d_text(F_SMALL, ATOM_CX, SC_Y + 412, AL_CENTER, C_DIM, b);
+    if (G.s.radMass < 1) // an empty reactor: say what to do (Vita 0.2.2)
+      rich(F_BODY, ATOM_CX, SC_Y + 372, AL_CENTER, C_GOLD, sTab == T_RAD ? "Reaktor leer: [x] Elektronen einspeisen" : "Reaktor leer: Elektronen einspeisen", 1);
   }
   scene_draw_higgs(&G, sTime, &sHiggsX, &sHiggsY);
   if (sHiggsX > -999) {
@@ -1483,17 +1564,20 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
     int known = s->genUnlocked[i] || s->genCount[i] > 0;
     double am = buy_amount(i), c = gen_cost(&G, i, am);
     int afford = s->cur[CUR_ATOMS].amount >= c;
-    d_sprite(GEN_SPR[i], x + 24, y + h / 2, 34, 34, 0, known ? RGBA(255, 255, 255, 255) : RGBA(90, 80, 120, 255));
-    if (!known) {
-      d_text(F_HEAD, x + 50, y + 9, AL_LEFT, C_FAINT, "???");
-      cost_text(x + w - 12, y + 12, AL_RIGHT, CUR_ATOMS, c, afford);
+    d_sprite(GEN_SPR[i], x + 24, y + h / 2, 34, 34, 0, known ? RGBA(255, 255, 255, 255) : RGBA(150, 140, 190, 255));
+    if (!known) { // the next generator shows its name (Vita 0.2.2: no blind buy behind "???")
+      d_text(F_BODY, x + 50, y + 3, AL_LEFT, C_DIM, GENS[i].name);
+      d_text(F_TINY, x + 50 + text_width(F_BODY, GENS[i].name) + 10, y + 7, AL_LEFT, C_GOLD, "neu");
+      snprintf(b, sizeof b, "%s  ·  +%s/s je Stück", GENS[i].desc, fn(G.d.unit[i] > 0 ? G.d.unit[i] * boost_mul(&G, CUR_ATOMS) : 0));
+      d_text(F_TINY, x + 50, y + 26, AL_LEFT, C_FAINT, b);
+      cost_text(x + w - 12, y + 3, AL_RIGHT, CUR_ATOMS, c, afford);
       break;
     }
     snprintf(b, sizeof b, "%s", GENS[i].name);
     d_text(F_BODY, x + 50, y + 3, AL_LEFT, C_TEXT, b);
     snprintf(b, sizeof b, "%d", s->genCount[i]);
     d_text(F_NUM, x + 50 + text_width(F_BODY, GENS[i].name) + 10, y + 3, AL_LEFT, C_ACC, b);
-    snprintf(b, sizeof b, "+%s/s  ·  Stufe %d", fn(G.d.prod[i] * (s->boosts[CUR_ATOMS] * 0.1 + 1)), s->genCount[i] / 100);
+    snprintf(b, sizeof b, "+%s/s  ·  Rang %d", fn(G.d.prod[i] * (s->boosts[CUR_ATOMS] * 0.1 + 1)), s->genCount[i] / 100);
     d_text(F_TINY, x + 50, y + 26, AL_LEFT, C_DIM, b);
     bar(x + 50 + text_width(F_TINY, b) + 8, y + 31, 60, 5, (s->genCount[i] % 100) / 100.0f, RGBA(140, 110, 230, 255));
     if (S.buyMode == 3) snprintf(b, sizeof b, "×%s", fint(am));
@@ -1601,9 +1685,9 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
       snprintf(b, sizeof b, "%s ZpM 60 s lang halten (%.0f s). Setzt alles bis zum Reaktor zurück, stärkt aber den nächsten.", fint(need), hold);
       d_wrap(F_TINY, x + 18, y + 70, w - 36, C_DIM, b, 2);
     }
-    float hf = focus && sHoldPrestige > 0 ? (float)(sHoldPrestige / 1.2) : 0;
+    float hf = focus && sHoldPrestige > 0 ? (float)(sHoldPrestige / PRESTIGE_HOLD) : 0;
     if (ready) {
-      rich(F_SMALL, x + w / 2, y + h - 26, AL_CENTER, C_TEXT, "[x] halten oder Finger halten", 1);
+      rich(F_SMALL, x + w / 2, y + h - 26, AL_CENTER, C_TEXT, "[x] oder Finger kurz halten", 1);
       if (hf > 0) bar(x + 18, y + h - 6, w - 36, 4, hf, col);
     } else d_text(F_SMALL, x + w / 2, y + h - 26, AL_CENTER, C_FAINT, "noch nicht bereit");
     break;
@@ -1695,7 +1779,7 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
   case R_APERTURE: {
     const InstrDef *in = &INSTRS[G.d.instrument];
     d_sprite(SPR_P_CIRCLE_02, x + 25, y + h / 2, 30, 30, 0, RGBA(200, 220, 255, 255));
-    snprintf(b, sizeof b, "Blende erweitern (Stufe %d)", s->aperture);
+    snprintf(b, sizeof b, "Blende erweitern (%d/%d)", s->aperture, NAPERTURE);
     d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, b);
     if (s->wideningLeft > 0) snprintf(b, sizeof b, "wird erweitert … %s", ftime(s->wideningLeft));
     else snprintf(b, sizeof b, "Grenzgröße %s von %s (%s)", f1(G.d.limit), f1(in->reach), in->name);
@@ -1722,7 +1806,8 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
     int o = r->arg, l = s->studies[o];
     double c = cosmos_study_cost(o, l);
     d_disc(x + 25, y + h / 2, 12, col_mix(OBJS[o].color, RGBA(255, 255, 255, 255), 0.5f), OBJS[o].color);
-    snprintf(b, sizeof b, "%s  ·  Stufe %d", OBJS[o].name, l);
+    if (l) snprintf(b, sizeof b, "%s  ·  %d Studie%s", OBJS[o].name, l, l == 1 ? "" : "n");
+    else snprintf(b, sizeof b, "%s", OBJS[o].name);
     d_fit(F_BODY, x + 50, y + 2, AL_LEFT, o == sSkySel ? C_GOLD : C_TEXT, b, w - 200);
     snprintf(b, sizeof b, "+%s/s  ·  ×%s %s", fn(cosmos_starlight_of(&G, o)), fn(1 + OBJS[o].boostAmount * (l + 1)), OBJS[o].boostLabel);
     d_fit(F_TINY, x + 50, y + 28, AL_LEFT, C_DIM, b, w - 66);
@@ -1814,7 +1899,7 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
     const SiteDef *sd = &SITES[k];
     d_disc(x + 25, y + h / 2, 13, col_mix(sd->color, RGBA(255, 255, 255, 255), 0.4f), sd->color);
     if (s->active[k]) d_arc(x + 25, y + h / 2, 17, 17, 0, 6.2832f, 2, C_GOOD, 28);
-    snprintf(b, sizeof b, "%s  ·  Stufe %d", sd->name, s->sites[k].level);
+    snprintf(b, sizeof b, "%s  ·  Ausbau %d", sd->name, s->sites[k].level);
     d_fit(F_BODY, x + 50, y + 2, AL_LEFT, C_TEXT, b, w - 200);
     double rate = table_rate(&G, k);
     switch (st) {
@@ -1833,7 +1918,7 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
     }
     d_fit(F_TINY, x + 50, y + 28, AL_LEFT, st == TS_FORGING ? C_GOOD : C_DIM, b, w - 200);
     double sc = table_study_cost(s->sites[k].level);
-    d_text(F_TINY, x + w - 12, y + 30, AL_RIGHT, C_FAINT, s->active[k] ? "[x] Schmiede lösen" : "[x] Schmiede zuweisen");
+    rich(F_TINY, x + w - 12, y + 30, AL_RIGHT, C_FAINT, s->active[k] ? "[x] Schmiede lösen" : "[x] Schmiede zuweisen", 1);
     snprintf(b, sizeof b, "▶ %s", fn(sc));
     float tw = text_width(F_SMALL, b);
     d_text(F_SMALL, x + w - 12, y + 4, AL_RIGHT, s->cur[CUR_STARLIGHT].amount >= sc ? C_GOOD : C_BAD, b);
@@ -1894,7 +1979,7 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
     snprintf(b, sizeof b, "%s: %s", r->kind == R_THEME ? "Farbthema" : "Banner", name);
     d_fit(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, b, w - 200);
     d_wrap(F_TINY, x + 50, y + 30, w - 180, C_DIM, desc, 2);
-    if (own) d_text(F_SMALL, x + w - 12, y + 6, AL_RIGHT, sel ? C_GOOD : C_DIM, sel ? "aktiv" : "[x] verwenden");
+    if (own) rich(F_SMALL, x + w - 12, y + 6, AL_RIGHT, sel ? C_GOOD : C_DIM, sel ? "aktiv ([x] aus)" : "[x] verwenden", 1);
     else {
       snprintf(b, sizeof b, "%d Quarks", cost);
       d_text(F_NUM, x + w - 12, y + 4, AL_RIGHT, s->quarks >= cost ? C_GOOD : C_BAD, b);
@@ -1907,7 +1992,12 @@ static void draw_row(const Row *r, int idx, float x, float y, float w, float h, 
     d_sprite(SPR_I_QUARK, x + 25, y + h / 2, 30, 30, 0, own ? RGBA(200, 255, 200, 255) : RGBA(230, 200, 255, 255));
     d_text(F_BODY, x + 50, y + 4, AL_LEFT, C_TEXT, q->name);
     d_wrap(F_TINY, x + 50, y + 30, w - 180, C_DIM, q->desc, 2);
-    if (own) d_text(F_SMALL, x + w - 12, y + 6, AL_RIGHT, C_GOOD, "aktiv ([x] zurück)");
+    if (own) {
+      d_text(F_SMALL, x + w - 12, y + 6, AL_RIGHT, C_GOOD, "aktiv");
+      d_rrect(x + w - 128, y + 30, 116, 22, 8, RGBA(60, 40, 90, 255));
+      d_text(F_TINY, x + w - 70, y + 33, AL_CENTER, C_DIM, "◀ zurückgeben");
+      hit(H_ROWL + idx, x + w - 132, y + 26, 124, 30);
+    }
     else {
       snprintf(b, sizeof b, "%d Quarks", q->cost);
       d_text(F_NUM, x + w - 12, y + 4, AL_RIGHT, s->quarks >= q->cost ? C_GOOD : C_BAD, b);
@@ -2009,22 +2099,46 @@ static void draw_achievements(void) {
 static void draw_panel(void) {
   d_rect(PX - 8, 50, SCREEN_W - PX + 8, SCREEN_H - 50, C_BG);
   d_line(PX - 8, 50, PX - 8, SCREEN_H, 1, C_LINE);
-  // tab icons
-  int n = 0;
-  for (int t = 0; t < TABS; t++) n += tab_visible(t);
-  float w = n > 10 ? (PW - 40) / n : 46, x = PX + (PW - n * w) / 2, y = 56;
-  d_text(F_SMALL, x - 20, y + 9, AL_CENTER, C_FAINT, "L");
-  for (int t = 0; t < TABS; t++) {
-    if (!tab_visible(t)) continue;
-    int on = t == sTab;
-    d_rrect(x + 2, y, w - 4, 38, 10, on ? RGBA(110, 70, 190, 255) : RGBA(38, 22, 66, 255));
-    d_sprite(TAB_SPR[t], x + w / 2, y + 19, w > 40 ? 26 : 22, w > 40 ? 26 : 22, 0, on ? RGBA(255, 255, 255, 255) : RGBA(190, 170, 230, 200));
-    hit(H_TAB + t, x, y - 6, w, 50);
+  // tabs of the current realm: one icon family (Lucide lines) with a label
+  int list[MAX_RTABS], n = realm_tabs(list);
+  float w = (PW - 44) / (n > 0 ? n : 1), x = PX + 14, y = 55;
+  if (w > 120) { w = 120; x = PX + (PW - n * w) / 2; }
+  if (n > 1) {
+    d_text(F_SMALL, x - 10, y + 10, AL_CENTER, C_FAINT, "L");
+    d_text(F_SMALL, x + n * w + 8, y + 10, AL_CENTER, C_FAINT, "R");
+  }
+  for (int k = 0; k < n; k++) {
+    int t = list[k], on = t == tab_of_page(sTab);
+    d_rrect(x + 2, y, w - 4, 40, 10, on ? RGBA(110, 70, 190, 255) : RGBA(38, 22, 66, 255));
+    uint32_t ic = on ? RGBA(255, 255, 255, 255) : RGBA(190, 170, 230, 210);
+    const char *lb = TAB_SHORT[t];
+    float tw = text_width(F_TINY, lb);
+    if (w >= 96) { // icon left of the label
+      float x0 = x + w / 2 - (tw + 24) / 2;
+      d_sprite(TAB_SPR[t], x0 + 9, y + 20, 18, 18, 0, ic);
+      d_text(F_TINY, x0 + 24, y + 12, AL_LEFT, ic, lb);
+    } else {
+      d_sprite(TAB_SPR[t], x + w / 2, y + 13, 17, 17, 0, ic);
+      d_fit(F_TINY, x + w / 2, y + 23, AL_CENTER, ic, lb, w - 6);
+    }
+    hit(H_TAB + t, x, y - 4, w, 50);
     x += w;
   }
-  d_text(F_SMALL, x + 20, y + 9, AL_CENTER, C_FAINT, "R");
-  d_text(F_HEAD, PX + 8, CT - 2, AL_LEFT, C_TEXT, TAB_NAME[sTab]);
   char b[96];
+  if (is_prog(sTab)) { // the pages of the shared tab, SELECT switches
+    float px = PX + 8;
+    for (int k = 0; k < 3; k++) {
+      int t = PROG_PAGES[k];
+      if (!tab_visible(t)) continue;
+      int on = t == sTab;
+      float bw = text_width(F_BODY, TAB_NAME[t]) + 22;
+      d_rrect(px, CT - 4, bw, 30, 9, on ? RGBA(110, 70, 190, 255) : RGBA(38, 22, 66, 255));
+      d_text(F_BODY, px + bw / 2, CT, AL_CENTER, on ? C_TEXT : C_DIM, TAB_NAME[t]);
+      hit(H_PROG + k, px, CT - 8, bw, 36);
+      px += bw + 6;
+    }
+    d_text(F_TINY, px + 4, CT + 6, AL_LEFT, C_FAINT, "SELECT");
+  } else d_text(F_HEAD, PX + 8, CT - 2, AL_LEFT, C_TEXT, TAB_NAME[sTab]);
   // right side of the title: tab-specific buttons/info
   if (sTab == T_GEN) {
     snprintf(b, sizeof b, "Menge %s [Select]", buy_label());
@@ -2039,11 +2153,12 @@ static void draw_panel(void) {
     d_text(F_SMALL, PX + PW - 18, CT, AL_RIGHT, C_DIM, b);
     hit(H_BUYALL, PX + PW - 18 - bw - 10, CT - 8, bw + 18, 34);
   } else if (sTab == T_BOOST) {
-    snprintf(b, sizeof b, "Punkte %d / %d (aus Generator-Stufen)", boost_points_used(&G), boost_points_total(&G));
+    snprintf(b, sizeof b, "Punkte %d / %d (1 je Generator-Rang)", boost_points_used(&G), boost_points_total(&G));
     d_text(F_SMALL, PX + PW - 18, CT + 2, AL_RIGHT, C_DIM, b);
   } else if (sTab == T_QUARK) {
-    snprintf(b, sizeof b, "%s Quarks", fint(G.s.quarks));
-    d_text(F_NUM, PX + PW - 18, CT + 2, AL_RIGHT, RGBA(230, 200, 255, 255), b);
+    snprintf(b, sizeof b, "%s", fint(G.s.quarks));
+    float tw = d_text(F_NUM, PX + PW - 18, CT + 2, AL_RIGHT, RGBA(230, 200, 255, 255), b);
+    d_sprite(SPR_I_QUARK, PX + PW - 30 - tw, CT + 13, 20, 20, 0, RGBA(230, 200, 255, 255));
   } else if (sTab == T_COSMOS) {
     snprintf(b, sizeof b, "%s (+%s/s)", fn(G.s.cur[CUR_STARLIGHT].amount), fn(G.d.starlightPS));
     float tw = d_text(F_NUM, PX + PW - 18, CT + 2, AL_RIGHT, CUR_COL[CUR_STARLIGHT], b);
@@ -2056,7 +2171,7 @@ static void draw_panel(void) {
     d_text(F_SMALL, PX + PW - 18, CT + 2, AL_RIGHT, C_DIM, b);
   } else if (sTab == T_QUEST) {
     int dk = G.s.dayKey;
-    snprintf(b, sizeof b, "%02d.%02d.%04d (Ortszeit)", dk % 100, dk / 100 % 100, dk / 10000);
+    snprintf(b, sizeof b, "%02d.%02d.", dk % 100, dk / 100 % 100);
     d_text(F_SMALL, PX + PW - 18, CT + 2, AL_RIGHT, C_DIM, b);
   } else if (sTab == T_SKILL) {
     int own = 0;
@@ -2067,16 +2182,18 @@ static void draw_panel(void) {
   if (sTab == T_SKILL) draw_skills();
   else if (sTab == T_ACH) draw_achievements();
   else draw_list(sTab);
-  // footer hints
+  // footer: at most three hints, one size up (Vita 0.2.2)
   d_rect(PX - 8, CB + 6, SCREEN_W - PX + 8, SCREEN_H - CB - 6, RGBA(26, 14, 48, 255));
-  const char *h = sTab == T_PRESTIGE ? "[x] halten: ausführen   [s] Atom   [o] Higgs   START Menü"
-                  : sTab == T_BOOST || sTab == T_RAD ? "[x] wählen   ◀▶ ändern   [s] Atom   [o] Higgs   START Menü"
-                  : sTab == T_TABLE ? "[x] bestimmen / Schmiede   ▶ Quelle studieren   [s] Neutrino   START Menü"
-                  : sTab == T_COSMOS ? "[x] kaufen / beobachten   [s] Himmel antippen   [t] Reich   START Menü"
-                  : sTab == T_QUEST ? "Aufgaben erfüllen sich von selbst   [s] klicken   START Menü"
-                  : sTab == T_ACH ? "Steuerkreuz: Erfolg wählen   [s] Atom   [o] Higgs   START Menü"
-                                  : "[x] kaufen (halten = mehrfach)   [s] Atom   [o] Higgs   START Menü";
-  rich(F_TINY, PX + PW / 2 - 6, CB + 14, AL_CENTER, C_FAINT, h, 1);
+  const char *h = sTab == T_PRESTIGE ? "[x] kurz halten: ausführen    ↑↓ wählen"
+                  : sTab == T_BOOST || sTab == T_RAD ? "[x] wählen    ◀▶ ändern    ↑↓ Zeile"
+                  : sTab == T_TABLE ? "[x] bestimmen / Schmiede    ▶ Quelle ausbauen"
+                  : sTab == T_COSMOS ? "[x] kaufen / beobachten    [s] Himmel antippen"
+                  : sTab == T_QUEST ? "Aufgaben zählen von selbst    SELECT Seite"
+                  : sTab == T_ACH ? "Steuerkreuz: Erfolg wählen    SELECT Seite"
+                  : sTab == T_QUARK ? "[x] kaufen    ◀ zurückgeben    SELECT Seite"
+                  : sTab == T_AUTO ? "[x] ein / aus    ↑↓ wählen"
+                                  : "[x] kaufen (halten = mehrfach)    ↑↓ wählen";
+  rich(F_SMALL, PX + PW / 2 - 6, CB + 11, AL_CENTER, C_FAINT, h, 1);
 }
 
 /* ------------------------------------------------------------------ toasts and stats */
@@ -2122,7 +2239,7 @@ static void box(float x, float y, float w, float h) {
 
 static void draw_menu(void) {
   dim();
-  float x = 270, y = 30, w = 420, h = 486;
+  float x = 270, y = 90, w = 420, h = 360;
   box(x, y, w, h);
   d_sprite(SPR_C_ATOM, x + 36, y + 32, 34, 34, (float)sTime * 0.3f, RGBA(255, 255, 255, 255));
   d_text(F_BIG, x + 62, y + 12, AL_LEFT, C_TEXT, "Atom Clicker");
@@ -2181,32 +2298,6 @@ static void draw_stats(void) {
   rich(F_SMALL, 480, 470, AL_CENTER, C_FAINT, "[o] zurück", 1);
 }
 
-static void draw_changelog(void) {
-  dim();
-  box(150, 40, 660, 464);
-  d_text(F_BIG, 480, 52, AL_CENTER, C_TEXT, "Änderungen");
-  static const char *L[] = {
-    "Vita 0.2.1 – Feinschliff: deutsche Kommazahlen, Bannerfarben, Toasts.",
-    "Vita 0.2.0 – das Spätspiel",
-    "• Sternenlicht und Kosmos: 35 Himmelsobjekte, 12 Instrumente, Blende,",
-    "  Studien, Beobachten als Fokus-Spiel, Gaststerne, Lichtblitz beim Ionisieren.",
-    "• Prisma: farbige Photonen, Licht (Blau/Grün/Rot/Weiß), 24 Upgrades.",
-    "• Periodensystem: 118 Elemente, 9 Quellen, Schmieden, Neutrinos.",
-    "• Tagesaufgaben (lokale Uhr), Farbthemen und Banner, 344 Erfolge.",
-    "Vita 0.1.0 – erste Version der PS-Vita-Fassung",
-    "• Spiellogik in C nachgebaut: 9 Generatoren, 435 Upgrades, 28 Fertigkeiten,",
-    "  Photonenreich (25 Upgrades), Strahlungsreich mit Reaktor (9 Upgrades),",
-    "  Protonisieren, Elektronisieren, Ionisieren, Higgs-Bosonen, Overdrive,",
-    "  Boosts, Collider, Automatik, Offline-Fortschritt, 221 Erfolge, Quark-Laden.",
-    "• Ohne Internet: Bestenliste, Konto und Cloud-Speicher fehlen.",
-    "  Collider und „Gemeinschaftskraft“ rechnen lokal.",
-    "Die vollständige Änderungsliste des Originals steht im Quelltext",
-    "(static/Changelog.md, englisch).",
-  };
-  for (int i = 0; i < (int)(sizeof L / sizeof L[0]); i++) d_text(F_SMALL, 184, 100 + i * 23, AL_LEFT, !strncmp(L[i], "Vita", 4) ? C_TEXT : C_DIM, L[i]);
-  rich(F_SMALL, 480, 470, AL_CENTER, C_FAINT, "[o] zurück", 1);
-}
-
 static void draw_credits(void) {
   dim();
   box(130, 30, 700, 484);
@@ -2251,12 +2342,12 @@ static void draw_reset(void) {
 
 static void draw_offline(void) {
   dim();
-  box(220, 110, 520, 320);
-  d_text(F_BIG, 480, 124, AL_CENTER, C_TEXT, "Willkommen zurück!");
+  box(220, 80, 520, 384);
+  d_text(F_BIG, 480, 94, AL_CENTER, C_TEXT, "Willkommen zurück!");
   char b[128];
   snprintf(b, sizeof b, "Du warst %s weg.", ftime(sOff.awaySec));
-  d_text(F_BODY, 480, 176, AL_CENTER, C_DIM, b);
-  float y = 214;
+  d_text(F_BODY, 480, 144, AL_CENTER, C_DIM, b);
+  float y = 182;
   if (sOff.appliedSec < sOff.awaySec - 1) {
     snprintf(b, sizeof b, "Angerechnet: %s (Grenze)", ftime(sOff.appliedSec));
     d_text(F_SMALL, 480, y, AL_CENTER, C_FAINT, b);
@@ -2280,8 +2371,17 @@ static void draw_offline(void) {
   if (sOff.upgradesBought + sOff.gensBought > 0) {
     snprintf(b, sizeof b, "Automatik: %d Upgrades, %d Generatoren", sOff.upgradesBought, sOff.gensBought);
     d_text(F_SMALL, 480, y, AL_CENTER, C_DIM, b);
+    y += 24;
   }
-  rich(F_SMALL, 480, 394, AL_CENTER, C_FAINT, "[x] weiter", 1);
+  if (sOff.odPaused > 0) {
+    d_text(F_SMALL, 480, y, AL_CENTER, C_DIM, "Overdrive war pausiert – keine Higgs-Bosonen verbraucht.");
+    y += 24;
+  }
+  if (sOff.radMassAfter < sOff.radMassBefore - 0.5) {
+    snprintf(b, sizeof b, "Reaktor-Masse: %s → %s", fn(sOff.radMassBefore), fn(sOff.radMassAfter));
+    d_text(F_SMALL, 480, y, AL_CENTER, sOff.radMassAfter <= 0 ? C_BAD : C_DIM, b);
+  }
+  rich(F_SMALL, 480, 430, AL_CENTER, C_FAINT, "[x] weiter", 1);
 }
 
 static void draw_intro(void) {
@@ -2309,7 +2409,7 @@ static void handle_events(void) {
     logf_("[erfolg] %s (%d/%d)", ACHS[G.lastAch].id, G.d.achCount, NACH);
     chord(659.26f);
   }
-  if (e[EV_LEVEL]) { toast(RGBA(150, 255, 170, 255), SPR_I_OVERDRIVE, "Stufe %d erreicht", G.d.level); audio_tone(1046.5f, 0.2f, 0.10f, 0, 0); }
+  if (e[EV_LEVEL] && (G.d.level % (G.d.level < 100 ? 10 : 50) == 0)) { toast(RGBA(150, 255, 170, 255), SPR_I_OVERDRIVE, "Stufe %d erreicht", G.d.level); audio_tone(1046.5f, 0.2f, 0.10f, 0, 0); }
   if (e[EV_HIGGS_SPAWN]) audio_tone(1567.98f, 0.3f, 0.10f, 0, 0);
   if (e[EV_AUTOUPGRADE] && G.lastAutoUpgrades > 0) toast(C_ACC, SPR_I_OVERDRIVE, "Auto-Upgrade: %d gekauft", G.lastAutoUpgrades);
   if (e[EV_DISCOVER]) {
@@ -2422,7 +2522,7 @@ void app_frame(const Input *in, double dt) {
   if (C.tzoffset) G.tzOffset = C.tzoffset();
   game_update(&G, dt); // the game keeps running behind the menus, like the web version
   if (!realm_visible(sRealm)) sRealm = REALM_ATOMS;
-  if (!tab_visible(sTab)) sTab = T_GEN;
+  fix_tab();
   handle_events();
   scene_update(dt);
   sSaveTimer += dt;
@@ -2441,7 +2541,6 @@ void app_frame(const Input *in, double dt) {
   switch (sOverlay) {
   case OV_MENU: draw_menu(); break;
   case OV_STATS: draw_stats(); break;
-  case OV_CHANGELOG: draw_changelog(); break;
   case OV_CREDITS: draw_credits(); break;
   case OV_RESET: draw_reset(); break;
   case OV_OFFLINE: draw_offline(); break;

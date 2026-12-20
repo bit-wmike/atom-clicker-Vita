@@ -62,7 +62,19 @@ void n_suffix(char *b, size_t n, double k) { // suffix for 10^(3k), k >= 1
     snprintf(b + m, n - m, "%s%s%s", m ? "-" : "", t, LV[l]);
   }
 }
+// Vita 0.2.2: from 1e33 on plain scientific notation ("2,99e66"): the long suffix chains (UVg, OcDc, ...) cannot be compared
+#define SCI_FROM 33
 static void sci(char *b, size_t n, Num a) {
+  if (a >= SCI_FROM) {
+    double e = floor(a + 1e-9), m = pow(10.0, a - e);
+    if (m >= 9.995) { m = 1; e += 1; }
+    char ms[16];
+    snprintf(ms, sizeof ms, "%.2f", m);
+    for (char *p = ms; *p; p++) if (*p == '.') *p = ',';
+    if (e >= 1e15) snprintf(b, n, "e%.3g", e);
+    else snprintf(b, n, "%se%.0f", ms, e);
+    return;
+  }
   double k = floor((a + 1e-9) / 3), m = pow(10.0, a - 3 * k);
   if (a > 1e15) m = 1; // mantissa no longer meaningful in a double
   if (m >= 999.5) { m = 1; k += 1; }

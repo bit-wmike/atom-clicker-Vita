@@ -862,7 +862,7 @@ void late_tick(Game *g, double dt) {
   g->questAcc += dt;
   if (g->questAcc >= 1) {
     g->questAcc = 0;
-    if (g->now > 1e9) quests_roll(g, day_key(g));
+    if (g->now > 1e9 && g->s.protonisesAll > 0) quests_roll(g, day_key(g)); // Vita 0.2.2: not before the first protonize
     quests_check(g);
   }
 }

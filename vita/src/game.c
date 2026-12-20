@@ -389,7 +389,9 @@ void game_derive(Game *g) {
   d->stabTime = STABILITY_BASE_S * cap / speed;
   double pr = (g->now - s->lastInteraction) / d->stabTime;
   d->stabProgress = pr < 0 ? 0 : pr > 1 ? 1 : pr;
-  d->stability = !has_feature(g, FT_STABILITY_FIELD) || s->npu > 0 ? 1 : 1 + (d->stabMax - 1) * d->stabProgress;
+  // Vita 0.2.2: the field keeps working while a power-up runs (the original drops it to x1, a trap that punished
+  // catching a Higgs Boson late in the game)
+  d->stability = !has_feature(g, FT_STABILITY_FIELD) ? 1 : 1 + (d->stabMax - 1) * d->stabProgress;
 
   // production (generatorUnitProductions, atomsPerSecond)
   d->global = eff_value(g, ST_GLOBAL, 1, 0) * d->radMult;
@@ -886,7 +888,7 @@ int higgs_collect(Game *g) {
   daily_count(g, QM_HIGGSBOSONSCOLLECTED, 1);
   if (s->cur[CUR_ATOMS].earnedRun == 0) ach_unlock(g, ACH_HIGGS_NO_ATOMS);
   cur_add(g, CUR_HIGGS, 1);
-  if (!has_feature(g, FT_STABLE_BONUS_CLICK)) s->lastInteraction = g->now;
+  // Vita 0.2.2: catching a boson never resets the Stability Field (the original's "Calm catch" rule always applies)
   if (game_rand(g) < 1.0 / 300) s->quarks += 1; // QuarksManager.collectHiggsBoson: 1 in 300 bosons releases a Quark
   g->higgsShownAt = -1;
   g->higgsNext = g->now + rnd_between(g, g->d.puInterval[0], g->d.puInterval[1]);
@@ -1162,8 +1164,13 @@ void game_offline(Game *g, double away, OfflineSummary *sum) {
     nextBuy[i] = ivBuy[i];
   }
   double ivUpg = autoUpg ? d->autoUpgradeInterval * OFFLINE_AUTO_FACTOR : 0, nextUpg = ivUpg;
-  double windowStart = g->now - away;
-  for (int i = 0; i < NGEN; i++) if (s->odActive[i] && has_feature(g, FT_OVERDRIVE)) overdrive_renew(g, i, windowStart);
+  // Vita 0.2.2: Overdrive pauses while the game is closed (the original kept paying 1 Higgs Boson per generator and
+  // 5 minutes and emptied the balance without a word); the paid time is kept for the return
+  uint8_t odKeep[NGEN];
+  memcpy(odKeep, s->odActive, sizeof odKeep);
+  for (int i = 0; i < NGEN; i++) if (s->odActive[i]) { sum->odPaused++; s->odPaidUntil[i] += away; }
+  memset(s->odActive, 0, sizeof s->odActive);
+  sum->radMassBefore = s->radMass;
   double elapsed = 0, atomsGained = 0, autoClicks = 0, radSum = 0, cpmSum = 0;
   sOffline = 1;
   int radSteps = 0;
@@ -1172,9 +1179,6 @@ void game_offline(Game *g, double away, OfflineSummary *sum) {
     double next = applied;
     for (int i = 0; i < NGEN; i++) if (ivBuy[i] > 0 && nextBuy[i] < next) next = nextBuy[i];
     if (ivUpg > 0 && nextUpg < next) next = nextUpg;
-    for (int i = 0; i < NGEN; i++)
-      if (s->odActive[i] && has_feature(g, FT_OVERDRIVE) && s->odPaidUntil[i] - windowStart < next && s->odPaidUntil[i] - windowStart > elapsed)
-        next = s->odPaidUntil[i] - windowStart;
     double step = (next < applied ? next : applied) - elapsed;
     if (step > 0) {
       game_derive(g);
@@ -1190,7 +1194,6 @@ void game_offline(Game *g, double away, OfflineSummary *sum) {
       elapsed += step;
     }
     if (elapsed + eps >= applied) break;
-    for (int i = 0; i < NGEN; i++) if (s->odActive[i] && has_feature(g, FT_OVERDRIVE)) overdrive_renew(g, i, windowStart + elapsed + eps);
     game_derive(g);
     if (ivUpg > 0 && nextUpg <= elapsed + eps) { sum->upgradesBought += upg_buy_all(g, -1); nextUpg += ivUpg; }
     for (int i = 0; i < NGEN; i++)
@@ -1215,6 +1218,8 @@ void game_offline(Game *g, double away, OfflineSummary *sum) {
   if ((atomAuto && !has_feature(g, FT_STABLE_ATOM_AUTO_CLICK)) ||
       (photonAuto && d->photonAutoPer5 > 0 && !has_feature(g, FT_STABLE_PHOTON_AUTO_CLICK)))
     s->lastInteraction = g->now;
+  memcpy(s->odActive, odKeep, sizeof odKeep);
+  sum->radMassAfter = s->radMass;
   game_derive(g);
   for (int c = 0; c < CUR_COUNT; c++) sum->gained[c] = s->cur[c].amount - before[c];
   sum->gained[CUR_ATOMS] = atomsGained;

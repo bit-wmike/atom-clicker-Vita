@@ -12,13 +12,13 @@ liegen in `ux0:data/AtomClicker/` (`save.bin`, `settings.ini`, `atomclicker-log.
 | Taste | Funktion |
 |---|---|
 | □ | Atom klicken (Photonenreich: farbiges bzw. markiertes Photon · Kosmos: Himmelsobjekt, Signal, Gaststern · Periodensystem: Neutrino fangen, Element bestimmen) |
-| ✕ | kaufen / wählen (halten = mehrfach, Prestige: 1,2 s halten) |
+| ✕ | kaufen / wählen (halten = mehrfach, Prestige: kurz halten, 0,4 s) · Quark-Laden: nur kaufen |
 | ○ | Higgs-Boson fangen |
 | △ | Reich wechseln (Atome, Photonen, Strahlung, Kosmos, Periodensystem) |
-| L / R | Reiter wechseln |
-| Steuerkreuz / linker Stick | Auswahl; ◀ ▶ ändern Boosts, Steuerstab, Einspeisemenge, Prisma-Abstimmung; ▶ studiert eine Quelle |
-| SELECT | Generatoren: Kaufmenge ×1/×10/×100/Max · Upgrades: alle kaufen |
-| START | Menü (Musik, Lautstärke, 30/60 FPS, Statistik, Credits, Speichern, Löschen) |
+| L / R | Reiter des aktuellen Reichs wechseln (jedes Reich hat seine Reiter plus „Fortschritt“) |
+| Steuerkreuz / linker Stick | Auswahl; ◀ ▶ ändern Boosts, Steuerstab, Einspeisemenge, Prisma-Abstimmung; ▶ studiert eine Quelle; ◀ gibt einen Quark-Artikel zurück |
+| SELECT | Generatoren: Kaufmenge ×1/×10/Max · Upgrades: alle kaufen · Fortschritt: Erfolge/Quark-Laden/Tagesaufgaben |
+| START | Menü (Musik: ◀▶ Lautstärke, ✕ Stück · Effekte · 30/60 FPS · Eckanzeige · Statistik · Credits · Löschen); das Spiel speichert selbst |
 
 Alles geht auch per Touch: Atom, Photonen und Higgs-Boson antippen, Zeilen antippen = kaufen,
 Finger halten = mehrfach kaufen bzw. Prestige auslösen, Listen mit dem Finger schieben.
@@ -36,6 +36,10 @@ Photonenreich, Blaues/Grünes/Rotes/Weißes Licht, Spektrum, 24 Upgrades – „
 Reaktorgrenze für die weiteren Ionisierungen), **Periodensystem** (118 Elemente aus 9 Quellen, Schmieden,
 Zerfälle, Prisma-Abstimmung, Neutrinos), **Tagesaufgaben** (lokale Uhr, ohne Server), **Farbthemen und
 Banner** im Quark-Laden (prozedural gezeichnet), **344 Erfolge**.
+
+0.2.2: Reiter je Reich mit Namen, Erfolge/Quark-Laden/Tagesaufgaben unter „Fortschritt“ (ab dem ersten
+Protonisieren), Kopfzeile nur mit den Währungen des Reichs, Zahlen ab 1e33 wissenschaftlich (2,99e66),
+Overdrive pausiert offline (keine Higgs verbraucht), Higgs fangen schaltet das Stabilitätsfeld nicht mehr ab.
 
 Ohne Internet und daher nicht enthalten: Konto, Cloud-Speicher, Bestenliste.
 Lokal nachgebildet: Collider (eigener Ring), „Gemeinschaftskraft“ (fest 10.000 Spieler), Quarks
